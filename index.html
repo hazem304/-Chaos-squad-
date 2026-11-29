@@ -2373,6 +2373,313 @@
       .prof-stats-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
+  
+/* ==================== V3 EXPANSION: MODES, COMBAT, SQUAD, ROOMS, RANKED ==================== */
+.lobby-right-stack {
+  position: absolute; top: 88px; right: 14px; z-index: 16;
+  display: flex; flex-direction: column; gap: 8px; width: 214px;
+  pointer-events: auto;
+}
+.ranked-lobby-card {
+  display: flex; align-items: center; gap: 9px; padding: 8px 11px;
+  border-radius: 14px; cursor: pointer; text-align: right;
+  background: linear-gradient(135deg, rgba(15,23,42,0.88), rgba(30,41,59,0.82));
+  border: 1.5px solid rgba(251,191,36,0.55);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.12);
+  backdrop-filter: blur(10px); color: #fff; font-family: inherit;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+.ranked-lobby-card:active { transform: scale(0.97); }
+.rank-emblem-circle {
+  width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; background: rgba(251,191,36,0.16);
+  border: 1.5px solid rgba(251,191,36,0.5);
+}
+.rank-card-meta { flex: 1; min-width: 0; }
+.rank-card-name { font-size: 13px; font-weight: 900; color: #fde68a; line-height: 1.2; }
+.rank-stars-row { display: flex; gap: 3px; margin-top: 3px; font-size: 12px; }
+.rank-star-on { color: #fbbf24; text-shadow: 0 0 6px rgba(251,191,36,0.8); }
+.rank-star-off { color: rgba(255,255,255,0.22); }
+.rank-card-sub { font-size: 10px; color: #94a3b8; font-weight: 700; margin-top: 1px; }
+
+.squad-lobby-box {
+  background: rgba(10,16,30,0.84); border: 1.5px solid rgba(56,189,248,0.38);
+  border-radius: 14px; padding: 8px 10px; backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.squad-box-head {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 11.5px; font-weight: 900; color: #7dd3fc; margin-bottom: 6px;
+}
+.squad-slots-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+}
+.squad-slot {
+  aspect-ratio: 1; border-radius: 10px; border: 1.5px dashed rgba(148,163,184,0.45);
+  background: rgba(30,41,59,0.65); color: #94a3b8;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  cursor: pointer; position: relative; overflow: hidden; padding: 2px;
+  font-size: 10px; font-weight: 800; transition: all 0.15s ease;
+}
+.squad-slot.filled {
+  border-style: solid; border-color: #38bdf8; background: rgba(14,116,144,0.28); color: #fff;
+}
+.squad-slot.host { border-color: #fbbf24; }
+.squad-slot img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+.squad-slot-tag {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: rgba(0,0,0,0.72); color: #fff; font-size: 8.5px; font-weight: 800;
+  text-align: center; padding: 1px 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.squad-plus { font-size: 18px; font-weight: 900; color: #38bdf8; line-height: 1; }
+
+.dock-secondary-row {
+  display: flex; gap: 8px; justify-content: center; margin-top: 6px;
+}
+.btn-dock-mini {
+  padding: 8px 13px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.22);
+  background: rgba(15,23,42,0.85); color: #f8fafc; font-family: inherit;
+  font-size: 12.5px; font-weight: 900; cursor: pointer; backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.35); transition: transform 0.14s ease;
+}
+.btn-dock-mini:active { transform: scale(0.95); }
+.btn-dock-rooms { border-color: rgba(244,63,94,0.65); background: linear-gradient(135deg, rgba(159,18,57,0.85), rgba(30,41,59,0.9)); }
+.btn-dock-ranked { border-color: rgba(251,191,36,0.65); background: linear-gradient(135deg, rgba(146,64,14,0.85), rgba(30,41,59,0.9)); }
+
+
+#modal-play .modal-panel { position: relative; padding-bottom: 14px; }
+#launch-match-btn { position: sticky; bottom: 0; z-index: 5; margin-top: 10px; box-shadow: 0 -6px 18px rgba(8,13,24,0.85), 0 8px 24px rgba(244,63,94,0.45); }
+
+
+.pay-method-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;
+}
+.pay-method-btn {
+  padding: 10px 10px; border-radius: 12px; cursor: pointer; font-family: inherit;
+  font-size: 13px; font-weight: 900; color: #e2e8f0;
+  background: rgba(15,23,42,0.8); border: 1.5px solid rgba(148,163,184,0.28);
+  transition: all 0.16s ease; display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.pay-method-btn.active-vc {
+  border-color: #ef4444; background: linear-gradient(135deg, rgba(185,28,28,0.42), rgba(30,41,59,0.92));
+  color: #fecaca; box-shadow: 0 0 14px rgba(239,68,68,0.32);
+}
+.pay-method-btn.active-ip {
+  border-color: #a855f7; background: linear-gradient(135deg, rgba(126,34,206,0.45), rgba(30,41,59,0.92));
+  color: #e9d5ff; box-shadow: 0 0 14px rgba(168,85,247,0.38);
+}
+.vc-box.instapay-theme {
+  border-color: rgba(168,85,247,0.65) !important;
+  background: linear-gradient(135deg, rgba(88,28,135,0.34), rgba(15,23,42,0.9)) !important;
+}
+.vc-box.instapay-theme .vc-badge {
+  background: linear-gradient(135deg, #9333ea, #6d28d9) !important;
+}
+.vc-box.instapay-theme .vc-number {
+  color: #e9d5ff !important;
+}
+
+/* Mode Selector Cards inside Modal Play */
+.modes-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 8px; margin-bottom: 12px;
+}
+.mode-card {
+  padding: 10px 9px; border-radius: 13px; cursor: pointer; text-align: right;
+  background: rgba(15,23,42,0.78); border: 1.5px solid rgba(148,163,184,0.25);
+  color: #e2e8f0; transition: all 0.15s ease; font-family: inherit;
+}
+.mode-card.active {
+  border-color: #38bdf8; background: linear-gradient(135deg, rgba(14,116,144,0.36), rgba(30,41,59,0.92));
+  box-shadow: 0 0 16px rgba(56,189,248,0.32);
+}
+.mode-card-title { font-size: 13px; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 5px; }
+.mode-card-desc { font-size: 10.5px; color: #94a3b8; margin-top: 3px; line-height: 1.35; font-weight: 600; }
+
+/* Skin Rarity Badges & Buff Pills */
+.rarity-tier-badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+  border-radius: 999px; font-size: 10.5px; font-weight: 900; margin-bottom: 4px;
+}
+.rt-rare { background: rgba(56,189,248,0.2); color: #7dd3fc; border: 1px solid #38bdf8; }
+.rt-epic { background: rgba(168,85,247,0.22); color: #d8b4fe; border: 1px solid #a855f7; }
+.rt-legendary { background: rgba(251,191,36,0.22); color: #fde047; border: 1px solid #fbbf24; }
+.rt-mythic { background: linear-gradient(135deg, rgba(239,68,68,0.32), rgba(250,204,21,0.28)); color: #fef08a; border: 1px solid #f97316; box-shadow: 0 0 10px rgba(249,115,22,0.35); }
+.skin-buff-box {
+  margin-top: 5px; padding: 5px 7px; border-radius: 9px;
+  background: rgba(15,23,42,0.72); border: 1px solid rgba(255,255,255,0.1);
+  font-size: 10.5px; color: #cbd5e1; line-height: 1.45;
+}
+.skin-buff-skill { color: #fde047; font-weight: 800; margin-top: 2px; }
+
+/* Combat HUD Overlay & Controls */
+.combat-hp-hud {
+  position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+  width: min(290px, 46vw); z-index: 22; pointer-events: none;
+  background: rgba(9,14,26,0.82); border: 1.5px solid rgba(56,189,248,0.45);
+  border-radius: 14px; padding: 6px 10px; backdrop-filter: blur(8px);
+}
+.combat-hp-top {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 11px; font-weight: 900; color: #f8fafc; margin-bottom: 4px;
+}
+.combat-hp-track {
+  width: 100%; height: 11px; border-radius: 999px; background: rgba(255,255,255,0.12);
+  overflow: hidden; position: relative;
+}
+.combat-hp-fill {
+  height: 100%; width: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, #22c55e, #4ade80);
+  transition: width 0.14s ease;
+}
+.combat-kill-feed {
+  position: absolute; top: 58px; right: 12px; z-index: 22;
+  display: flex; flex-direction: column; gap: 4px; pointer-events: none;
+  max-width: 220px;
+}
+.kf-item {
+  background: rgba(15,23,42,0.82); border-right: 3px solid #f43f5e;
+  color: #fff; font-size: 11px; font-weight: 800; padding: 4px 8px;
+  border-radius: 8px; animation: fadeInKF 0.2s ease;
+}
+@keyframes fadeInKF { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
+
+.combat-controls-cluster {
+  position: absolute; right: 14px; bottom: 16px; width: 226px; height: 210px;
+  z-index: 25; pointer-events: none;
+}
+.combat-controls-cluster .c-btn {
+  position: absolute; pointer-events: auto; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.35); color: #fff; font-family: inherit;
+  font-weight: 900; cursor: pointer; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.45); user-select: none; touch-action: none;
+  transition: transform 0.08s ease;
+}
+.combat-controls-cluster .c-btn:active { transform: scale(0.91); }
+.c-btn-attack {
+  width: 78px; height: 78px; right: 8px; bottom: 8px; font-size: 13px;
+  background: linear-gradient(135deg, #ef4444, #b91c1c); border-color: #fca5a5;
+}
+.c-btn-skill1 {
+  width: 58px; height: 58px; right: 98px; bottom: 12px; font-size: 10.5px;
+  background: linear-gradient(135deg, #0284c7, #0369a1); border-color: #7dd3fc;
+}
+.c-btn-skill2 {
+  width: 58px; height: 58px; right: 92px; bottom: 82px; font-size: 10.5px;
+  background: linear-gradient(135deg, #7c3aed, #5b21b6); border-color: #d8b4fe;
+}
+.c-btn-ult {
+  width: 66px; height: 66px; right: 14px; bottom: 98px; font-size: 10.5px;
+  background: linear-gradient(135deg, #f59e0b, #dc2626); border-color: #fde047;
+  box-shadow: 0 0 20px rgba(245,158,11,0.55);
+}
+.c-btn-dash {
+  width: 48px; height: 48px; right: 162px; bottom: 20px; font-size: 10px;
+  background: linear-gradient(135deg, #0d9488, #115e59); border-color: #5eead4;
+}
+.c-btn-jump {
+  width: 48px; height: 48px; right: 158px; bottom: 80px; font-size: 10px;
+  background: linear-gradient(135deg, #334155, #1e293b); border-color: #94a3b8;
+}
+.c-cd { font-size: 9.5px; color: #fde68a; font-weight: 800; margin-top: 1px; }
+
+.hud-cam-tools {
+  position: absolute; top: 56px; left: 12px; z-index: 24;
+  display: flex; gap: 6px;
+}
+.hud-mini-tool {
+  padding: 6px 10px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,0.22);
+  background: rgba(15,23,42,0.8); color: #e2e8f0; font-family: inherit;
+  font-size: 11px; font-weight: 800; cursor: pointer; backdrop-filter: blur(6px);
+}
+.hud-mini-tool.active { border-color: #38bdf8; color: #7dd3fc; background: rgba(14,116,144,0.45); }
+
+/* Floating 3D-projected HP bars & Damage numbers */
+#combat-world-overlay {
+  position: fixed; inset: 0; pointer-events: none; z-index: 18; overflow: hidden;
+}
+.unit-hp-bar {
+  position: absolute; width: 58px; transform: translate(-50%, -100%);
+  text-align: center; pointer-events: none;
+}
+.unit-hp-name {
+  font-size: 9.5px; font-weight: 900; color: #fff; text-shadow: 0 1px 3px #000;
+  white-space: nowrap; margin-bottom: 2px;
+}
+.unit-hp-bg {
+  width: 100%; height: 6px; border-radius: 4px; background: rgba(0,0,0,0.65);
+  border: 1px solid rgba(255,255,255,0.25); overflow: hidden;
+}
+.unit-hp-fg { height: 100%; background: #ef4444; transition: width 0.1s linear; }
+.unit-hp-fg.ally { background: #22c55e; }
+.dmg-float {
+  position: absolute; font-weight: 900; font-size: 15px; color: #fde047;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.9); pointer-events: none;
+  animation: dmgRise 0.75s ease-out forwards;
+}
+.dmg-float.crit { font-size: 19px; color: #ff4d4d; }
+@keyframes dmgRise {
+  0% { opacity: 1; transform: translate(-50%, 0) scale(1.1); }
+  100% { opacity: 0; transform: translate(-50%, -44px) scale(0.85); }
+}
+
+/* Rooms & Ranked Modals */
+.room-code-banner {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px; border-radius: 12px; margin: 10px 0;
+  background: rgba(56,189,248,0.12); border: 1.5px dashed #38bdf8;
+}
+.room-code-big { font-size: 22px; font-weight: 900; letter-spacing: 3px; color: #7dd3fc; }
+.room-teams-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0;
+}
+.room-team-col {
+  background: rgba(15,23,42,0.75); border: 1.5px solid rgba(255,255,255,0.14);
+  border-radius: 12px; padding: 9px;
+}
+.room-team-col.team-a { border-color: rgba(56,189,248,0.55); }
+.room-team-col.team-b { border-color: rgba(244,63,94,0.55); }
+.room-member-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 8px; border-radius: 8px; background: rgba(30,41,59,0.7);
+  margin-top: 6px; font-size: 12px; font-weight: 800; color: #f8fafc;
+}
+.ranked-ladder-list {
+  display: flex; flex-direction: column; gap: 7px; max-height: 52vh; overflow-y: auto;
+  margin-top: 10px;
+}
+.ranked-tier-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 12px; border-radius: 12px;
+  background: rgba(15,23,42,0.78); border: 1.5px solid rgba(255,255,255,0.12);
+}
+.ranked-tier-row.current {
+  border-color: #fbbf24; background: rgba(251,191,36,0.14);
+  box-shadow: 0 0 14px rgba(251,191,36,0.25);
+}
+.res-rank-banner {
+  margin: 8px 0 10px; padding: 10px 12px; border-radius: 12px;
+  background: linear-gradient(135deg, rgba(251,191,36,0.18), rgba(15,23,42,0.88));
+  border: 1.5px solid rgba(251,191,36,0.55); text-align: center;
+}
+
+@media (max-width: 720px) {
+  .lobby-right-stack { top: 76px; right: 8px; width: 176px; gap: 6px; }
+  .ranked-lobby-card { padding: 6px 8px; }
+  .rank-emblem-circle { width: 30px; height: 30px; font-size: 16px; }
+  .rank-card-name { font-size: 11.5px; }
+  .squad-lobby-box { padding: 6px 7px; }
+  .combat-controls-cluster { width: 204px; height: 192px; right: 8px; bottom: 10px; }
+  .c-btn-attack { width: 70px; height: 70px; }
+  .c-btn-ult { width: 58px; height: 58px; bottom: 88px; }
+  .c-btn-skill1 { width: 52px; height: 52px; right: 86px; }
+  .c-btn-skill2 { width: 52px; height: 52px; right: 82px; bottom: 72px; }
+  .c-btn-dash { width: 44px; height: 44px; right: 146px; }
+  .c-btn-jump { width: 44px; height: 44px; right: 144px; bottom: 72px; }
+}
+
   </style>
 
 
@@ -2602,6 +2909,27 @@
       </button>
     </div>
 
+    
+    <!-- Right Stack: Ranked Badge & 4-Player Squad Panel -->
+    <div class="lobby-right-stack">
+      <button type="button" class="ranked-lobby-card" id="open-ranked-modal-btn" title="سلم الرتب المصنف والمكافآت">
+        <div class="rank-emblem-circle" id="lobby-rank-icon">🥉</div>
+        <div class="rank-card-meta">
+          <div class="rank-card-name" id="lobby-rank-name">برونزي</div>
+          <div class="rank-stars-row" id="lobby-rank-stars">☆☆☆☆</div>
+          <div class="rank-card-sub" id="lobby-rank-next">الترقية القادمة: +500 🪙</div>
+        </div>
+      </button>
+
+      <div class="squad-lobby-box" id="lobby-squad-box">
+        <div class="squad-box-head">
+          <span>👥 السكواد (<span id="squad-count-lbl">1</span>/4)</span>
+          <button type="button" id="open-squad-modal-btn" style="background:none;border:none;color:#38bdf8;font-weight:900;font-size:11px;cursor:pointer;">+ دعوة</button>
+        </div>
+        <div class="squad-slots-grid" id="lobby-squad-slots"></div>
+      </div>
+    </div>
+
     <div class="hero-stage-info">
       <div class="hero-stage-name" id="stage-hero-name">NINJA — نينجا</div>
       <div class="hero-stage-skill" id="stage-hero-skill">ومضة الظل</div>
@@ -2610,6 +2938,11 @@
     <div class="lobby-dock">
       <div class="dock-primary-row">
         <button type="button" class="btn-play-main" id="open-play-btn">▶ البدء</button>
+      </div>
+
+      <div class="dock-secondary-row">
+        <button type="button" class="btn-dock-mini btn-dock-rooms" id="open-rooms-btn">⚔️ غرف 1v1 / 2v2</button>
+        <button type="button" class="btn-dock-mini btn-dock-ranked" id="quick-ranked-btn">🏆 جيم رانكد</button>
       </div>
     </div>
   </div>
@@ -2733,6 +3066,28 @@
         <h2 class="modal-title">اختر الخريطة ونمط الجولة</h2>
         <button type="button" class="close-btn" data-close="modal-play">✕</button>
       </div>
+      
+      <div style="font-size:13.5px; font-weight:800; color:var(--cyan); margin-bottom:6px;">اختر أسلوب اللعب</div>
+      <div class="modes-grid" id="modes-grid">
+        <button type="button" class="mode-card active" data-gamemode="betrayal">
+          <div class="mode-card-title">🕵️ جيم الخيانة</div>
+          <div class="mode-card-desc">السباق + التخريب السري + حلقة الحمم (3 مراحل)</div>
+        </button>
+        <button type="button" class="mode-card" data-gamemode="combat">
+          <div class="mode-card-title">⚔️ جيم القتال الحر</div>
+          <div class="mode-card-desc">أزرار ضرب ومهارات خاصة للشخصيات والسكنات</div>
+        </button>
+        <button type="button" class="mode-card" data-gamemode="ranked">
+          <div class="mode-card-title">🏆 جيم الرانكد</div>
+          <div class="mode-card-desc">قتال مصنف: فوز +⭐ | خسارة -⭐ | مكافآت ذهب</div>
+        </button>
+        <button type="button" class="mode-card" data-gamemode="crown">
+          <div class="mode-card-title">👑 ملك التاج</div>
+          <div class="mode-card-desc">سيطر على التاج الذهبي واصمد ضد الجميع</div>
+        </button>
+      </div>
+
+      <div style="font-size:13.5px; font-weight:800; color:var(--cyan); margin-bottom:6px;">اختر الساحة</div>
       <div class="maps-grid" id="maps-grid"></div>
       <div style="margin-top:14px; font-size:13.5px; font-weight:800; color:var(--cyan);">عجلة الفوضى</div>
       <div class="mod-row" id="mod-row">
@@ -2784,16 +3139,20 @@
 
       <!-- TAB 1: VODAFONE CASH TOP-UP -->
       <div id="gems-panel-topup">
-        <div class="vc-box">
+        <div class="pay-method-tabs">
+          <button type="button" class="pay-method-btn active-vc" id="pay-tab-vc">🔴 فودافون كاش</button>
+          <button type="button" class="pay-method-btn" id="pay-tab-ip">🟣 إنستا باي (InstaPay)</button>
+        </div>
+        <div class="vc-box" id="pay-method-box">
           <div class="vc-head">
-            <span class="vc-badge">🔴 فودافون كاش — الطريقة المتاحة حالياً</span>
+            <span class="vc-badge" id="pay-method-badge">🔴 فودافون كاش — شحن فوري</span>
             <span style="font-size:12px; color:#fecaca; font-weight:800;">شحن فوري بعد رفع الإيصال</span>
           </div>
           <div class="vc-number-row">
             <span class="vc-number" id="vc-phone-number">01029894887</span>
             <button type="button" class="vc-copy-btn" id="vc-copy-btn">📋 نسخ الرقم</button>
           </div>
-          <ol class="vc-steps">
+          <ol class="vc-steps" id="pay-method-steps">
             <li>اختر باقة الجواهر المطلوبة بالأسفل.</li>
             <li>حوّل قيمة الباقة عبر <strong>فودافون كاش</strong> إلى الرقم <strong>01029894887</strong>.</li>
             <li>ارفع صورة إيصال التحويل ثم اضغط <strong>تأكيد التحويل</strong> لتُضاف الجواهر لحسابك فوراً.</li>
@@ -3004,6 +3363,53 @@
       <div id="joystick-knob"></div>
     </div>
 
+    
+    <div id="combat-world-overlay" class="hidden"></div>
+
+    <div class="hud-cam-tools" id="hud-cam-tools">
+      <button type="button" class="hud-mini-tool" id="btn-cam-lock">🎯 قفل الهدف</button>
+      <button type="button" class="hud-mini-tool" id="btn-cam-zoom">🎥 كاميرا: متوازن</button>
+    </div>
+
+    <div class="combat-kill-feed hidden" id="combat-kill-feed"></div>
+
+    <div class="combat-hp-hud hidden" id="combat-hp-hud">
+      <div class="combat-hp-top">
+        <span id="combat-hp-label">HP 100 / 100</span>
+        <span id="combat-score-label" style="color:#fde047;">⚔️ 0 KO</span>
+      </div>
+      <div class="combat-hp-track">
+        <div class="combat-hp-fill" id="combat-hp-fill"></div>
+      </div>
+    </div>
+
+    <div class="combat-controls-cluster hidden" id="combat-controls-cluster">
+      <button type="button" class="c-btn c-btn-attack" id="cbtn-attack">
+        <span>⚔️ ضرب</span>
+        <span class="c-cd" id="ccd-attack">كومبو</span>
+      </button>
+      <button type="button" class="c-btn c-btn-skill1" id="cbtn-skill1">
+        <span id="clbl-skill1">مهارة 1</span>
+        <span class="c-cd" id="ccd-skill1">جاهز</span>
+      </button>
+      <button type="button" class="c-btn c-btn-skill2" id="cbtn-skill2">
+        <span id="clbl-skill2">مهارة 2</span>
+        <span class="c-cd" id="ccd-skill2">جاهز</span>
+      </button>
+      <button type="button" class="c-btn c-btn-ult" id="cbtn-ult">
+        <span id="clbl-ult">قاضية</span>
+        <span class="c-cd" id="ccd-ult">جاهز</span>
+      </button>
+      <button type="button" class="c-btn c-btn-dash" id="cbtn-dash">
+        <span>💨</span>
+        <span class="c-cd" id="ccd-dash">جاهز</span>
+      </button>
+      <button type="button" class="c-btn c-btn-jump" id="cbtn-jump">
+        <span>⬆️</span>
+        <span class="c-cd">قفز</span>
+      </button>
+    </div>
+
     <div class="action-cluster">
       <button type="button" class="act-btn act-jump" id="btn-jump">قفز</button>
       <button type="button" class="act-btn act-dash" id="btn-dash">
@@ -3031,6 +3437,94 @@
     <button type="button" class="btn-secondary" id="exit-replay-btn" style="padding:6px 12px; font-size:12.5px;">إنهاء الإعادة</button>
   </div>
 
+  
+  <!-- ==================== MODAL: SQUAD INVITE (MAX 4) ==================== -->
+  <div id="modal-squad" class="modal-backdrop hidden">
+    <div class="modal-panel" style="max-width:520px;">
+      <div class="modal-head">
+        <h2 class="modal-title">👥 إدارة السكواد (حتى 4 لاعبين)</h2>
+        <button type="button" class="close-btn" data-close="modal-squad">✕</button>
+      </div>
+      <p style="font-size:12.5px; color:var(--muted); margin:0 0 10px;">ادعُ أصدقاءك عبر معرّف الحساب (ID) للانضمام لسكوادك واللعب معاً في نفس الفريق، أو أضف حليفاً ذكياً فوراً.</p>
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <input type="text" id="squad-invite-id-input" placeholder="أدخل ID الصديق مثل CS-1001-7777" style="flex:1; padding:9px 11px; border-radius:10px; border:1.5px solid rgba(56,189,248,0.4); background:rgba(15,23,42,0.85); color:#fff; font-family:inherit; font-weight:700;" />
+        <button type="button" class="btn-play-main" id="squad-invite-send-btn" style="padding:9px 14px; font-size:13px;">دعوة</button>
+      </div>
+      <div style="font-size:12.5px; font-weight:800; color:#7dd3fc; margin-bottom:6px;">أعضاء السكواد الحاليون</div>
+      <div id="squad-members-list" style="display:flex; flex-direction:column; gap:6px; margin-bottom:12px;"></div>
+      <div style="font-size:12.5px; font-weight:800; color:#fde047; margin-bottom:6px;">أصدقاؤك المسجلون (دعوة سريعة)</div>
+      <div id="squad-friends-quick-list" style="display:flex; flex-direction:column; gap:6px; max-height:160px; overflow-y:auto; margin-bottom:12px;"></div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-secondary" id="squad-add-bot-btn" style="flex:1;">🤖 إضافة حليف ذكي</button>
+        <button type="button" class="btn-play-main" id="squad-launch-btn" style="flex:1; font-size:14px; padding:10px;">🚀 انطلق بالسكواد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ONLINE 1v1 / 2v2 CHALLENGE ROOMS ==================== -->
+  <div id="modal-rooms" class="modal-backdrop hidden">
+    <div class="modal-panel" style="max-width:560px;">
+      <div class="modal-head">
+        <h2 class="modal-title">⚔️ غرف التحدي أونلاين (1v1 / 2v2)</h2>
+        <button type="button" class="close-btn" data-close="modal-rooms">✕</button>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <button type="button" class="pill-btn active" id="room-fmt-1v1" data-roomfmt="1v1" style="flex:1;">🥊 تحدي 1 ضد 1 (1v1)</button>
+        <button type="button" class="pill-btn" id="room-fmt-2v2" data-roomfmt="2v2" style="flex:1;">⚔️ تحدي 2 ضد 2 (2v2)</button>
+      </div>
+      <div id="room-lobby-entry">
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <button type="button" class="btn-play-main" id="btn-create-room" style="flex:1; font-size:14px; padding:11px;">✨ إنشاء غرفة خاصة أونلاين</button>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="text" id="room-join-code-input" placeholder="أدخل كود الغرفة للانضمام (مثل 482910)" style="flex:1; padding:10px 12px; border-radius:10px; border:1.5px solid rgba(56,189,248,0.4); background:rgba(15,23,42,0.85); color:#fff; font-family:inherit; font-weight:800; text-align:center; letter-spacing:2px;" />
+          <button type="button" class="btn-secondary" id="btn-join-room" style="padding:10px 16px;">انضمام</button>
+        </div>
+        <p id="room-status-msg" style="font-size:12px; color:#94a3b8; margin:8px 0 0; text-align:center;">المزامنة الحية متصلة بسيرفر chaos-squad-web — يمكنك اللعب مع صديق بكود الغرفة أو ضد بوتات محترفة فوراً.</p>
+      </div>
+
+      <div id="room-active-panel" class="hidden">
+        <div class="room-code-banner">
+          <div>
+            <div style="font-size:11px; color:#94a3b8; font-weight:700;">كود الغرفة الخاصة (شاركه مع خصمك)</div>
+            <div class="room-code-big" id="active-room-code">000000</div>
+          </div>
+          <button type="button" class="btn-secondary" id="btn-copy-room-code" style="padding:7px 12px; font-size:12px;">📋 نسخ الكود</button>
+        </div>
+        <div class="room-teams-grid">
+          <div class="room-team-col team-a">
+            <div style="font-size:12px; font-weight:900; color:#38bdf8;">🔵 الفريق الأزرق (A)</div>
+            <div id="room-team-a-list"></div>
+          </div>
+          <div class="room-team-col team-b">
+            <div style="font-size:12px; font-weight:900; color:#fb7185;">🔴 الفريق الأحمر (B)</div>
+            <div id="room-team-b-list"></div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button type="button" class="btn-secondary" id="btn-switch-room-team" style="padding:9px 12px;">🔄 تبديل الفريق</button>
+          <button type="button" class="btn-secondary" id="btn-leave-room" style="padding:9px 12px; color:#fca5a5;">خروج</button>
+          <button type="button" class="btn-play-main" id="btn-start-room-match" style="flex:1; font-size:14px; padding:10px;">⚔️ ابدأ التحدي الآن</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RANKED LADDER & REWARDS ==================== -->
+  <div id="modal-ranked" class="modal-backdrop hidden">
+    <div class="modal-panel" style="max-width:540px;">
+      <div class="modal-head">
+        <h2 class="modal-title">🏆 سلم الرتب المصنف (Ranked)</h2>
+        <button type="button" class="close-btn" data-close="modal-ranked">✕</button>
+      </div>
+      <div style="font-size:12.5px; color:#cbd5e1; line-height:1.5; background:rgba(251,191,36,0.1); border:1px solid rgba(251,191,36,0.35); border-radius:11px; padding:9px 11px;">
+        كل رتبة تحتوي على <strong>4 نجوم (★★★★)</strong> — كل فوز يمنحك <strong>نجمة ⭐</strong> وكل خسارة تخصم <strong>نجمة</strong>. عند تخطي أي رتبة كاملة تحصل فوراً على <strong>مكافأة عملات ذهبية 🪙</strong>!
+      </div>
+      <div class="ranked-ladder-list" id="ranked-ladder-list"></div>
+      <button type="button" class="btn-play-main" id="launch-ranked-from-modal-btn" style="width:100%; margin-top:12px; font-size:15px;">🏆 دخول مباراة رانكد الآن</button>
+    </div>
+  </div>
+
   <!-- ==================== RESULTS MODAL ==================== -->
   <div id="results-screen" class="modal-backdrop hidden">
     <div class="modal-panel" style="max-width:560px;">
@@ -3039,6 +3533,9 @@
         <div class="coin-pill">+<span id="res-coins-earned">0</span> 🪙</div>
       </div>
       <p id="res-subtitle" style="margin:0 0 10px; color:var(--muted); font-size:14px; font-weight:700;"></p>
+
+      
+      <div class="res-rank-banner hidden" id="res-rank-banner"></div>
 
       <div class="results-grid">
         <div class="stat-box">
@@ -3415,7 +3912,8 @@
         init, saveConfigAndConnect, disconnect, isConnected, updateCloudStatusUI, loadSavedConfig,
         signInWithGoogleNative, checkGoogleRedirectResult, signInGmailCloud, signInGuestCloud,
         fetchAccountByUid, fetchAccountById, pushAccountDebounced, pushAccountNow,
-        pushFriends, pushTransaction, pushMatch
+        pushFriends, pushTransaction, pushMatch,
+        getDb: () => db
       };
     })();
 
@@ -3863,6 +4361,8 @@
       if (bgEl) bgEl.style.backgroundImage = `url('${img}')`;
       if (ovEl) ovEl.style.background = banner.grad;
       if (avEl) { avEl.src = img; avEl.style.borderColor = banner.border; }
+      if (typeof syncRankedUI === 'function') syncRankedUI();
+      if (typeof renderLobbySquad === 'function') renderLobbySquad();
 
       const nEl = document.getElementById('lobby-prof-name');
       const tEl = document.getElementById('lobby-prof-title');
@@ -4396,6 +4896,954 @@
       bestClipScore: 0
     };
 
+    
+    /* ==================== V3 EXPANSION: SKIN RARITY BUFFS, COMBAT SKILLS, RANKED, SQUAD, 1v1/2v2 ROOMS ==================== */
+    const RANKED_TIERS = [
+      { id: 'bronze',       name: 'برونزي',       icon: '🥉', color: '#cd7f32', starsNeeded: 4, rewardCoins: 500 },
+      { id: 'silver',       name: 'فضي',          icon: '🥈', color: '#cbd5e1', starsNeeded: 4, rewardCoins: 1000 },
+      { id: 'gold',         name: 'ذهبي',         icon: '🥇', color: '#fbbf24', starsNeeded: 4, rewardCoins: 2000 },
+      { id: 'platinum',     name: 'بلاتيني',      icon: '💠', color: '#38bdf8', starsNeeded: 4, rewardCoins: 3500 },
+      { id: 'hero',         name: 'هيرو',         icon: '🦅', color: '#a855f7', starsNeeded: 4, rewardCoins: 5000 },
+      { id: 'master',       name: 'ماستر',        icon: '👑', color: '#f43f5e', starsNeeded: 4, rewardCoins: 10000 },
+      { id: 'ultra_master', name: 'ألترا ماستر',  icon: '⚡🔥', color: '#facc15', starsNeeded: 4, rewardCoins: 2500 }
+    ];
+
+    const SKIN_RARITY_META = {
+      rare:      { ar: 'نادر',    cls: 'rt-rare',      hpMult: 1.12, atkMult: 1.10, spdMult: 1.06, cdMult: 0.94 },
+      epic:      { ar: 'ملحمي',   cls: 'rt-epic',      hpMult: 1.18, atkMult: 1.15, spdMult: 1.09, cdMult: 0.90 },
+      legendary: { ar: 'أسطوري',  cls: 'rt-legendary', hpMult: 1.25, atkMult: 1.22, spdMult: 1.12, cdMult: 0.85 },
+      mythic:    { ar: 'خرافي',   cls: 'rt-mythic',    hpMult: 1.35, atkMult: 1.30, spdMult: 1.15, cdMult: 0.80 }
+    };
+
+    const SKIN_ENHANCEMENTS = {
+      skin_ninja_cyber:      { rarity: 'rare',      skillName: 'نصل السايبر',   skillDesc: 'اندفاعة سايبر تخترق الخصوم وتصعقهم بالبلازما', fxColor: 0xa855f7, dmg: 38, range: 7.5 },
+      skin_tank_gold:        { rarity: 'rare',      skillName: 'زلزال التيتانيوم', skillDesc: 'ضربة أرضية ذهبية تطيح بجميع الخصوم حولك', fxColor: 0xf59e0b, dmg: 42, range: 8.5 },
+      skin_trickster_cosmic: { rarity: 'epic',      skillName: 'انفجار السديم', skillDesc: 'موجة كونية تربك الخصوم وتبطئهم مع ضرر واسع', fxColor: 0xf472b6, dmg: 44, range: 8.2 },
+      skin_volt_nova:        { rarity: 'epic',      skillName: 'عاصفة النوفا',  skillDesc: 'صواعق بلازمية متسلسلة تصيب أقرب 3 خصوم', fxColor: 0x38bdf8, dmg: 46, range: 9.5 },
+      skin_pharaoh_anubis:   { rarity: 'legendary', skillName: 'لعنة أنوبيس',   skillDesc: 'عمود شمس أسود يمتص صحة الخصوم ويشفيك', fxColor: 0x14b8a6, dmg: 52, range: 9.2, heal: 28 },
+      skin_valkyrie_phoenix: { rarity: 'legendary', skillName: 'لهب العنقاء',   skillDesc: 'انفجار ناري مجنح يشفيك ويحرق كل من حولك', fxColor: 0xf97316, dmg: 54, range: 9.4, heal: 30 },
+      skin_samurai_frost:    { rarity: 'mythic',    skillName: 'الصفر المطلق',  skillDesc: 'ضربة سيف جليدي خارقة تجمد الخصوم لثانيتين', fxColor: 0x7dd3fc, dmg: 62, range: 9.8, freeze: 2.0 },
+      skin_draco_dragon:     { rarity: 'mythic',    skillName: 'زئير التنين',   skillDesc: 'نيزك تنين ناري يمحو الخصوم بضرر أسطوري وطرد هائل', fxColor: 0xef4444, dmg: 68, range: 10.5, burn: true }
+    };
+
+    const HERO_COMBAT_KITS = {
+      ninja:     { hp: 115, atk: 17, s1: 'رمية الشوريكن', s2: 'اختفاء الظل',  ult: 'عاصفة النينجا',   color: 0x00d4ff },
+      tank:      { hp: 165, atk: 20, s1: 'ضربة المطرقة',  s2: 'درع الجاذبية', ult: 'سحق العملاق',     color: 0xf59e0b },
+      trickster: { hp: 120, atk: 18, s1: 'خدعة الوهم',    s2: 'قفزة الكاوس',  ult: 'فوضى المهرج',     color: 0xa855f7 },
+      volt:      { hp: 125, atk: 19, s1: 'صاعقة البرق',   s2: 'شحنة السرعة',  ult: 'انفجار الفولت',   color: 0xfde047 },
+      pharaoh:   { hp: 145, atk: 22, s1: 'رمح الشمس',     s2: 'درع الرمال',   ult: 'عاصفة الفرعون',   color: 0xfbbf24 },
+      valkyrie:  { hp: 135, atk: 21, s1: 'رمح السماء',    s2: 'شفاء الأجنحة', ult: 'غضب الفالكيري',   color: 0x38bdf8 },
+      samurai:   { hp: 140, atk: 24, s1: 'قطع قرمزي',     s2: 'صدّ إمبراطوري', ult: 'سيف القمر الدموي', color: 0xdc2626 },
+      draco:     { hp: 155, atk: 25, s1: 'لهب التنين',    s2: 'جناح النار',   ult: 'جحيم سيد التنين', color: 0xf97316 }
+    };
+
+    function ensureRankedProfile() {
+      if (!PROFILE.ranked || typeof PROFILE.ranked.tierIndex !== 'number') {
+        PROFILE.ranked = { tierIndex: 0, stars: 0, wins: 0, losses: 0, highestTier: 0, claimedTiers: [] };
+      }
+      if (!Array.isArray(PROFILE.ranked.claimedTiers)) PROFILE.ranked.claimedTiers = [];
+      return PROFILE.ranked;
+    }
+
+    function getCombatStatsForUnit(heroKey, skinId) {
+      const kit = HERO_COMBAT_KITS[heroKey] || HERO_COMBAT_KITS.ninja;
+      const enh = skinId ? SKIN_ENHANCEMENTS[skinId] : null;
+      const rMeta = enh ? SKIN_RARITY_META[enh.rarity] : null;
+      return {
+        maxHp: Math.round(kit.hp * (rMeta ? rMeta.hpMult : 1.0)),
+        atk: Math.round(kit.atk * (rMeta ? rMeta.atkMult : 1.0)),
+        spdMult: rMeta ? rMeta.spdMult : 1.0,
+        cdMult: rMeta ? rMeta.cdMult : 1.0,
+        kit,
+        skinEnh: enh,
+        rarityMeta: rMeta
+      };
+    }
+
+    // Extended Game State
+    STATE.gameMode = 'betrayal'; // 'betrayal' | 'combat' | 'ranked' | 'crown' | 'room_1v1' | 'room_2v2'
+    STATE.camLockOn = false;
+    STATE.camZoomIdx = 1; // 0: close, 1: balanced, 2: wide
+    STATE.camShake = 0;
+    STATE.camFovTarget = 56;
+    STATE.crownHolderId = -1;
+    STATE.crownMesh = null;
+    STATE.crownPos = new THREE.Vector3(0, 2.5, 0);
+
+    // Squad State (max 4 players)
+    let SQUAD_MEMBERS = []; // [{ id, name, heroKey, isHost, isBot }]
+    function initSquad() {
+      const myName = (CURRENT_ACCOUNT && CURRENT_ACCOUNT.displayName) || 'أنت';
+      const myId = (CURRENT_ACCOUNT && CURRENT_ACCOUNT.playerId) || 'ME';
+      if (SQUAD_MEMBERS.length === 0) {
+        SQUAD_MEMBERS = [{ id: myId, name: myName, heroKey: PROFILE.equipped, isHost: true, isBot: false }];
+      } else {
+        SQUAD_MEMBERS[0].id = myId;
+        SQUAD_MEMBERS[0].name = myName;
+        SQUAD_MEMBERS[0].heroKey = PROFILE.equipped;
+      }
+      renderLobbySquad();
+    }
+
+    function renderLobbySquad() {
+      const slotsEl = document.getElementById('lobby-squad-slots');
+      const cntEl = document.getElementById('squad-count-lbl');
+      if (!slotsEl) return;
+      if (SQUAD_MEMBERS.length === 0) initSquad();
+      SQUAD_MEMBERS[0].heroKey = PROFILE.equipped;
+      if (CURRENT_ACCOUNT) {
+        SQUAD_MEMBERS[0].name = CURRENT_ACCOUNT.displayName || 'أنت';
+        SQUAD_MEMBERS[0].id = CURRENT_ACCOUNT.playerId;
+      }
+      if (cntEl) cntEl.textContent = SQUAD_MEMBERS.length;
+      slotsEl.innerHTML = '';
+      for (let i = 0; i < 4; i++) {
+        const m = SQUAD_MEMBERS[i];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'squad-slot' + (m ? ' filled' : '') + (i === 0 ? ' host' : '');
+        if (m) {
+          const h = HEROES[m.heroKey] || HEROES.ninja;
+          btn.innerHTML = `<img src="${h.img}" alt="${m.name}" /><span class="squad-slot-tag">${i === 0 ? '👑 ' : ''}${m.name}</span>`;
+        } else {
+          btn.innerHTML = `<span class="squad-plus">+</span><span>دعوة</span>`;
+        }
+        btn.addEventListener('click', () => openSquadModal());
+        slotsEl.appendChild(btn);
+      }
+    }
+
+    function renderSquadModalLists() {
+      const listEl = document.getElementById('squad-members-list');
+      const friendsEl = document.getElementById('squad-friends-quick-list');
+      if (!listEl || !friendsEl) return;
+      listEl.innerHTML = '';
+      SQUAD_MEMBERS.forEach((m, idx) => {
+        const h = HEROES[m.heroKey] || HEROES.ninja;
+        const row = document.createElement('div');
+        row.className = 'room-member-row';
+        row.innerHTML = `<span>${idx === 0 ? '👑 ' : (m.isBot ? '🤖 ' : '🟢 ')}${m.name} <small style="color:#94a3b8;">(${h.arName})</small></span>` +
+          (idx === 0 ? '<span style="color:#fbbf24;font-size:11px;">القائد</span>' : `<button type="button" class="btn-secondary" style="padding:3px 8px;font-size:11px;color:#fca5a5;" data-kick="${idx}">إزالة</button>`);
+        const kickBtn = row.querySelector('[data-kick]');
+        if (kickBtn) kickBtn.addEventListener('click', () => {
+          SQUAD_MEMBERS.splice(idx, 1);
+          renderLobbySquad(); renderSquadModalLists(); if (STATE.mode === 'lobby') updateLobbyShowcase();
+        });
+        listEl.appendChild(row);
+      });
+
+      friendsEl.innerHTML = '';
+      const myFriends = CURRENT_ACCOUNT ? ChaosDB.getFriends(CURRENT_ACCOUNT.playerId) : [];
+      if (myFriends.length === 0) {
+        friendsEl.innerHTML = '<div style="font-size:11.5px;color:#94a3b8;text-align:center;padding:8px;">أضف أصدقاء من ملفك الشخصي أو أدخل ID صديقك بالأعلى لدعوته للسكواد.</div>';
+      } else {
+        myFriends.forEach(fr => {
+          const inSquad = SQUAD_MEMBERS.some(m => m.id === fr.playerId);
+          const row = document.createElement('div');
+          row.className = 'room-member-row';
+          row.innerHTML = `<span>🟢 ${fr.displayName} <small style="color:#7dd3fc;">(${fr.playerId})</small></span>` +
+            `<button type="button" class="btn-secondary" style="padding:4px 10px;font-size:11px;" ${inSquad || SQUAD_MEMBERS.length >= 4 ? 'disabled' : ''}>${inSquad ? 'في السكواد ✓' : '+ دعوة'}</button>`;
+          const invBtn = row.querySelector('button');
+          if (invBtn && !inSquad) invBtn.addEventListener('click', () => invitePlayerToSquad(fr.playerId, fr.displayName, fr.heroId || 'volt'));
+          friendsEl.appendChild(row);
+        });
+      }
+    }
+
+    async function invitePlayerToSquad(pid, fallbackName, fallbackHero) {
+      if (SQUAD_MEMBERS.length >= 4) { showToast('السكواد مكتمل (الحد الأقصى 4 لاعبين)!'); return; }
+      const cleanId = (pid || '').trim().toUpperCase();
+      if (!cleanId) return;
+      if (SQUAD_MEMBERS.some(m => m.id === cleanId)) { showToast('هذا اللاعب موجود بالفعل في السكواد!'); return; }
+      let name = fallbackName || cleanId;
+      let heroKey = fallbackHero || Object.keys(HEROES)[SQUAD_MEMBERS.length % 8];
+      try {
+        const resolved = await ChaosDB.resolveAccountById(cleanId);
+        if (resolved) {
+          name = resolved.displayName || name;
+          heroKey = (resolved.profile && resolved.profile.equipped) || heroKey;
+        }
+      } catch (e) {}
+      SQUAD_MEMBERS.push({ id: cleanId, name, heroKey, isHost: false, isBot: false });
+      // Broadcast squad invite to Cloud Firestore if connected
+      try {
+        const fsDb = CloudServer.getDb && CloudServer.getDb();
+        if (fsDb && CURRENT_ACCOUNT) {
+          fsDb.collection('squad_invites').add({
+            fromId: CURRENT_ACCOUNT.playerId,
+            fromName: CURRENT_ACCOUNT.displayName || 'قائد السكواد',
+            toId: cleanId,
+            createdAt: Date.now()
+          }).catch(() => {});
+        }
+      } catch (e) {}
+      showToast(`تمت إضافة ${name} إلى السكواد! 👥`);
+      renderLobbySquad(); renderSquadModalLists(); if (STATE.mode === 'lobby') updateLobbyShowcase();
+    }
+
+    function openSquadModal() {
+      initSquad();
+      renderSquadModalLists();
+      openModal('modal-squad');
+    }
+
+    // Ranked UI & Progression
+    function syncRankedUI() {
+      const rk = ensureRankedProfile();
+      const tier = RANKED_TIERS[Math.min(rk.tierIndex, RANKED_TIERS.length - 1)];
+      const iconEl = document.getElementById('lobby-rank-icon');
+      const nameEl = document.getElementById('lobby-rank-name');
+      const starsEl = document.getElementById('lobby-rank-stars');
+      const nextEl = document.getElementById('lobby-rank-next');
+      if (iconEl) { iconEl.textContent = tier.icon; iconEl.style.borderColor = tier.color; }
+      if (nameEl) { nameEl.textContent = tier.name; nameEl.style.color = tier.color; }
+      if (starsEl) {
+        let html = '';
+        for (let i = 0; i < 4; i++) {
+          html += `<span class="${i < rk.stars ? 'rank-star-on' : 'rank-star-off'}">★</span>`;
+        }
+        starsEl.innerHTML = html;
+      }
+      if (nextEl) nextEl.textContent = `مكافأة الترقية: +${tier.rewardCoins.toLocaleString()} 🪙`;
+    }
+
+    function openRankedModal() {
+      const rk = ensureRankedProfile();
+      const list = document.getElementById('ranked-ladder-list');
+      if (list) {
+        list.innerHTML = '';
+        RANKED_TIERS.forEach((t, idx) => {
+          const isCur = idx === rk.tierIndex;
+          const isPassed = idx < rk.tierIndex;
+          const row = document.createElement('div');
+          row.className = 'ranked-tier-row' + (isCur ? ' current' : '');
+          let starsHtml = '';
+          for (let s = 0; s < 4; s++) {
+            const on = isPassed || (isCur && s < rk.stars);
+            starsHtml += `<span class="${on ? 'rank-star-on' : 'rank-star-off'}">★</span>`;
+          }
+          row.innerHTML = `
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="font-size:22px;">${t.icon}</span>
+              <div>
+                <div style="font-weight:900;color:${t.color};font-size:14px;">${t.name} ${isCur ? '<small style="color:#fde047;">(رتبتك الحالية)</small>' : ''}</div>
+                <div style="font-size:12px;">${starsHtml}</div>
+              </div>
+            </div>
+            <div style="text-align:left;">
+              <div style="font-size:12px;font-weight:900;color:#fbbf24;">+${t.rewardCoins.toLocaleString()} 🪙</div>
+              <div style="font-size:10px;color:#94a3b8;">عند تخطي الرتبة</div>
+            </div>
+          `;
+          list.appendChild(row);
+        });
+      }
+      openModal('modal-ranked');
+    }
+
+    function applyRankedMatchResult(won) {
+      const rk = ensureRankedProfile();
+      const prevTierIdx = rk.tierIndex;
+      let promoted = false;
+      let demoted = false;
+      let goldBonus = 0;
+
+      if (won) {
+        rk.wins = (rk.wins || 0) + 1;
+        rk.stars += 1;
+        if (rk.stars >= 4) {
+          const curTier = RANKED_TIERS[rk.tierIndex];
+          goldBonus = curTier.rewardCoins;
+          PROFILE.coins += goldBonus;
+          promoted = true;
+          if (rk.tierIndex < RANKED_TIERS.length - 1) {
+            rk.tierIndex += 1;
+            rk.stars = 0;
+          } else {
+            rk.stars = 0; // Ultra Master prestige cycle
+          }
+          rk.highestTier = Math.max(rk.highestTier || 0, rk.tierIndex);
+        }
+      } else {
+        rk.losses = (rk.losses || 0) + 1;
+        if (rk.stars > 0) {
+          rk.stars -= 1;
+        } else if (rk.tierIndex > 0) {
+          rk.tierIndex -= 1;
+          rk.stars = 3;
+          demoted = true;
+        }
+      }
+      saveProfile();
+      syncRankedUI();
+      return { won, promoted, demoted, goldBonus, prevTier: RANKED_TIERS[prevTierIdx], newTier: RANKED_TIERS[rk.tierIndex], stars: rk.stars };
+    }
+
+    // ==================== ONLINE 1v1 / 2v2 CHALLENGE ROOMS (FIRESTORE LIVE) ====================
+    const RoomManager = {
+      format: '1v1',
+      code: null,
+      isHost: false,
+      myTeam: 'A',
+      unsub: null,
+      stateUnsub: null,
+      roomData: null,
+      remoteStates: {},
+      syncAccum: 0,
+
+      generateCode() {
+        return String(100000 + Math.floor(Math.random() * 900000));
+      },
+
+      async createRoom() {
+        const myId = (CURRENT_ACCOUNT && CURRENT_ACCOUNT.playerId) || ('GUEST-' + Math.floor(1000 + Math.random() * 9000));
+        const myName = (CURRENT_ACCOUNT && CURRENT_ACCOUNT.displayName) || 'أنت';
+        this.code = this.generateCode();
+        this.isHost = true;
+        this.myTeam = 'A';
+        const payload = {
+          code: this.code,
+          format: this.format,
+          mapId: STATE.selectedMap || 'sky',
+          hostId: myId,
+          status: 'waiting',
+          createdAt: Date.now(),
+          teamA: [{ id: myId, name: myName, heroKey: PROFILE.equipped, skinId: (PROFILE.equippedSkins && PROFILE.equippedSkins[PROFILE.equipped]) || null }],
+          teamB: []
+        };
+        this.roomData = payload;
+        const fsDb = CloudServer.getDb && CloudServer.getDb();
+        if (fsDb) {
+          try {
+            await fsDb.collection('rooms').doc(this.code).set(payload);
+            this.subscribe(this.code);
+          } catch (e) {
+            showToast('تم إنشاء الغرفة محلياً (تأكد من قواعد Firestore)');
+          }
+        }
+        this.renderRoomUI();
+      },
+
+      async joinRoom(inputCode) {
+        const code = (inputCode || '').trim();
+        if (!code) { showToast('أدخل كود الغرفة أولاً'); return; }
+        const fsDb = CloudServer.getDb && CloudServer.getDb();
+        if (!fsDb) { showToast('السيرفر السحابي غير متصل حالياً'); return; }
+        try {
+          const ref = fsDb.collection('rooms').doc(code);
+          const snap = await ref.get();
+          if (!snap.exists) { showToast('لم يتم العثور على غرفة بهذا الكود!'); return; }
+          const data = snap.data();
+          const maxPerTeam = data.format === '2v2' ? 2 : 1;
+          const myId = (CURRENT_ACCOUNT && CURRENT_ACCOUNT.playerId) || ('GUEST-' + Math.floor(1000 + Math.random() * 9000));
+          const myName = (CURRENT_ACCOUNT && CURRENT_ACCOUNT.displayName) || 'لاعب';
+          const meObj = { id: myId, name: myName, heroKey: PROFILE.equipped, skinId: (PROFILE.equippedSkins && PROFILE.equippedSkins[PROFILE.equipped]) || null };
+          const teamA = (data.teamA || []).filter(m => m.id !== myId);
+          const teamB = (data.teamB || []).filter(m => m.id !== myId);
+          if (teamB.length < maxPerTeam) { teamB.push(meObj); this.myTeam = 'B'; }
+          else if (teamA.length < maxPerTeam) { teamA.push(meObj); this.myTeam = 'A'; }
+          else { showToast('الغرفة ممتلئة بالكامل!'); return; }
+          await ref.update({ teamA, teamB });
+          this.code = code;
+          this.format = data.format || '1v1';
+          this.isHost = data.hostId === myId;
+          this.roomData = { ...data, teamA, teamB };
+          this.subscribe(code);
+          this.renderRoomUI();
+          showToast('تم الانضمام للغرفة بنجاح! ⚔️');
+        } catch (e) {
+          showToast('تعذر الانضمام للغرفة: ' + (e.message || 'خطأ اتصال'));
+        }
+      },
+
+      subscribe(code) {
+        this.unsubscribe();
+        const fsDb = CloudServer.getDb && CloudServer.getDb();
+        if (!fsDb) return;
+        this.unsub = fsDb.collection('rooms').doc(code).onSnapshot(snap => {
+          if (!snap.exists) return;
+          const data = snap.data();
+          this.roomData = data;
+          this.format = data.format || '1v1';
+          this.renderRoomUI();
+          if (data.status === 'started' && STATE.mode === 'lobby') {
+            STATE.selectedMap = data.mapId || 'sky';
+            STATE.gameMode = this.format === '2v2' ? 'room_2v2' : 'room_1v1';
+            startNewMatch();
+          }
+        }, () => {});
+        this.stateUnsub = fsDb.collection('rooms').doc(code).collection('states').onSnapshot(qs => {
+          qs.forEach(doc => {
+            this.remoteStates[doc.id] = doc.data();
+          });
+        }, () => {});
+      },
+
+      unsubscribe() {
+        if (this.unsub) { try { this.unsub(); } catch (e) {} this.unsub = null; }
+        if (this.stateUnsub) { try { this.stateUnsub(); } catch (e) {} this.stateUnsub = null; }
+      },
+
+      async switchTeam() {
+        if (!this.roomData) return;
+        const maxPerTeam = this.format === '2v2' ? 2 : 1;
+        const myId = (CURRENT_ACCOUNT && CURRENT_ACCOUNT.playerId) || (this.roomData.teamA[0] && this.roomData.teamA[0].id);
+        let teamA = [...(this.roomData.teamA || [])];
+        let teamB = [...(this.roomData.teamB || [])];
+        let meObj = teamA.find(m => m.id === myId) || teamB.find(m => m.id === myId);
+        if (!meObj) return;
+        if (this.myTeam === 'A') {
+          if (teamB.length >= maxPerTeam) { showToast('الفريق الأحمر ممتلئ!'); return; }
+          teamA = teamA.filter(m => m.id !== myId); teamB.push(meObj); this.myTeam = 'B';
+        } else {
+          if (teamA.length >= maxPerTeam) { showToast('الفريق الأزرق ممتلئ!'); return; }
+          teamB = teamB.filter(m => m.id !== myId); teamA.push(meObj); this.myTeam = 'A';
+        }
+        this.roomData.teamA = teamA; this.roomData.teamB = teamB;
+        this.renderRoomUI();
+        const fsDb = CloudServer.getDb && CloudServer.getDb();
+        if (fsDb && this.code) fsDb.collection('rooms').doc(this.code).update({ teamA, teamB }).catch(() => {});
+      },
+
+      async leaveRoom() {
+        this.unsubscribe();
+        this.code = null; this.roomData = null; this.remoteStates = {};
+        document.getElementById('room-active-panel').classList.add('hidden');
+        document.getElementById('room-lobby-entry').classList.remove('hidden');
+      },
+
+      async startRoomMatch() {
+        if (!this.roomData) return;
+        const fsDb = CloudServer.getDb && CloudServer.getDb();
+        if (fsDb && this.code) {
+          fsDb.collection('rooms').doc(this.code).update({ status: 'started', mapId: STATE.selectedMap || 'sky' }).catch(() => {});
+        }
+        STATE.gameMode = this.format === '2v2' ? 'room_2v2' : 'room_1v1';
+        startNewMatch();
+      },
+
+      pushMyLiveState(me) {
+        const fsDb = CloudServer.getDb && CloudServer.getDb();
+        if (!fsDb || !this.code || !CURRENT_ACCOUNT || !me) return;
+        fsDb.collection('rooms').doc(this.code).collection('states').doc(CURRENT_ACCOUNT.playerId).set({
+          x: Math.round(me.pos.x * 100) / 100,
+          y: Math.round(me.pos.y * 100) / 100,
+          z: Math.round(me.pos.z * 100) / 100,
+          yaw: Math.round(me.yaw * 100) / 100,
+          hp: Math.round(me.hp || 100),
+          alive: !!me.alive,
+          skillAnim: me.skillAnimTimer > 0,
+          ts: Date.now()
+        }).catch(() => {});
+      },
+
+      renderRoomUI() {
+        if (!this.roomData) return;
+        document.getElementById('room-lobby-entry').classList.add('hidden');
+        document.getElementById('room-active-panel').classList.remove('hidden');
+        document.getElementById('active-room-code').textContent = this.code || '------';
+        const maxPerTeam = this.format === '2v2' ? 2 : 1;
+        const fillCol = (elId, arr) => {
+          const el = document.getElementById(elId);
+          if (!el) return;
+          el.innerHTML = '';
+          for (let i = 0; i < maxPerTeam; i++) {
+            const m = arr[i];
+            const row = document.createElement('div');
+            row.className = 'room-member-row';
+            if (m) {
+              const h = HEROES[m.heroKey] || HEROES.ninja;
+              row.innerHTML = `<span>${m.name}</span><small style="color:#fde047;">${h.arName}</small>`;
+            } else {
+              row.innerHTML = `<span style="color:#64748b;">بانتظار لاعب (أو بوت ذكي)</span>`;
+            }
+            el.appendChild(row);
+          }
+        };
+        fillCol('room-team-a-list', this.roomData.teamA || []);
+        fillCol('room-team-b-list', this.roomData.teamB || []);
+      }
+    };
+
+    // ==================== COMBAT ENGINE: SKILLS, ATTACKS, FLOATING DAMAGE, HP OVERLAY ====================
+    function isCombatMode() {
+      return STATE.gameMode === 'combat' || STATE.gameMode === 'ranked' || STATE.gameMode === 'crown' || STATE.gameMode === 'room_1v1' || STATE.gameMode === 'room_2v2';
+    }
+
+    function addKillFeed(text) {
+      const kf = document.getElementById('combat-kill-feed');
+      if (!kf) return;
+      const item = document.createElement('div');
+      item.className = 'kf-item';
+      item.textContent = text;
+      kf.prepend(item);
+      while (kf.children.length > 4) kf.removeChild(kf.lastChild);
+      setTimeout(() => { if (item.parentNode) item.remove(); }, 3800);
+    }
+
+    const _projVec = new THREE.Vector3();
+    function spawnFloatingDamage(worldPos, amount, isCrit) {
+      const overlay = document.getElementById('combat-world-overlay');
+      if (!overlay) return;
+      _projVec.copy(worldPos);
+      _projVec.y += 2.6;
+      _projVec.project(camera);
+      if (_projVec.z > 1) return;
+      const sx = (_projVec.x * 0.5 + 0.5) * window.innerWidth;
+      const sy = (-_projVec.y * 0.5 + 0.5) * window.innerHeight;
+      const el = document.createElement('div');
+      el.className = 'dmg-float' + (isCrit ? ' crit' : '');
+      el.style.left = sx + 'px';
+      el.style.top = sy + 'px';
+      el.textContent = (isCrit ? '💥 -' : '-') + Math.round(amount);
+      overlay.appendChild(el);
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 760);
+    }
+
+    function applyCombatDamage(attacker, target, rawDmg, knockForce, isCrit) {
+      if (!target || !target.alive || target === attacker) return;
+      if (attacker.team && target.team && attacker.team === target.team) return;
+      if (target.shieldTimer > 0) rawDmg *= 0.45;
+      const dmg = Math.max(4, Math.round(rawDmg));
+      target.hp = Math.max(0, (target.hp || 100) - dmg);
+      if (knockForce > 0) {
+        const push = target.pos.clone().sub(attacker.pos);
+        push.y = 0;
+        if (push.lengthSq() < 0.001) push.set(1, 0, 0);
+        push.normalize();
+        const f = knockForce / (target.cfg.weight || 1);
+        target.vel.x += push.x * f;
+        target.vel.z += push.z * f;
+        target.vel.y = Math.max(target.vel.y, 4.5);
+      }
+      spawnFloatingDamage(target.pos, dmg, isCrit);
+      if (attacker.isMe) {
+        STATE.camShake = Math.max(STATE.camShake, isCrit ? 0.35 : 0.14);
+        attacker.hype += Math.round(dmg * 0.8);
+      }
+      if (target.hp <= 0) {
+        target.alive = false;
+        target.mesh.visible = false;
+        attacker.kills = (attacker.kills || 0) + 1;
+        attacker.hype += 80;
+        addKillFeed(`⚔️ ${attacker.name} قضى على ${target.name}!`);
+        if (attacker.isMe) {
+          Sound.win();
+          showBanner(`قضيت على ${target.name}! (+80 ⚡)`, 1500);
+        }
+        // Drop crown if target had it
+        if (STATE.gameMode === 'crown' && STATE.crownHolderId === target.id) {
+          STATE.crownHolderId = -1;
+          STATE.crownPos.copy(target.pos); STATE.crownPos.y += 1.6;
+          showBanner('سقط التاج الذهبي! أسرع لالتقاطه 👑', 1800);
+        }
+        // Respawn in Combat / Crown after 3.2s; Elimination in 1v1 / 2v2 / Ranked
+        if (STATE.gameMode === 'combat' || STATE.gameMode === 'crown') {
+          target.respawnTimer = 3.2;
+        }
+      }
+    }
+
+    function findNearestEnemy(p, maxDist = 28) {
+      let best = null, bestD = maxDist;
+      for (const o of players) {
+        if (o === p || !o.alive) continue;
+        if (p.team && o.team && p.team === o.team) continue;
+        const d = p.pos.distanceTo(o.pos);
+        if (d < bestD) { bestD = d; best = o; }
+      }
+      return best;
+    }
+
+
+    function pickSmartBotTarget(p) {
+      if (!p || !p.alive) return null;
+      // Keep current target briefly if alive & in range to avoid erratic jitter
+      if (p.aiThinkTimer > 0 && p.aiTargetId !== undefined && p.aiTargetId !== null) {
+        const cur = players.find(o => o.id === p.aiTargetId && o.alive && o !== p && !(p.team && o.team && p.team === o.team));
+        if (cur && p.pos.distanceTo(cur.pos) < 28) return cur;
+      }
+      p.aiThinkTimer = 1.4 + Math.random() * 1.4;
+
+      // Count how many bots are already targeting each player (anti-dogpile on human player)
+      const targetLoad = {};
+      players.forEach(b => {
+        if (b !== p && !b.isMe && b.alive && b.aiTargetId !== undefined) {
+          targetLoad[b.aiTargetId] = (targetLoad[b.aiTargetId] || 0) + 1;
+        }
+      });
+
+      let best = null, bestScore = Infinity;
+      for (const o of players) {
+        if (o === p || !o.alive) continue;
+        if (p.team && o.team && p.team === o.team) continue;
+        const dist = p.pos.distanceTo(o.pos);
+        let score = dist;
+        // Prefer finishing low-HP rivals
+        if (o.maxHp) score -= (1 - (o.hp / o.maxHp)) * 6.5;
+        // In Crown mode, prioritize crown holder slightly
+        if (STATE.gameMode === 'crown' && STATE.crownHolderId === o.id) score -= 7.5;
+        // Strong anti-dogpile: prevent multiple bots ganging up on the human player
+        const load = targetLoad[o.id] || 0;
+        if (o.isMe && load >= 1) score += 16 * load;
+        else if (load >= 2) score += 8 * load;
+        // Slight random personality so bots pair off naturally
+        score += ((p.id * 7 + o.id * 13) % 5) * 0.9;
+        if (score < bestScore) { bestScore = score; best = o; }
+      }
+      p.aiTargetId = best ? best.id : null;
+      return best;
+    }
+
+    function performCombatBasicAttack(p) {
+      if (!p || !p.alive || p.attackCD > 0 || p.stunTimer > 0) return;
+      const stats = p.combatStats || getCombatStatsForUnit(p.heroKey, p.skinId);
+      p.attackCD = 0.42 * stats.cdMult;
+      p.comboStep = ((p.comboStep || 0) % 3) + 1;
+      p.skillAnimTimer = 0.34;
+      const target = findNearestEnemy(p, 7.2);
+      if (target) {
+        p.yaw = Math.atan2(target.pos.x - p.pos.x, target.pos.z - p.pos.z);
+      }
+      if (p.isMe) Sound.dash();
+      const fxColor = stats.skinEnh ? stats.skinEnh.fxColor : stats.kit.color;
+      const slashPos = p.pos.clone().add(new THREE.Vector3(Math.sin(p.yaw) * 2.1, 1.0, Math.cos(p.yaw) * 2.1));
+      spawnShockwave(slashPos, fxColor, p.comboStep === 3 ? 4.4 : 2.9);
+      const isCrit = p.comboStep === 3;
+      const dmg = stats.atk * (isCrit ? 1.45 : 1.0);
+      players.forEach(o => {
+        if (o === p || !o.alive) return;
+        if (p.team && o.team && p.team === o.team) return;
+        if (o.pos.distanceTo(slashPos) < (isCrit ? 4.8 : 3.6) || o.pos.distanceTo(p.pos) < 3.4) {
+          applyCombatDamage(p, o, dmg, isCrit ? 12 : 6, isCrit);
+        }
+      });
+    }
+
+    function performCombatSkill1(p) {
+      if (!p || !p.alive || p.s1CD > 0 || p.stunTimer > 0) return;
+      const stats = p.combatStats || getCombatStatsForUnit(p.heroKey, p.skinId);
+      p.s1CD = 5.5 * stats.cdMult;
+      p.skillAnimTimer = 0.65;
+      if (p.isMe) Sound.skill();
+      const target = findNearestEnemy(p, 16);
+      if (target) p.yaw = Math.atan2(target.pos.x - p.pos.x, target.pos.z - p.pos.z);
+      const hitCenter = target ? target.pos.clone() : p.pos.clone().add(new THREE.Vector3(Math.sin(p.yaw) * 6.0, 0.5, Math.cos(p.yaw) * 6.0));
+      spawnShockwave(hitCenter, stats.kit.color, 5.8);
+      players.forEach(o => {
+        if (o === p || !o.alive) return;
+        if (p.team && o.team && p.team === o.team) return;
+        if (o.pos.distanceTo(hitCenter) < 6.0) {
+          applyCombatDamage(p, o, stats.atk * 1.75, 11, true);
+          o.stunTimer = Math.max(o.stunTimer, 0.7);
+        }
+      });
+      if (p.isMe) showBanner(`⚡ ${stats.kit.s1}!`, 1200);
+    }
+
+    function performCombatSkill2(p) {
+      if (!p || !p.alive || p.s2CD > 0 || p.stunTimer > 0) return;
+      const stats = p.combatStats || getCombatStatsForUnit(p.heroKey, p.skinId);
+      p.s2CD = 7.5 * stats.cdMult;
+      p.skillAnimTimer = 0.55;
+      p.shieldTimer = 3.2;
+      p.speedBoostTimer = Math.max(p.speedBoostTimer, 2.5);
+      p.hp = Math.min(p.maxHp, (p.hp || 100) + Math.round(p.maxHp * 0.16));
+      if (p.isMe) { Sound.pickup(); showBanner(`🛡️ ${stats.kit.s2} (+درع وشفاء)!`, 1300); }
+      spawnShockwave(p.pos, 0x22c55e, 5.0);
+    }
+
+    function performCombatUltimate(p) {
+      if (!p || !p.alive || p.ultCD > 0 || p.stunTimer > 0) return;
+      const stats = p.combatStats || getCombatStatsForUnit(p.heroKey, p.skinId);
+      p.ultCD = 13.0 * stats.cdMult;
+      p.skillAnimTimer = 0.95;
+      if (p.isMe) { Sound.skill(); STATE.camFovTarget = 64; setTimeout(() => { STATE.camFovTarget = 56; }, 550); }
+      const enh = stats.skinEnh;
+      const ultName = enh ? enh.skillName : stats.kit.ult;
+      const fxCol = enh ? enh.fxColor : stats.kit.color;
+      const radius = enh ? enh.range : 8.5;
+      const dmg = enh ? enh.dmg : Math.round(stats.atk * 2.4);
+      spawnShockwave(p.pos, fxCol, radius);
+      if (enh && enh.heal) p.hp = Math.min(p.maxHp, p.hp + enh.heal);
+      players.forEach(o => {
+        if (o === p || !o.alive) return;
+        if (p.team && o.team && p.team === o.team) return;
+        if (o.pos.distanceTo(p.pos) < radius) {
+          applyCombatDamage(p, o, dmg, 17, true);
+          o.stunTimer = Math.max(o.stunTimer, enh && enh.freeze ? enh.freeze : 1.1);
+        }
+      });
+      if (p.isMe) showBanner(`🔥 المهارة القاضية: ${ultName}!`, 1800);
+    }
+
+    function updateCombatWorldOverlay() {
+      const overlay = document.getElementById('combat-world-overlay');
+      if (!overlay) return;
+      if (!isCombatMode() || STATE.mode !== 'playing') {
+        overlay.classList.add('hidden');
+        return;
+      }
+      overlay.classList.remove('hidden');
+      // Sync unit HP bars
+      players.forEach(p => {
+        let bar = overlay.querySelector(`[data-hpbar="${p.id}"]`);
+        if (!p.alive || p.isMe) {
+          if (bar) bar.style.display = 'none';
+          return;
+        }
+        _projVec.copy(p.pos); _projVec.y += 2.75;
+        _projVec.project(camera);
+        if (_projVec.z > 1) { if (bar) bar.style.display = 'none'; return; }
+        if (!bar) {
+          bar = document.createElement('div');
+          bar.className = 'unit-hp-bar';
+          bar.dataset.hpbar = p.id;
+          bar.innerHTML = `<div class="unit-hp-name"></div><div class="unit-hp-bg"><div class="unit-hp-fg"></div></div>`;
+          overlay.appendChild(bar);
+        }
+        bar.style.display = 'block';
+        bar.style.left = ((_projVec.x * 0.5 + 0.5) * window.innerWidth) + 'px';
+        bar.style.top = ((-_projVec.y * 0.5 + 0.5) * window.innerHeight) + 'px';
+        bar.querySelector('.unit-hp-name').textContent = (p.id === STATE.crownHolderId ? '👑 ' : '') + p.name;
+        const fg = bar.querySelector('.unit-hp-fg');
+        const pct = Math.max(0, Math.min(100, ((p.hp || 0) / (p.maxHp || 100)) * 100));
+        fg.style.width = pct + '%';
+        const isAlly = players[0] && players[0].team && p.team === players[0].team;
+        fg.className = 'unit-hp-fg' + (isAlly ? ' ally' : '');
+      });
+    }
+
+    function setupCombatHUDForMatch() {
+      const combatOn = isCombatMode();
+      const classicAct = document.querySelector('.action-cluster');
+      const combatAct = document.getElementById('combat-controls-cluster');
+      const hpHud = document.getElementById('combat-hp-hud');
+      const kf = document.getElementById('combat-kill-feed');
+      if (classicAct) classicAct.classList.toggle('hidden', combatOn);
+      if (combatAct) combatAct.classList.toggle('hidden', !combatOn);
+      if (hpHud) hpHud.classList.toggle('hidden', !combatOn);
+      if (kf) { kf.classList.toggle('hidden', !combatOn); kf.innerHTML = ''; }
+      const ov = document.getElementById('combat-world-overlay');
+      if (ov) ov.innerHTML = '';
+
+      if (combatOn && players[0]) {
+        const st = players[0].combatStats || getCombatStatsForUnit(players[0].heroKey, players[0].skinId);
+        document.getElementById('clbl-skill1').textContent = st.kit.s1.split(' ')[0];
+        document.getElementById('clbl-skill2').textContent = st.kit.s2.split(' ')[0];
+        document.getElementById('clbl-ult').textContent = st.skinEnh ? st.skinEnh.skillName.split(' ')[0] : st.kit.ult.split(' ')[0];
+      }
+    }
+
+    function spawnCrownIfNeeded() {
+      if (STATE.crownMesh) { worldGroup.remove(STATE.crownMesh); STATE.crownMesh = null; }
+      STATE.crownHolderId = -1;
+      if (STATE.gameMode !== 'crown') return;
+      const grp = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xd97706, emissiveIntensity: 0.7, metalness: 0.85, roughness: 0.18 });
+      const base = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.2, 10, 20), mat);
+      base.rotation.x = Math.PI / 2;
+      grp.add(base);
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.42), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.9 }));
+      gem.position.y = 0.6;
+      grp.add(gem);
+      STATE.crownPos.set(0, safeSurfaceY(0, 0, 2.0) + 1.8, 0);
+      grp.position.copy(STATE.crownPos);
+      worldGroup.add(grp);
+      STATE.crownMesh = grp;
+    }
+
+
+    // ==================== 3D SQUADMATES ON LOBBY STAGE & INSTAPAY PAYMENT ====================
+    let squadShowcaseChars = [];
+
+    function makeNameTagSprite(labelText) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 64;
+      const g = c.getContext('2d');
+      g.fillStyle = 'rgba(10, 18, 34, 0.82)';
+      g.beginPath();
+      if (g.roundRect) g.roundRect(14, 10, 228, 44, 14);
+      else g.rect(14, 10, 228, 44);
+      g.fill();
+      g.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+      g.lineWidth = 3;
+      g.stroke();
+      g.font = 'bold 24px Cairo, sans-serif';
+      g.fillStyle = '#f8fafc';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(labelText.slice(0, 14), 128, 33);
+      const tex = new THREE.CanvasTexture(c);
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+      const sp = new THREE.Sprite(mat);
+      sp.scale.set(1.75, 0.44, 1);
+      return sp;
+    }
+
+    const PAYMENT_METHODS = {
+      vodafone: {
+        id: 'vodafone',
+        name: 'فودافون كاش',
+        badge: '🔴 فودافون كاش — شحن فوري',
+        phone: '01029894887',
+        senderLbl: 'رقم المحفظة المحوّل منها (اختياري):',
+        senderPh: 'مثال: 010XXXXXXXX'
+      },
+      instapay: {
+        id: 'instapay',
+        name: 'إنستا باي (InstaPay)',
+        badge: '🟣 إنستا باي (InstaPay) — شحن فوري',
+        phone: '01005844866',
+        senderLbl: 'رقم الهاتف أو عنوان إنستا باي (IPA) المحوّل منه (اختياري):',
+        senderPh: 'مثال: 010XXXXXXXX أو name@instapay'
+      }
+    };
+    let activePaymentMethod = 'vodafone';
+
+    function switchPaymentMethod(methodId) {
+      activePaymentMethod = PAYMENT_METHODS[methodId] ? methodId : 'vodafone';
+      const pm = PAYMENT_METHODS[activePaymentMethod];
+      const btnVc = document.getElementById('pay-tab-vc');
+      const btnIp = document.getElementById('pay-tab-ip');
+      const box = document.getElementById('pay-method-box');
+      const badge = document.getElementById('pay-method-badge');
+      const numEl = document.getElementById('vc-phone-number');
+      const stepsEl = document.getElementById('pay-method-steps');
+      const senderLbl = document.querySelector('label[for="vc-sender-phone"]');
+      const senderInp = document.getElementById('vc-sender-phone');
+
+      if (btnVc) btnVc.className = 'pay-method-btn' + (activePaymentMethod === 'vodafone' ? ' active-vc' : '');
+      if (btnIp) btnIp.className = 'pay-method-btn' + (activePaymentMethod === 'instapay' ? ' active-ip' : '');
+      if (box) box.classList.toggle('instapay-theme', activePaymentMethod === 'instapay');
+      if (badge) badge.textContent = pm.badge;
+      if (numEl) numEl.textContent = pm.phone;
+      if (stepsEl) {
+        stepsEl.innerHTML = `
+          <li>اختر باقة الجواهر المطلوبة بالأسفل.</li>
+          <li>حوّل قيمة الباقة عبر <strong>${pm.name}</strong> إلى الرقم <strong>${pm.phone}</strong>.</li>
+          <li>ارفع صورة إيصال التحويل ثم اضغط <strong>تأكيد التحويل</strong> لتُضاف الجواهر لحسابك فوراً.</li>
+        `;
+      }
+      if (senderLbl) senderLbl.textContent = pm.senderLbl;
+      if (senderInp) senderInp.placeholder = pm.senderPh;
+    }
+
+    // Wire all new buttons cleanly
+    function wireV3ControlsAndModals() {
+      // Mode cards in modal-play
+      document.querySelectorAll('#modes-grid .mode-card').forEach(card => {
+        card.addEventListener('click', () => {
+          Sound.init(); if (Sound.pickup) Sound.pickup();
+          document.querySelectorAll('#modes-grid .mode-card').forEach(c => c.classList.remove('active'));
+          card.classList.add('active');
+          STATE.gameMode = card.dataset.gamemode || 'betrayal';
+          const launchBtn = document.getElementById('launch-match-btn');
+          if (launchBtn) {
+            const labels = {
+              betrayal: '🚀 ابدأ جيم الخيانة الآن (8 لاعبين)',
+              combat: '⚔️ ابدأ جيم القتال الحر الآن',
+              ranked: '🏆 ابدأ مباراة الرانكد المصنفة الآن',
+              crown: '👑 ابدأ جيم ملك التاج الآن'
+            };
+            launchBtn.textContent = labels[STATE.gameMode] || '🚀 ابدأ المباراة الآن';
+          }
+        });
+      });
+
+      // Lobby quick buttons
+      const sqBtn = document.getElementById('open-squad-modal-btn');
+      if (sqBtn) sqBtn.addEventListener('click', () => openSquadModal());
+      const rkBtn = document.getElementById('open-ranked-modal-btn');
+      if (rkBtn) rkBtn.addEventListener('click', () => openRankedModal());
+      const qRkBtn = document.getElementById('quick-ranked-btn');
+      if (qRkBtn) qRkBtn.addEventListener('click', () => openRankedModal());
+      const roomsBtn = document.getElementById('open-rooms-btn');
+      if (roomsBtn) roomsBtn.addEventListener('click', () => openModal('modal-rooms'));
+
+      const launchRkBtn = document.getElementById('launch-ranked-from-modal-btn');
+      if (launchRkBtn) launchRkBtn.addEventListener('click', () => {
+        STATE.gameMode = 'ranked';
+        startNewMatch();
+      });
+
+      // Squad modal actions
+      const sqSend = document.getElementById('squad-invite-send-btn');
+      if (sqSend) sqSend.addEventListener('click', () => {
+        const inp = document.getElementById('squad-invite-id-input');
+        if (inp && inp.value.trim()) { invitePlayerToSquad(inp.value.trim()); inp.value = ''; }
+      });
+      const sqBot = document.getElementById('squad-add-bot-btn');
+      if (sqBot) sqBot.addEventListener('click', () => {
+        if (SQUAD_MEMBERS.length >= 4) { showToast('السكواد مكتمل (4 لاعبين)!'); return; }
+        const hKeys = Object.keys(HEROES);
+        const idx = SQUAD_MEMBERS.length;
+        SQUAD_MEMBERS.push({ id: 'BOT-' + Date.now() + idx, name: 'حليف ' + BOT_NAMES[idx % BOT_NAMES.length], heroKey: hKeys[(idx + 2) % hKeys.length], isHost: false, isBot: true });
+        renderLobbySquad(); renderSquadModalLists(); if (STATE.mode === 'lobby') updateLobbyShowcase();
+      });
+      const sqLaunch = document.getElementById('squad-launch-btn');
+      if (sqLaunch) sqLaunch.addEventListener('click', () => {
+        if (STATE.gameMode === 'room_1v1' || STATE.gameMode === 'room_2v2') STATE.gameMode = 'combat';
+        openModal('modal-play');
+      });
+
+      // Rooms modal actions
+      document.querySelectorAll('[data-roomfmt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-roomfmt]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          RoomManager.format = btn.dataset.roomfmt;
+        });
+      });
+      const createRm = document.getElementById('btn-create-room');
+      if (createRm) createRm.addEventListener('click', () => RoomManager.createRoom());
+      const joinRm = document.getElementById('btn-join-room');
+      if (joinRm) joinRm.addEventListener('click', () => RoomManager.joinRoom(document.getElementById('room-join-code-input').value));
+      const copyRm = document.getElementById('btn-copy-room-code');
+      if (copyRm) copyRm.addEventListener('click', () => {
+        if (RoomManager.code && navigator.clipboard) navigator.clipboard.writeText(RoomManager.code).catch(() => {});
+        showToast('تم نسخ كود الغرفة: ' + RoomManager.code);
+      });
+      const swTm = document.getElementById('btn-switch-room-team');
+      if (swTm) swTm.addEventListener('click', () => RoomManager.switchTeam());
+      const lvRm = document.getElementById('btn-leave-room');
+      if (lvRm) lvRm.addEventListener('click', () => RoomManager.leaveRoom());
+      const stRm = document.getElementById('btn-start-room-match');
+      if (stRm) stRm.addEventListener('click', () => RoomManager.startRoomMatch());
+
+      // Combat HUD Buttons
+      const bindBtn = (id, fn) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('pointerdown', e => { e.stopPropagation(); Sound.init(); fn(); });
+      };
+      bindBtn('cbtn-attack', () => players[0] && performCombatBasicAttack(players[0]));
+      bindBtn('cbtn-skill1', () => players[0] && performCombatSkill1(players[0]));
+      bindBtn('cbtn-skill2', () => players[0] && performCombatSkill2(players[0]));
+      bindBtn('cbtn-ult',    () => players[0] && performCombatUltimate(players[0]));
+      bindBtn('cbtn-dash',   () => { input.dash = true; });
+      bindBtn('cbtn-jump',   () => { input.jump = true; });
+
+      // Camera Lock-On & Zoom Tools
+      const lockBtn = document.getElementById('btn-cam-lock');
+      if (lockBtn) lockBtn.addEventListener('click', () => {
+        STATE.camLockOn = !STATE.camLockOn;
+        lockBtn.classList.toggle('active', STATE.camLockOn);
+        lockBtn.textContent = STATE.camLockOn ? '🎯 قفل: مفعّل' : '🎯 قفل الهدف';
+      });
+      const zoomBtn = document.getElementById('btn-cam-zoom');
+      const zoomLabels = ['🎥 كاميرا: قريب', '🎥 كاميرا: متوازن', '🎥 كاميرا: واسع'];
+      if (zoomBtn) zoomBtn.addEventListener('click', () => {
+        STATE.camZoomIdx = (STATE.camZoomIdx + 1) % 3;
+        zoomBtn.textContent = zoomLabels[STATE.camZoomIdx];
+      });
+
+      // Wire Payment Method Switcher (Vodafone Cash / InstaPay)
+      const ptVc = document.getElementById('pay-tab-vc');
+      const ptIp = document.getElementById('pay-tab-ip');
+      if (ptVc) ptVc.addEventListener('click', () => { Sound.init(); if (Sound.pickup) Sound.pickup(); switchPaymentMethod('vodafone'); });
+      if (ptIp) ptIp.addEventListener('click', () => { Sound.init(); if (Sound.pickup) Sound.pickup(); switchPaymentMethod('instapay'); });
+    }
+
     /* ==================== GLB PARSER & MIXAMO RIG ANIMATOR ==================== */
     const GLB_TEMPLATES = {};
 
@@ -4491,7 +5939,7 @@
         const eqCfg = HEROES[PROFILE.equipped];
         const eqSkinId = PROFILE.equippedSkins && PROFILE.equippedSkins[PROFILE.equipped];
         const eqSkinObj = eqSkinId && SKINS[eqSkinId] ? SKINS[eqSkinId] : null;
-        if (STATE.mode === 'lobby' && (PROFILE.equipped === key || (eqCfg && eqCfg.baseModel === key) || (eqSkinObj && eqSkinObj.glbKey === key))) updateLobbyShowcase();
+        const isSquadGLB = (typeof SQUAD_MEMBERS !== 'undefined') && SQUAD_MEMBERS.some(m => m.heroKey === key || (HEROES[m.heroKey] && HEROES[m.heroKey].baseModel === key)); if (STATE.mode === 'lobby' && (PROFILE.equipped === key || isSquadGLB || (eqCfg && eqCfg.baseModel === key) || (eqSkinObj && eqSkinObj.glbKey === key))) updateLobbyShowcase();
         if (STATE.mode === 'playing' && Array.isArray(players)) {
           players.forEach(pl => {
             if (!pl || !pl.mesh || pl.mesh.userData.isGLB) return;
@@ -5412,9 +6860,52 @@
       });
 
       showcaseChar = createRiggedCharacter(PROFILE.equipped, eqSkin ? eqSkin.id : null);
-      showcaseChar.position.set(0, 1.27, 0);
+      showcaseChar.position.set(0, 1.27, 0.15);
       showcaseChar.scale.setScalar(1.58);
       showcaseGroup.add(showcaseChar);
+
+      // Render Squadmates (up to 3 allies) in 3D right beside you on the Lobby stage!
+      squadShowcaseChars = [];
+      const squadAllies = (typeof SQUAD_MEMBERS !== 'undefined') ? SQUAD_MEMBERS.slice(1, 4) : [];
+      const allySlots = [
+        { x: -1.65, z: -0.25, rotY: 0.24 },
+        { x:  1.65, z: -0.25, rotY: -0.24 },
+        { x: -2.95, z:  0.15, rotY: 0.36 }
+      ];
+      squadAllies.forEach((member, idx) => {
+        const slot = allySlots[idx];
+        if (!slot) return;
+        const hKey = HEROES[member.heroKey] ? member.heroKey : 'volt';
+        if (typeof ensureGLBLoaded === 'function') ensureGLBLoaded(hKey);
+
+        // Glowing mini pedestal for each squadmate
+        const miniDisc = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.95, 1.12, 0.24, 32),
+          new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.72, roughness: 0.28 })
+        );
+        miniDisc.position.set(slot.x, 0.92, slot.z);
+        showcaseGroup.add(miniDisc);
+
+        const miniRing = new THREE.Mesh(
+          new THREE.TorusGeometry(0.98, 0.045, 10, 32),
+          new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+        );
+        miniRing.rotation.x = Math.PI / 2;
+        miniRing.position.set(slot.x, 1.05, slot.z);
+        showcaseGroup.add(miniRing);
+
+        const allyMesh = createRiggedCharacter(hKey, null);
+        allyMesh.position.set(slot.x, 1.06, slot.z);
+        allyMesh.scale.setScalar(1.36);
+        allyMesh.rotation.y = slot.rotY;
+        showcaseGroup.add(allyMesh);
+
+        const tagSprite = makeNameTagSprite(member.name || 'حليف');
+        tagSprite.position.set(slot.x, 3.85, slot.z);
+        showcaseGroup.add(tagSprite);
+
+        squadShowcaseChars.push({ mesh: allyMesh, heroKey: hKey, baseRotY: slot.rotY, phaseOffset: (idx + 1) * 1.4 });
+      });
     }
 
     /* ==================== PROCEDURAL TEXTURES & WIDE 5-MAP BUILDER ==================== */
@@ -5781,17 +7272,59 @@
       players.forEach(p => scene.remove(p.mesh));
       players = [];
       const heroKeys = Object.keys(HEROES);
-      for (let i = 0; i < 8; i++) {
-        const isMe = i === 0;
-        const hKey = isMe ? PROFILE.equipped : heroKeys[(i + 1) % heroKeys.length];
-        const cfg = HEROES[hKey];
-        const eqSkinForMe = isMe && PROFILE.equippedSkins ? PROFILE.equippedSkins[hKey] : null;
-        const mesh = createRiggedCharacter(hKey, eqSkinForMe);
+      const roster = [];
+
+      const myName = (CURRENT_ACCOUNT && CURRENT_ACCOUNT.displayName) || ('أنت (' + HEROES[PROFILE.equipped].arName + ')');
+      const mySkin = (PROFILE.equippedSkins && PROFILE.equippedSkins[PROFILE.equipped]) || null;
+
+      if (STATE.gameMode === 'room_1v1' || STATE.gameMode === 'room_2v2') {
+        const perTeam = STATE.gameMode === 'room_2v2' ? 2 : 1;
+        const rd = RoomManager.roomData || { teamA: [], teamB: [] };
+        const myId = (CURRENT_ACCOUNT && CURRENT_ACCOUNT.playerId) || 'ME';
+        roster.push({ isMe: true, name: myName, heroKey: PROFILE.equipped, skinId: mySkin, team: RoomManager.myTeam || 'A', remoteId: null });
+        const addTeamUnits = (arr, teamTag) => {
+          (arr || []).forEach(m => {
+            if (m.id === myId) return;
+            roster.push({ isMe: false, name: m.name, heroKey: m.heroKey || 'volt', skinId: m.skinId || null, team: teamTag, remoteId: m.id });
+          });
+        };
+        addTeamUnits(rd.teamA, 'A');
+        addTeamUnits(rd.teamB, 'B');
+        // Fill remaining slots with skilled AI
+        ['A', 'B'].forEach(tTag => {
+          while (roster.filter(r => r.team === tTag).length < perTeam) {
+            const k = heroKeys[(roster.length + 2) % heroKeys.length];
+            roster.push({ isMe: false, name: (tTag === 'A' ? 'حليف ' : 'خصم ') + BOT_NAMES[roster.length % BOT_NAMES.length], heroKey: k, skinId: null, team: tTag, remoteId: null });
+          }
+        });
+      } else {
+        // Squad members join on player's team if > 1 in squad
+        const hasSquad = SQUAD_MEMBERS.length > 1;
+        roster.push({ isMe: true, name: myName, heroKey: PROFILE.equipped, skinId: mySkin, team: hasSquad ? 'SQUAD' : null, remoteId: null });
+        for (let s = 1; s < SQUAD_MEMBERS.length && roster.length < 4; s++) {
+          const sm = SQUAD_MEMBERS[s];
+          roster.push({ isMe: false, name: sm.name, heroKey: sm.heroKey || heroKeys[s % heroKeys.length], skinId: null, team: 'SQUAD', remoteId: null });
+        }
+        const totalTarget = STATE.gameMode === 'ranked' ? 6 : 8;
+        let bIdx = 0;
+        while (roster.length < totalTarget) {
+          const hKey = heroKeys[(roster.length + 1) % heroKeys.length];
+          roster.push({ isMe: false, name: BOT_NAMES[bIdx++ % BOT_NAMES.length], heroKey: hKey, skinId: null, team: null, remoteId: null });
+        }
+      }
+
+      roster.forEach((entry, i) => {
+        const cfg = HEROES[entry.heroKey] || HEROES.ninja;
+        const cStats = getCombatStatsForUnit(entry.heroKey, entry.skinId);
+        const mesh = createRiggedCharacter(entry.heroKey, entry.skinId);
         scene.add(mesh);
 
         const p = {
-          id: i, isMe, name: isMe ? 'أنت (' + cfg.arName + ')' : BOT_NAMES[i - 1],
-          heroKey: hKey, cfg, mesh,
+          id: i, isMe: entry.isMe, name: entry.name,
+          heroKey: entry.heroKey, skinId: entry.skinId, team: entry.team, remoteId: entry.remoteId,
+          cfg, combatStats: cStats, mesh,
+          maxHp: cStats.maxHp, hp: cStats.maxHp, kills: 0, crownScore: 0,
+          attackCD: 0, s1CD: 0, s2CD: 0, ultCD: 0, comboStep: 0, shieldTimer: 0, respawnTimer: 0,
           pos: new THREE.Vector3(), vel: new THREE.Vector3(),
           yaw: Math.PI, grounded: false, alive: true, finished: false,
           hype: 0, dashCD: 0, skillCD: 0, dashTimer: 0, dashDirX: 0, dashDirZ: -1, dashTrailTimer: 0,
@@ -5799,9 +7332,9 @@
           invisibleTimer: 0, stunTimer: 0, speedBoostTimer: 0, knockPercent: 0,
           aiStrafe: (Math.random() - 0.5) * 9
         };
-        placePlayerForPhase(p, i, phase);
         players.push(p);
-      }
+      });
+      players.forEach((p, i) => placePlayerForPhase(p, i, phase));
     }
 
     function placePlayerForPhase(p, i, phase) {
@@ -5812,7 +7345,7 @@
         const sx = col * 4.6, sz = 64.0 - row * 4.2;
         p.pos.set(sx, safeSurfaceY(sx, sz, 2.0) + 1.8, sz); p.yaw = Math.PI;
       } else {
-        const ang = (i / 8) * Math.PI * 2;
+        const totalP = Math.max(2, players.length || 8); const ang = (i / totalP) * Math.PI * 2;
         const rad = phase === 2 ? 24.0 : 22.0;
         const sx = Math.cos(ang) * rad, sz = Math.sin(ang) * rad;
         p.pos.set(sx, safeSurfaceY(sx, sz, 2.0) + 2.0, sz); p.yaw = ang + Math.PI;
@@ -5990,7 +7523,14 @@
       const dist = Math.hypot(dx, dy);
       if (dist > JOY_MAX) { dx = (dx / dist) * JOY_MAX; dy = (dy / dist) * JOY_MAX; }
       joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-      input.joyX = dx / JOY_MAX; input.joyY = dy / JOY_MAX;
+      const normD = Math.min(1, dist / JOY_MAX);
+      const dead = 0.08;
+      if (normD < dead) { input.joyX = 0; input.joyY = 0; }
+      else {
+        const curved = Math.pow((normD - dead) / (1 - dead), 1.15);
+        input.joyX = (dx / (dist || 1)) * curved;
+        input.joyY = (dy / (dist || 1)) * curved;
+      }
     }
 
     joyZone.addEventListener('pointerdown', e => { e.stopPropagation(); Sound.init(); joyTouchId = e.pointerId; joyZone.setPointerCapture(e.pointerId); updateJoystick(e.clientX, e.clientY); });
@@ -6198,7 +7738,7 @@
         Sound.alarm();
       } else {
         STATE.phaseTimer = 42; STATE.ringLevel = 0; STATE.ringShrinkTimer = 8.5;
-        buildPhase3(); players.forEach((p, i) => placePlayerForPhase(p, i, 3));
+        buildPhase3(); if (players.length === 0) spawnPlayers(3); else players.forEach((p, i) => placePlayerForPhase(p, i, 3));
         document.getElementById('hud-phase').textContent = '3/3 القرص البركاني';
         rolePill.classList.add('hidden'); ctxBtn.classList.remove('visible');
         showBanner('الفصل النهائي: ادفع خصومك نحو الحمم!', 3000); Sound.alarm();
@@ -6212,9 +7752,34 @@
       document.getElementById('results-screen').classList.remove('hidden');
       Sound.win();
 
-      const sorted = [...players].sort((a, b) => (a.alive !== b.alive) ? (a.alive ? -1 : 1) : b.hype - a.hype);
+      const ov = document.getElementById('combat-world-overlay');
+      if (ov) { ov.classList.add('hidden'); ov.innerHTML = ''; }
+      const sorted = [...players].sort((a, b) => {
+        if (STATE.gameMode === 'crown') return (b.crownScore || 0) - (a.crownScore || 0);
+        if (isCombatMode()) return (b.kills || 0) !== (a.kills || 0) ? (b.kills || 0) - (a.kills || 0) : ((b.alive ? 1 : 0) - (a.alive ? 1 : 0) || b.hype - a.hype);
+        return (a.alive !== b.alive) ? (a.alive ? -1 : 1) : b.hype - a.hype;
+      });
       const myRank = sorted.findIndex(p => p.isMe) + 1;
       const me = players[0];
+
+      // Handle Ranked Mode Stars (+1 win / -1 loss) & Gold Coin Promotion Rewards
+      const rkBanner = document.getElementById('res-rank-banner');
+      if (rkBanner) {
+        if (STATE.gameMode === 'ranked') {
+          const wonRanked = myRank === 1 || (me.alive && players.filter(p => p !== me && p.alive && (!me.team || p.team !== me.team)).length === 0);
+          const rkRes = applyRankedMatchResult(wonRanked);
+          let starsStr = '';
+          for (let s = 0; s < 4; s++) starsStr += s < rkRes.stars ? '★' : '☆';
+          rkBanner.classList.remove('hidden');
+          if (rkRes.promoted) {
+            rkBanner.innerHTML = `<div style="font-size:15px;font-weight:900;color:#fde047;">🎉 ترقية رتبة! أصبحت الآن ${rkRes.newTier.icon} ${rkRes.newTier.name}</div><div style="font-size:13px;color:#4ade80;font-weight:800;margin-top:3px;">مكافأة تخطي الرتبة: +${rkRes.goldBonus.toLocaleString()} عملة ذهبية 🪙</div>`;
+          } else {
+            rkBanner.innerHTML = `<div style="font-size:14px;font-weight:900;color:${wonRanked ? '#4ade80' : '#fca5a5'};">${wonRanked ? '⭐ فوز مصنف (+1 نجمة)' : 'خسارة مصنفة (-1 نجمة)'}</div><div style="font-size:13px;color:#fde68a;margin-top:3px;">${rkRes.newTier.icon} ${rkRes.newTier.name} — ${starsStr}</div>`;
+          }
+        } else {
+          rkBanner.classList.add('hidden');
+        }
+      }
 
       // Balanced lower coin rewards per match
       const rankReward = myRank === 1 ? 45 : myRank === 2 ? 30 : myRank === 3 ? 20 : 12;
@@ -6406,7 +7971,7 @@
               const safeR = STATE.ringLevel === 0 ? 38 : STATE.ringLevel === 1 ? 23 : 11;
               if (distC > safeR) { moveX = -p.pos.x / distC; moveZ = -p.pos.z / distC; }
               else {
-                const foe = players.find(o => o !== p && o.alive);
+                const foe = (typeof pickSmartBotTarget === 'function') ? pickSmartBotTarget(p) : players.find(o => o !== p && o.alive);
                 if (foe) {
                   const dx = foe.pos.x - p.pos.x, dz = foe.pos.z - p.pos.z, d = Math.hypot(dx, dz) || 1;
                   moveX = dx / d; moveZ = dz / d;
@@ -6603,10 +8168,148 @@
       recordAccum += dt;
       if (recordAccum >= 1 / REPLAY_FPS) { recordAccum = 0; recordKeyframe(); }
 
-      const aliveCount = players.filter(p => p.alive).length;
-      if (STATE.phase === 3 && (aliveCount <= 1 || !players[0].alive || STATE.phaseTimer <= 0)) finishMatch();
-      else if (STATE.phase === 2 && STATE.phaseTimer <= 0 && !STATE.voteOpen) openEmergencyVote();
-      else if (STATE.phase === 1 && STATE.phaseTimer <= 0) startPhase(2);
+      // V3 Combat, Skills, Respawn, Crown & Online Room Sync
+      if (isCombatMode()) {
+        players.forEach(p => {
+          if (p.attackCD > 0) p.attackCD = Math.max(0, p.attackCD - dt);
+          if (p.s1CD > 0) p.s1CD = Math.max(0, p.s1CD - dt);
+          if (p.s2CD > 0) p.s2CD = Math.max(0, p.s2CD - dt);
+          if (p.ultCD > 0) p.ultCD = Math.max(0, p.ultCD - dt);
+          if (p.shieldTimer > 0) p.shieldTimer = Math.max(0, p.shieldTimer - dt);
+
+          // Apply Skin Speed Buff subtly
+          if (p.alive && p.combatStats && p.combatStats.spdMult > 1.0) {
+            p.vel.x *= (1 + (p.combatStats.spdMult - 1) * dt * 0.45);
+            p.vel.z *= (1 + (p.combatStats.spdMult - 1) * dt * 0.45);
+          }
+
+          // Respawn handling for Combat & Crown modes
+          if (!p.alive && p.respawnTimer > 0) {
+            p.respawnTimer -= dt;
+            if (p.respawnTimer <= 0) {
+              p.hp = p.maxHp; p.alive = true; p.mesh.visible = true;
+              const ang = Math.random() * Math.PI * 2;
+              const sx = Math.cos(ang) * 18, sz = Math.sin(ang) * 18;
+              p.pos.set(sx, safeSurfaceY(sx, sz, 2.0) + 2.0, sz);
+              p.vel.set(0, 0, 0);
+            }
+          }
+
+          // Online Room Remote State Sync
+          if (p.remoteId && RoomManager.remoteStates[p.remoteId]) {
+            const rs = RoomManager.remoteStates[p.remoteId];
+            if (Date.now() - (rs.ts || 0) < 5000) {
+              p.pos.lerp(new THREE.Vector3(rs.x, rs.y, rs.z), Math.min(1, dt * 12));
+              p.yaw = rs.yaw;
+              if (typeof rs.hp === 'number') p.hp = rs.hp;
+              p.alive = !!rs.alive; p.mesh.visible = p.alive;
+            }
+          } else if (!p.isMe && p.alive && p.stunTimer <= 0) {
+            // Smart Free-For-All Tactical Combat AI
+            p.aiThinkTimer = Math.max(0, (p.aiThinkTimer || 0) - dt);
+            const foe = pickSmartBotTarget(p);
+            if (foe) {
+              const dist = p.pos.distanceTo(foe.pos);
+              const dir = foe.pos.clone().sub(p.pos); dir.y = 0;
+              if (dir.lengthSq() > 0.05) {
+                dir.normalize();
+                const hpRatio = (p.hp || 100) / (p.maxHp || 100);
+                // Tactical retreat if hurt & shield on cooldown
+                const retreat = hpRatio < 0.34 && p.s2CD > 0 && dist < 8.5;
+                const strafeSign = Math.sin(STATE.matchTime * 1.9 + p.id * 1.7) >= 0 ? 1 : -1;
+                const sx = -dir.z * strafeSign, sz = dir.x * strafeSign;
+                const fwdWeight = retreat ? -0.85 : (dist < 3.0 ? 0.15 : 0.92);
+                const strafeWeight = dist < 8.0 ? 0.55 : 0.22;
+                p.vel.x += (dir.x * fwdWeight + sx * strafeWeight) * dt * 17.5;
+                p.vel.z += (dir.z * fwdWeight + sz * strafeWeight) * dt * 17.5;
+                p.yaw = Math.atan2(dir.x, dir.z);
+                // Smart dodge dash when low HP
+                if (retreat && p.dashCD <= 0) {
+                  p.dashCD = 3.2; p.dashTimer = 0.24;
+                  p.vel.x -= dir.x * 16; p.vel.z -= dir.z * 16;
+                }
+              }
+              if (p.hp < p.maxHp * 0.58 && p.s2CD <= 0) performCombatSkill2(p);
+              else if (dist < 4.4 && p.attackCD <= 0) performCombatBasicAttack(p);
+              else if (dist >= 3.2 && dist < 8.8 && p.s1CD <= 0 && Math.random() < dt * 1.6) performCombatSkill1(p);
+              else if (dist < 8.5 && p.ultCD <= 0 && (foe.hp < foe.maxHp * 0.55 || Math.random() < dt * 0.7)) performCombatUltimate(p);
+              if (p.grounded && Math.random() < dt * 0.35) p.vel.y = 11.5;
+            }
+          }
+        });
+
+        // Push my live state to Firestore in Online Rooms (~8Hz)
+        if ((STATE.gameMode === 'room_1v1' || STATE.gameMode === 'room_2v2') && RoomManager.code && players[0]) {
+          RoomManager.syncAccum += dt;
+          if (RoomManager.syncAccum >= 0.12) {
+            RoomManager.syncAccum = 0;
+            RoomManager.pushMyLiveState(players[0]);
+          }
+        }
+
+        // Crown Control Mode Logic
+        if (STATE.gameMode === 'crown' && STATE.crownMesh) {
+          STATE.crownMesh.rotation.y += dt * 2.5;
+          if (STATE.crownHolderId === -1) {
+            STATE.crownMesh.position.set(STATE.crownPos.x, STATE.crownPos.y + Math.sin(STATE.matchTime * 4) * 0.35, STATE.crownPos.z);
+            for (const p of players) {
+              if (p.alive && p.pos.distanceTo(STATE.crownPos) < 2.8) {
+                STATE.crownHolderId = p.id;
+                showBanner(`👑 ${p.name} التقط التاج الذهبي!`, 1800);
+                if (p.isMe) Sound.pickup();
+                break;
+              }
+            }
+          } else {
+            const holder = players[STATE.crownHolderId];
+            if (holder && holder.alive) {
+              STATE.crownMesh.position.set(holder.pos.x, holder.pos.y + 3.2, holder.pos.z);
+              holder.crownScore = (holder.crownScore || 0) + dt * 10;
+              holder.hype += dt * 12;
+            } else {
+              STATE.crownHolderId = -1;
+            }
+          }
+        }
+
+        // Update Combat HUD bars & cooldowns
+        const me = players[0];
+        if (me) {
+          const hpPct = Math.max(0, Math.min(100, (me.hp / me.maxHp) * 100));
+          const fillEl = document.getElementById('combat-hp-fill');
+          if (fillEl) {
+            fillEl.style.width = hpPct + '%';
+            fillEl.style.background = hpPct > 45 ? 'linear-gradient(90deg,#22c55e,#4ade80)' : (hpPct > 22 ? 'linear-gradient(90deg,#f59e0b,#fbbf24)' : 'linear-gradient(90deg,#ef4444,#f87171)');
+          }
+          const hpLbl = document.getElementById('combat-hp-label');
+          if (hpLbl) hpLbl.textContent = `HP ${Math.ceil(me.hp)} / ${me.maxHp}`;
+          const scLbl = document.getElementById('combat-score-label');
+          if (scLbl) scLbl.textContent = STATE.gameMode === 'crown' ? `👑 ${Math.round(me.crownScore || 0)} | ⚔️ ${me.kills || 0}` : `⚔️ ${me.kills || 0} KO`;
+          document.getElementById('ccd-skill1').textContent = me.s1CD > 0 ? me.s1CD.toFixed(1) + 'ث' : 'جاهز';
+          document.getElementById('ccd-skill2').textContent = me.s2CD > 0 ? me.s2CD.toFixed(1) + 'ث' : 'جاهز';
+          document.getElementById('ccd-ult').textContent    = me.ultCD > 0 ? me.ultCD.toFixed(1) + 'ث' : 'جاهز 🔥';
+          document.getElementById('ccd-dash').textContent   = me.dashCD > 0 ? me.dashCD.toFixed(1) + 'ث' : 'جاهز';
+        }
+        updateCombatWorldOverlay();
+
+        // Combat Match End Conditions
+        if (STATE.gameMode === 'room_1v1' || STATE.gameMode === 'room_2v2') {
+          const aliveA = players.filter(p => p.team === 'A' && p.alive).length;
+          const aliveB = players.filter(p => p.team === 'B' && p.alive).length;
+          if (aliveA === 0 || aliveB === 0 || STATE.phaseTimer <= 0) finishMatch();
+        } else if (STATE.gameMode === 'ranked') {
+          const myTeam = players[0] && players[0].team;
+          const aliveEnemies = players.filter(p => p !== players[0] && p.alive && (!myTeam || p.team !== myTeam)).length;
+          if (aliveEnemies === 0 || !players[0].alive || STATE.phaseTimer <= 0) finishMatch();
+        } else {
+          if (STATE.phaseTimer <= 0) finishMatch();
+        }
+      } else {
+        const aliveCount = players.filter(p => p.alive).length;
+        if (STATE.phase === 3 && (aliveCount <= 1 || !players[0].alive || STATE.phaseTimer <= 0)) finishMatch();
+        else if (STATE.phase === 2 && STATE.phaseTimer <= 0 && !STATE.voteOpen) openEmergencyVote();
+        else if (STATE.phase === 1 && STATE.phaseTimer <= 0) startPhase(2);
+      }
 
       updateHUD(); drawMinimap();
     }
@@ -6620,7 +8323,7 @@
       document.getElementById('btn-summon').style.display = me.hype >= 80 ? 'flex' : 'none';
       let rank = 1;
       players.forEach(p => { if (p !== me) { if (STATE.phase === 1 ? p.pos.z < me.pos.z : p.hype > me.hype) rank++; } });
-      document.getElementById('hud-rank').textContent = 'المركز ' + rank + '/8';
+      document.getElementById('hud-rank').textContent = 'المركز ' + rank + '/' + Math.max(1, players.length);
       document.getElementById('cd-dash').textContent = me.dashCD > 0 ? me.dashCD.toFixed(1) + 'ث' : 'جاهز';
       document.getElementById('cd-skill').textContent = me.skillCD > 0 ? me.skillCD.toFixed(1) + 'ث' : 'جاهز';
     }
@@ -6647,13 +8350,22 @@
       const nowSec = performance.now() * 0.001;
       if (STATE.mode === 'lobby') {
         const isPortrait = camera.aspect < 0.85;
-        const zDist = isPortrait ? 6.2 + Math.min(3.0, (0.85 - camera.aspect) * 4.2) : 6.2;
-        const yLook = isPortrait ? 2.0 : 2.15;
-        camera.position.set(Math.sin(nowSec * 0.4) * (isPortrait ? 1.2 : 1.8), 3.1, zDist);
-        camera.lookAt(0, yLook, 0);
+        const sqExtraZ = (typeof squadShowcaseChars !== 'undefined' && squadShowcaseChars.length > 0)
+          ? (squadShowcaseChars.length >= 3 ? 2.35 : 1.35) : 0;
+        const zDist = (isPortrait ? 6.2 + Math.min(3.0, (0.85 - camera.aspect) * 4.2) : 6.2) + sqExtraZ;
+        const yLook = isPortrait ? 2.0 : 2.18;
+        const xShift = (typeof squadShowcaseChars !== 'undefined' && squadShowcaseChars.length >= 3) ? -0.45 : 0;
+        camera.position.set(xShift + Math.sin(nowSec * 0.35) * (isPortrait ? 0.9 : 1.2), 3.15 + sqExtraZ * 0.14, zDist);
+        camera.lookAt(xShift, yLook, -0.2);
         if (showcaseChar) {
-          showcaseChar.rotation.y = Math.sin(nowSec * 0.65) * 0.45;
+          showcaseChar.rotation.y = Math.sin(nowSec * 0.65) * 0.35;
           updateMixamoAnimation(showcaseChar, { speed: 0, grounded: true, dashTimer: 0, skillTimer: 0, heroKey: PROFILE.equipped, stunTimer: 0, phaseOffset: 0 }, nowSec);
+        }
+        if (typeof squadShowcaseChars !== 'undefined') {
+          squadShowcaseChars.forEach(sc => {
+            sc.mesh.rotation.y = sc.baseRotY + Math.sin(nowSec * 0.6 + sc.phaseOffset) * 0.18;
+            updateMixamoAnimation(sc.mesh, { speed: 0, grounded: true, dashTimer: 0, skillTimer: 0, heroKey: sc.heroKey, stunTimer: 0, phaseOffset: sc.phaseOffset }, nowSec);
+          });
         }
         return;
       }
@@ -6674,11 +8386,34 @@
         return;
       }
       const me = players[0]; if (!me) return;
-      const dist = 12.2, horiz = Math.cos(STATE.cameraPitch) * dist, vert = Math.sin(STATE.cameraPitch) * dist + 2.2;
-      camPos.set(me.pos.x + Math.sin(STATE.cameraYaw) * horiz, Math.max(me.pos.y + vert, 2.5), me.pos.z + Math.cos(STATE.cameraYaw) * horiz);
+      // V3 Smooth Damped Camera + Target Lock-On + Zoom Toggle + Hit Shake + Dynamic FOV
+      if (STATE.camLockOn && isCombatMode()) {
+        const foe = findNearestEnemy(me, 26);
+        if (foe) {
+          const targetYaw = Math.atan2(me.pos.x - foe.pos.x, me.pos.z - foe.pos.z);
+          let diff = targetYaw - STATE.cameraYaw;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          STATE.cameraYaw += diff * Math.min(1, dt * 5.2);
+        }
+      }
+      const zoomDists = [9.4, 12.2, 15.6];
+      const dist = zoomDists[STATE.camZoomIdx] || 12.2;
+      const horiz = Math.cos(STATE.cameraPitch) * dist, vert = Math.sin(STATE.cameraPitch) * dist + 2.1;
+      camPos.set(me.pos.x + Math.sin(STATE.cameraYaw) * horiz, Math.max(me.pos.y + vert, 2.6), me.pos.z + Math.cos(STATE.cameraYaw) * horiz);
       const camFloor = getTerrainHeight(camPos.x, camPos.z);
       if (camFloor !== null && camPos.y < camFloor + 4.2) camPos.y = camFloor + 4.2;
-      camera.position.lerp(camPos, Math.min(1, dt * 8.5));
+      camera.position.lerp(camPos, Math.min(1, dt * 10.5));
+      if (STATE.camShake > 0.005) {
+        camera.position.x += (Math.random() - 0.5) * STATE.camShake;
+        camera.position.y += (Math.random() - 0.5) * STATE.camShake;
+        STATE.camShake = Math.max(0, STATE.camShake - dt * 1.4);
+      }
+      const targetFov = me.dashTimer > 0 ? 63 : (STATE.camFovTarget || 56);
+      if (Math.abs(camera.fov - targetFov) > 0.1) {
+        camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 8);
+        camera.updateProjectionMatrix();
+      }
       camLook.set(me.pos.x, me.pos.y + 1.65, me.pos.z); camera.lookAt(camLook);
         if (typeof heroFaceLight !== 'undefined' && me && me.pos) {
           heroFaceLight.position.set(me.pos.x + 2.2, me.pos.y + 3.6, me.pos.z + 3.8);
@@ -6786,7 +8521,7 @@
         const row = document.createElement('div');
         row.className = 'history-item';
         row.innerHTML = `
-          <span>💎 <strong>+${item.totalGems}</strong> (${item.priceEgp} ج.م — فودافون كاش)</span>
+          <span>💎 <strong>+${item.totalGems}</strong> (${item.priceEgp} ج.م — ${item.methodName || 'فودافون كاش'})</span>
           <span style="color:#86efac; font-weight:800;">✓ ${item.date}</span>
         `;
         list.appendChild(row);
@@ -7002,10 +8737,26 @@
           <div class="char-head">
             <img class="char-portrait" src="${s.img}" alt="${s.name}" />
             <div class="char-info">
-              <span class="rarity-pill ${s.isDragon ? 'rarity-dragon' : 'rarity-skin'}">${s.isDragon ? '🐉 سكن التنين الأسطوري' : '✨ سكن حصري لـ ' + hero.arName}</span>
+              ${(() => {
+                const enh = SKIN_ENHANCEMENTS[s.id];
+                const rm = enh ? SKIN_RARITY_META[enh.rarity] : SKIN_RARITY_META.rare;
+                return `<span class="rarity-tier-badge ${rm.cls}">⭐ ${rm.ar}</span>`;
+              })()}
+              <span class="rarity-pill ${s.isDragon ? 'rarity-dragon' : 'rarity-skin'}">${s.isDragon ? '🐉 سكن التنين' : '✨ ' + hero.arName}</span>
               <div class="char-title">${s.name}</div>
               <div class="char-sub">${hero.name} — ${s.enName}</div>
               <div class="char-stats">${s.desc}</div>
+              ${(() => {
+                const enh = SKIN_ENHANCEMENTS[s.id];
+                const rm = enh ? SKIN_RARITY_META[enh.rarity] : SKIN_RARITY_META.rare;
+                const hpP = Math.round((rm.hpMult - 1) * 100);
+                const atkP = Math.round((rm.atkMult - 1) * 100);
+                const spdP = Math.round((rm.spdMult - 1) * 100);
+                const cdP = Math.round((1 - rm.cdMult) * 100);
+                return `<div class="skin-buff-box">⚡ تعزيز الندرة: +${hpP}% صحة • +${atkP}% هجوم • +${spdP}% سرعة • -${cdP}% تهدئة` +
+                  (enh ? `<div class="skin-buff-skill">🔥 مهارة السكن: ${enh.skillName} — ${enh.skillDesc}</div>` : '') +
+                  `</div>`;
+              })()}
             </div>
           </div>
         `;
@@ -7188,7 +8939,28 @@
       document.getElementById('hud').classList.remove('hidden');
       document.getElementById('collapsible-menu').classList.add('hidden');
       document.getElementById('lbl-skill').textContent = HEROES[PROFILE.equipped].skillName.split(' ')[0];
-      startPhase(1);
+      if (isCombatMode()) {
+        startPhase(3);
+        STATE.phaseTimer = STATE.gameMode === 'room_1v1' ? 75 : (STATE.gameMode === 'room_2v2' ? 90 : 85);
+        STATE.ringLevel = 0; STATE.ringShrinkTimer = 999; // Keep arena intact in combat modes
+        const modeTitles = {
+          combat: '⚔️ جيم القتال الحر',
+          ranked: '🏆 جيم الرانكد المصنف',
+          crown: '👑 ملك التاج',
+          room_1v1: '🥊 تحدي أونلاين 1 ضد 1',
+          room_2v2: '⚔️ تحدي أونلاين 2 ضد 2'
+        };
+        document.getElementById('hud-phase').textContent = modeTitles[STATE.gameMode] || '⚔️ قتال';
+        document.getElementById('role-pill').classList.add('hidden');
+        document.getElementById('btn-context').classList.remove('visible');
+        spawnCrownIfNeeded();
+        setupCombatHUDForMatch();
+        showBanner(modeTitles[STATE.gameMode] + ' — استخدم الضرب والمهارات الخاصة للفوز!', 2800);
+      } else {
+        spawnCrownIfNeeded();
+        startPhase(1);
+        setupCombatHUDForMatch();
+      }
     }
 
     function returnToLobby() {
@@ -7200,7 +8972,11 @@
       players.forEach(p => scene.remove(p.mesh)); players = [];
       buildPhase1();
       updateLobbyShowcase();
+      const ov = document.getElementById('combat-world-overlay');
+      if (ov) { ov.classList.add('hidden'); ov.innerHTML = ''; }
       syncCoinsUI();
+      syncRankedUI();
+      renderLobbySquad();
       if (PROFILE.musicOn) Sound.startLobbyMusic();
     }
 
@@ -7219,13 +8995,14 @@
 
     document.getElementById('vc-copy-btn').addEventListener('click', () => {
       Sound.init(); Sound.pickup();
+      const curPM = PAYMENT_METHODS[activePaymentMethod] || PAYMENT_METHODS.vodafone;
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(VODAFONE_CASH_NUMBER).then(() => {
-          showToast('تم نسخ رقم فودافون كاش: ' + VODAFONE_CASH_NUMBER);
-        }).catch(() => showToast('رقم فودافون كاش: ' + VODAFONE_CASH_NUMBER));
+        navigator.clipboard.writeText(curPM.phone).then(() => {
+          showToast('تم نسخ رقم ' + curPM.name + ': ' + curPM.phone);
+        }).catch(() => showToast('رقم ' + curPM.name + ': ' + curPM.phone));
       } else {
         const ta = document.createElement('textarea');
-        ta.value = VODAFONE_CASH_NUMBER;
+        ta.value = curPM.phone;
         document.body.appendChild(ta);
         ta.select();
         try { document.execCommand('copy'); } catch (e) {}
@@ -7258,7 +9035,7 @@
       const pack = GEM_PACKAGES.find(p => p.id === selectedGemPackId);
       if (!pack) { showToast('اختر باقة جواهر أولاً!'); return; }
       if (!pendingReceiptFile) {
-        showToast('يرجى رفع صورة إيصال تحويل فودافون كاش أولاً!');
+        showToast('يرجى رفع صورة إيصال تحويل ' + (PAYMENT_METHODS[activePaymentMethod]?.name || 'الدفع') + ' أولاً!');
         return;
       }
       const sig = `${pendingReceiptFile.name}_${pendingReceiptFile.size}_${pendingReceiptFile.lastModified}`;
@@ -7283,7 +9060,7 @@
         if (!PROFILE.stats) PROFILE.stats = { matches: 0, wins: 0, bestHype: 0, totalGemsAcquired: 0 };
         PROFILE.stats.totalGemsAcquired = (PROFILE.stats.totalGemsAcquired || 0) + totalGems;
         PROFILE.usedReceiptSigs.push(sig);
-        PROFILE.topupHistory.unshift({ id: 'vc_' + Date.now(), totalGems, priceEgp: pack.priceEgp, senderPhone, date: dateStr, targetId: CURRENT_ACCOUNT ? CURRENT_ACCOUNT.playerId : '' });
+        const curMethod = PAYMENT_METHODS[activePaymentMethod] || PAYMENT_METHODS.vodafone; PROFILE.topupHistory.unshift({ id: curMethod.id + '_' + Date.now(), methodName: curMethod.name, receiverPhone: curMethod.phone, totalGems, priceEgp: pack.priceEgp, senderPhone, date: dateStr, targetId: CURRENT_ACCOUNT ? CURRENT_ACCOUNT.playerId : '' });
         if (PROFILE.topupHistory.length > 20) PROFILE.topupHistory.length = 20;
         saveProfile();
         checkAndUnlockTitles(false);
@@ -8073,6 +9850,9 @@
         }
       });
       handleResize();
+      wireV3ControlsAndModals();
+      initSquad();
+      syncRankedUI();
       syncCoinsUI();
       syncSettingsUI();
       buildPhase1();
