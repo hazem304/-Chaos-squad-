@@ -975,7 +975,549 @@
       .maps-grid, .char-grid { grid-template-columns: 1fr; }
       .minimap-wrap { width: 70px; height: 70px; }
     }
+
+    /* ==================== MOBILE RESPONSIVE & GEMS SYSTEM ==================== */
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      min-height: -webkit-fill-available;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    #game-canvas, #splash-screen, #lobby-screen, #hud, .modal-backdrop {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+    }
+
+    .modal-panel {
+      max-height: 88dvh;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    /* Gems Currency Pill */
+    .gem-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px 5px 6px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(14, 30, 56, 0.92), rgba(29, 20, 62, 0.92));
+      border: 1.5px solid rgba(56, 189, 248, 0.65);
+      color: #7dd3fc;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.28);
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .gem-pill:active { transform: scale(0.95); }
+
+    .gem-plus-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      box-shadow: 0 2px 8px rgba(34, 197, 94, 0.45);
+    }
+
+    .shop-header-currencies {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-open-gems-inline {
+      border: 1.5px solid rgba(56, 189, 248, 0.65);
+      border-radius: 999px;
+      padding: 5px 12px;
+      background: linear-gradient(135deg, #0284c7, #7c3aed);
+      color: #fff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* Gems Modal Tabs & Content */
+    .gems-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .gems-tab-btn {
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .gems-tab-btn.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(168, 85, 247, 0.25));
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(0, 212, 255, 0.2);
+    }
+
+    .gems-note-banner {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #bae6fd;
+      margin-bottom: 12px;
+      line-height: 1.55;
+    }
+
+    .vc-box {
+      background: linear-gradient(135deg, rgba(185, 28, 28, 0.24), rgba(127, 29, 29, 0.38));
+      border: 1.5px solid rgba(239, 68, 68, 0.55);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .vc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .vc-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .vc-number-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 9px 12px;
+    }
+
+    .vc-number {
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      color: #fff;
+      direction: ltr;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .vc-copy-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 7px 12px;
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #fff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .vc-steps {
+      margin: 8px 0 0;
+      padding: 0 18px 0 0;
+      font-size: 12px;
+      color: #fecaca;
+      line-height: 1.6;
+    }
+
+    .gem-packs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .gem-pack-card {
+      position: relative;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 15px;
+      padding: 11px 8px;
+      text-align: center;
+      cursor: pointer;
+      font-family: inherit;
+      color: #fff;
+      transition: all 0.14s ease;
+    }
+
+    .gem-pack-card.active {
+      background: linear-gradient(180deg, rgba(14, 165, 233, 0.24), rgba(99, 102, 241, 0.24));
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.22);
+    }
+
+    .gem-pack-tag {
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .gem-pack-amount {
+      font-size: 18px;
+      font-weight: 900;
+      color: #7dd3fc;
+      margin-top: 2px;
+    }
+
+    .gem-pack-bonus {
+      font-size: 11px;
+      font-weight: 800;
+      color: #fde047;
+      min-height: 16px;
+    }
+
+    .gem-pack-price {
+      margin-top: 4px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 3px 6px;
+    }
+
+    .vc-form-group {
+      margin-bottom: 12px;
+    }
+
+    .vc-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      color: #e2e8f0;
+      margin-bottom: 6px;
+    }
+
+    .vc-input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: rgba(6, 10, 18, 0.85);
+      color: #fff;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .vc-input:focus {
+      border-color: var(--cyan);
+    }
+
+    .receipt-upload-box {
+      position: relative;
+      border: 2px dashed rgba(56, 189, 248, 0.5);
+      border-radius: 15px;
+      background: rgba(14, 165, 233, 0.07);
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .receipt-upload-box input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .receipt-preview-wrap {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .receipt-preview-img {
+      max-width: 100%;
+      max-height: 150px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      object-fit: contain;
+    }
+
+    .vc-submit-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #22c55e, #0ea5e9);
+      color: #fff;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(14, 165, 233, 0.35);
+    }
+
+    .vc-submit-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .code-box-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 14px;
+      margin-bottom: 12px;
+    }
+
+    .code-input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .code-input-row .vc-input {
+      direction: ltr;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 1.8px;
+      font-weight: 900;
+    }
+
+    .code-redeem-btn {
+      padding: 0 18px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .history-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    /* ==================== ENHANCED MOBILE LAYOUT FIXES ==================== */
+    @media (max-width: 640px) {
+      #lobby-screen {
+        padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+      }
+      .lobby-top {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .logo-title {
+        font-size: clamp(18px, 5.2vw, 24px);
+      }
+      .top-stats {
+        gap: 6px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      .coin-pill, .gem-pill {
+        padding: 4px 9px;
+        font-size: 13px;
+        gap: 5px;
+      }
+      .gem-pill { padding-left: 5px; }
+      .gem-plus-badge { width: 19px; height: 19px; font-size: 13px; }
+      .icon-pill-btn {
+        height: 32px;
+        padding: 0 9px;
+        font-size: 12px;
+      }
+      .lobby-left-rail {
+        left: max(8px, env(safe-area-inset-left));
+        top: 50%;
+        gap: 7px;
+      }
+      .rail-icon-btn {
+        width: 58px;
+        padding: 6px 4px 5px;
+        border-radius: 14px;
+        font-size: 10px;
+        gap: 3px;
+      }
+      .rail-badge {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+      }
+      .rail-badge svg { width: 18px; height: 18px; }
+      .hero-stage-info { margin-bottom: 6px; }
+      .hero-stage-name { font-size: clamp(17px, 4.8vw, 22px); }
+      .hero-stage-skill { font-size: 11.5px; padding: 2px 10px; }
+      .lobby-dock { max-width: 280px; }
+      .btn-play-main {
+        padding: 12px 16px;
+        font-size: 18px;
+        border-radius: 16px;
+      }
+      .modal-backdrop { padding: 8px; }
+      .modal-panel {
+        padding: 14px 12px;
+        border-radius: 18px;
+        max-height: 90dvh;
+      }
+      .modal-title { font-size: 17.5px; }
+      .close-btn { width: 34px; height: 34px; font-size: 16px; }
+      .gem-packs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .code-input-row { flex-direction: column; }
+      .code-redeem-btn { padding: 11px 14px; }
+
+      /* In-Game HUD Mobile Fit */
+      .top-center-bar {
+        top: max(8px, env(safe-area-inset-top));
+        gap: 6px;
+        padding: 5px 10px;
+        max-width: calc(100vw - 128px);
+        overflow: hidden;
+      }
+      .phase-tag { font-size: 11px; }
+      .timer-val { font-size: 13.5px; min-width: 26px; }
+      .rank-val, .hype-val { font-size: 11.5px; }
+      .minimap-wrap {
+        top: max(48px, calc(env(safe-area-inset-top) + 40px));
+        left: max(8px, env(safe-area-inset-left));
+        width: 64px;
+        height: 64px;
+        border-radius: 12px;
+      }
+      .menu-cluster {
+        top: max(8px, env(safe-area-inset-top));
+        right: max(8px, env(safe-area-inset-right));
+      }
+      .hud-icon-btn { width: 36px; height: 36px; font-size: 16px; border-radius: 10px; }
+      .director-banner { top: 52px; font-size: 12.5px; padding: 6px 12px; }
+      .role-pill { top: 90px; font-size: 11.5px; }
+
+      /* Touch Controls Mobile Fit */
+      #joystick-zone {
+        width: 108px;
+        height: 108px;
+        bottom: max(14px, env(safe-area-inset-bottom));
+        left: max(12px, env(safe-area-inset-left));
+      }
+      #joystick-knob { width: 44px; height: 44px; }
+      .action-cluster {
+        width: 150px;
+        height: 142px;
+        bottom: max(14px, env(safe-area-inset-bottom));
+        right: max(10px, env(safe-area-inset-right));
+      }
+      .act-jump { width: 64px; height: 64px; font-size: 13px; bottom: 2px; right: 2px; }
+      .act-dash { width: 54px; height: 54px; font-size: 12px; bottom: 72px; right: 8px; }
+      .act-skill { width: 56px; height: 56px; font-size: 11.5px; bottom: 10px; right: 76px; }
+      .act-context { width: 54px; height: 54px; font-size: 11px; bottom: 76px; right: 72px; }
+      .toast-msg {
+        max-width: 92vw;
+        white-space: normal;
+        text-align: center;
+        font-size: 13px;
+        padding: 8px 14px;
+      }
+    }
+
+    /* Short Landscape Phone Screens */
+    @media (max-height: 460px) {
+      .splash-logo { font-size: 36px; }
+      .splash-tagline { font-size: 12px; padding: 3px 12px; }
+      .splash-start-btn { padding: 10px 32px; font-size: 18px; min-width: 190px; }
+      .lobby-left-rail {
+        top: 53%;
+        gap: 4px;
+      }
+      .rail-icon-btn {
+        width: 52px;
+        padding: 4px 3px;
+        font-size: 9.5px;
+        border-radius: 11px;
+      }
+      .rail-badge { width: 26px; height: 26px; border-radius: 8px; }
+      .rail-badge svg { width: 15px; height: 15px; }
+      .hero-stage-info { margin-bottom: 4px; }
+      .hero-stage-name { font-size: 16px; }
+      .btn-play-main { padding: 9px 14px; font-size: 16px; }
+      #joystick-zone { width: 96px; height: 96px; bottom: 10px; }
+      #joystick-knob { width: 40px; height: 40px; }
+      .action-cluster { width: 138px; height: 128px; bottom: 10px; }
+      .act-jump { width: 58px; height: 58px; }
+      .act-dash { width: 48px; height: 48px; bottom: 64px; }
+      .act-skill { width: 50px; height: 50px; right: 68px; }
+    }
   </style>
+
 </head>
 <body>
   <canvas id="game-canvas"></canvas>
@@ -1001,6 +1543,11 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#fbbf24" stroke="#fef08a" stroke-width="2"/><circle cx="12" cy="12" r="6.2" stroke="#b45309" stroke-width="1.6"/><path d="M12 8.2v7.6M10 10.5h4" stroke="#92400e" stroke-width="1.8" stroke-linecap="round"/></svg>
           <span id="lobby-coins">50</span>
         </div>
+        <button type="button" class="gem-pill" id="open-gems-btn" title="شحن الجواهر والأكواد">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 3h12l4 6-10 12L2 9l4-6z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.8" stroke-linejoin="round"/><path d="M2 9h20M12 21L8 9l4-6 4 6-4 12z" stroke="#bae6fd" stroke-width="1.3" stroke-linejoin="round"/></svg>
+          <span id="lobby-gems">0</span>
+          <span class="gem-plus-badge">+</span>
+        </button>
         <button type="button" class="icon-pill-btn" id="quick-music-btn">🎵 الموسيقى</button>
       </div>
     </div>
@@ -1095,10 +1642,100 @@
   <div id="modal-shop" class="modal-backdrop hidden">
     <div class="modal-panel">
       <div class="modal-head">
-        <h2 class="modal-title">🛒 المتجر — 🪙 <span id="shop-coins">100</span></h2>
+        <div class="shop-header-currencies">
+          <h2 class="modal-title">🛒 المتجر — 🪙 <span id="shop-coins">100</span> | 💎 <span id="shop-gems">0</span></h2>
+          <button type="button" class="btn-open-gems-inline" id="shop-open-gems-btn">+ شحن / كود</button>
+        </div>
         <button type="button" class="close-btn" data-close="modal-shop">✕</button>
       </div>
       <div class="char-grid" id="shop-grid"></div>
+    </div>
+  </div>
+
+
+  <!-- ==================== MODAL: GEMS TOP-UP & GIFT CODES ==================== -->
+  <div id="modal-gems" class="modal-backdrop hidden">
+    <div class="modal-panel" style="max-width:580px;">
+      <div class="modal-head">
+        <h2 class="modal-title">💎 الجواهر — رصيدك: <span id="gems-modal-balance" style="color:#7dd3fc;">0</span> 💎</h2>
+        <button type="button" class="close-btn" data-close="modal-gems">✕</button>
+      </div>
+
+      <div class="gems-note-banner">
+        💎 الجواهر عملة حصرية لا يمكن الحصول عليها من اللعب العادي — تتوفر فقط عبر <strong>الشحن المباشر</strong> أو <strong>أكواد الهدايا</strong>.
+      </div>
+
+      <div class="gems-tabs">
+        <button type="button" class="gems-tab-btn active" id="tab-gems-topup">💳 شحن فودافون كاش</button>
+        <button type="button" class="gems-tab-btn" id="tab-gems-code">🎁 استبدال كود هدية</button>
+      </div>
+
+      <!-- TAB 1: VODAFONE CASH TOP-UP -->
+      <div id="gems-panel-topup">
+        <div class="vc-box">
+          <div class="vc-head">
+            <span class="vc-badge">🔴 فودافون كاش — الطريقة المتاحة حالياً</span>
+            <span style="font-size:12px; color:#fecaca; font-weight:800;">شحن فوري بعد رفع الإيصال</span>
+          </div>
+          <div class="vc-number-row">
+            <span class="vc-number" id="vc-phone-number">01029894887</span>
+            <button type="button" class="vc-copy-btn" id="vc-copy-btn">📋 نسخ الرقم</button>
+          </div>
+          <ol class="vc-steps">
+            <li>اختر باقة الجواهر المطلوبة بالأسفل.</li>
+            <li>حوّل قيمة الباقة عبر <strong>فودافون كاش</strong> إلى الرقم <strong>01029894887</strong>.</li>
+            <li>ارفع صورة إيصال التحويل ثم اضغط <strong>تأكيد التحويل</strong> لتُضاف الجواهر لحسابك فوراً.</li>
+          </ol>
+        </div>
+
+        <div class="vc-label">اختر باقة الجواهر:</div>
+        <div class="gem-packs-grid" id="gem-packs-grid"></div>
+
+        <div class="vc-form-group">
+          <label class="vc-label" for="vc-sender-phone">رقم المحفظة المحوّل منها (اختياري):</label>
+          <input type="tel" inputmode="numeric" id="vc-sender-phone" class="vc-input" placeholder="مثال: 010XXXXXXXX" maxlength="15" />
+        </div>
+
+        <div class="vc-form-group">
+          <label class="vc-label">صورة إيصال التحويل (مطلوب):</label>
+          <div class="receipt-upload-box" id="receipt-upload-box">
+            <input type="file" id="vc-receipt-input" accept="image/*" />
+            <div id="receipt-upload-placeholder" style="font-size:13.5px; font-weight:800; color:#7dd3fc;">
+              📸 اضغط هنا لاختيار صورة إيصال التحويل من جهازك
+            </div>
+            <div id="receipt-preview-wrap" class="receipt-preview-wrap hidden">
+              <img id="receipt-preview-img" class="receipt-preview-img" alt="معاينة إيصال التحويل" />
+              <div id="receipt-file-name" style="font-size:12px; color:#86efac; font-weight:800;"></div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="vc-submit-btn" id="vc-submit-btn">✅ تأكيد التحويل وإضافة الجواهر لحسابي</button>
+
+        <div id="vc-history-wrap" class="hidden" style="margin-top:14px;">
+          <div class="vc-label" style="color:var(--cyan);">سجل عمليات الشحن الأخيرة:</div>
+          <div class="history-list" id="vc-history-list"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: GIFT CODE REDEMPTION -->
+      <div id="gems-panel-code" class="hidden">
+        <div class="code-box-card">
+          <div style="font-size:15px; font-weight:900; color:#fff; margin-bottom:4px;">🎁 لديك كود هدية؟</div>
+          <div style="font-size:12.5px; color:#cbd5e1; line-height:1.55;">
+            أدخل كود الهدية بالأسفل واضغط تفعيل لإضافة الجواهر إلى حسابك مباشرة. كل كود يُستخدم مرة واحدة فقط.
+          </div>
+          <div class="code-input-row">
+            <input type="text" id="gift-code-input" class="vc-input" placeholder="أدخل الكود هنا..." autocomplete="off" maxlength="32" />
+            <button type="button" class="code-redeem-btn" id="gift-code-btn">تفعيل الكود</button>
+          </div>
+        </div>
+
+        <div id="redeemed-codes-wrap" class="hidden">
+          <div class="vc-label" style="color:#d8b4fe;">الأكواد المستخدمة في حسابك:</div>
+          <div class="history-list" id="redeemed-codes-list"></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1346,16 +1983,26 @@
     const STORAGE_KEY = 'chaos_squad_save_v2';
     const DEFAULT_PROFILE = {
       coins: 50,
+      gems: 0, // Gems can ONLY be obtained via Vodafone Cash top-up or Gift Codes
       owned: ['ninja'], // Every player starts with 1 character only!
       equipped: 'ninja',
       musicOn: true,
       sfxOn: true,
       camSens: 7,
       highGfx: true,
-      daily: { keys: 0, runs: 0, specials: 0, claimed: [] }
+      daily: { keys: 0, runs: 0, specials: 0, claimed: [] },
+      redeemedCodes: [],
+      topupHistory: [],
+      usedReceiptSigs: []
     };
 
-    let PROFILE = { ...DEFAULT_PROFILE, owned: [...DEFAULT_PROFILE.owned] };
+    let PROFILE = {
+      ...DEFAULT_PROFILE,
+      owned: [...DEFAULT_PROFILE.owned],
+      redeemedCodes: [],
+      topupHistory: [],
+      usedReceiptSigs: []
+    };
 
     function loadProfile() {
       try {
@@ -1363,6 +2010,7 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (typeof parsed.coins === 'number') PROFILE.coins = parsed.coins;
+          if (typeof parsed.gems === 'number') PROFILE.gems = parsed.gems;
           if (Array.isArray(parsed.owned) && parsed.owned.length > 0) PROFILE.owned = parsed.owned;
           if (parsed.equipped && PROFILE.owned.includes(parsed.equipped)) PROFILE.equipped = parsed.equipped;
           if (typeof parsed.musicOn === 'boolean') PROFILE.musicOn = parsed.musicOn;
@@ -1370,6 +2018,9 @@
           if (typeof parsed.camSens === 'number') PROFILE.camSens = parsed.camSens;
           if (typeof parsed.highGfx === 'boolean') PROFILE.highGfx = parsed.highGfx;
           if (parsed.daily) PROFILE.daily = { ...DEFAULT_PROFILE.daily, ...parsed.daily };
+          if (Array.isArray(parsed.redeemedCodes)) PROFILE.redeemedCodes = parsed.redeemedCodes;
+          if (Array.isArray(parsed.topupHistory)) PROFILE.topupHistory = parsed.topupHistory;
+          if (Array.isArray(parsed.usedReceiptSigs)) PROFILE.usedReceiptSigs = parsed.usedReceiptSigs;
         }
       } catch (e) {}
     }
@@ -3353,8 +4004,11 @@
     function updateCamera(dt) {
       const nowSec = performance.now() * 0.001;
       if (STATE.mode === 'lobby') {
-        camera.position.set(Math.sin(nowSec * 0.4) * 1.8, 3.1, 6.2);
-        camera.lookAt(0, 2.15, 0);
+        const isPortrait = camera.aspect < 0.85;
+        const zDist = isPortrait ? 6.2 + Math.min(3.0, (0.85 - camera.aspect) * 4.2) : 6.2;
+        const yLook = isPortrait ? 2.0 : 2.15;
+        camera.position.set(Math.sin(nowSec * 0.4) * (isPortrait ? 1.2 : 1.8), 3.1, zDist);
+        camera.lookAt(0, yLook, 0);
         if (showcaseChar) {
           showcaseChar.rotation.y = Math.sin(nowSec * 0.65) * 0.45;
           updateMixamoAnimation(showcaseChar, { speed: 0, grounded: true, dashTimer: 0, skillTimer: 0, heroKey: PROFILE.equipped, stunTimer: 0, phaseOffset: 0 }, nowSec);
@@ -3395,17 +4049,145 @@
       renderer.render(scene, camera);
     }
 
+    function getViewportSize() {
+      const vv = window.visualViewport;
+      const w = Math.max(1, Math.round(vv ? vv.width : window.innerWidth));
+      const h = Math.max(1, Math.round(vv ? vv.height : window.innerHeight));
+      return { w, h };
+    }
+
     function handleResize() {
-      camera.aspect = window.innerWidth / window.innerHeight;
+      const { w, h } = getViewportSize();
+      const aspect = w / h;
+      camera.aspect = aspect;
+      // Dynamically adjust FOV on narrow portrait phone screens so the 3D view fits naturally
+      camera.fov = aspect < 0.85 ? Math.min(72, 54 + (0.85 - aspect) * 40) : 54;
       camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      renderer.setPixelRatio(PROFILE.highGfx ? Math.min(window.devicePixelRatio || 1, 1.75) : 1.0);
+      renderer.setSize(w, h, false);
     }
     window.addEventListener('resize', handleResize);
+    window.addEventListener('orientationchange', () => setTimeout(handleResize, 120));
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', handleResize);
+    handleResize();
 
     /* ==================== UI RENDERERS (MAPS, SHOP, VAULT, SETTINGS) ==================== */
     function syncCoinsUI() {
       document.getElementById('lobby-coins').textContent = PROFILE.coins;
       document.getElementById('shop-coins').textContent = PROFILE.coins;
+      const lg = document.getElementById('lobby-gems');
+      const sg = document.getElementById('shop-gems');
+      const mg = document.getElementById('gems-modal-balance');
+      if (lg) lg.textContent = PROFILE.gems;
+      if (sg) sg.textContent = PROFILE.gems;
+      if (mg) mg.textContent = PROFILE.gems;
+    }
+
+    /* ==================== GEMS TOP-UP (VODAFONE CASH) & GIFT CODES ==================== */
+    const VODAFONE_CASH_NUMBER = '01029894887';
+    const GEM_PACKAGES = [
+      { id: 'pack_100', gems: 100, bonus: 0, priceEgp: 25, tag: '' },
+      { id: 'pack_300', gems: 300, bonus: 30, priceEgp: 65, tag: 'الأكثر طلباً' },
+      { id: 'pack_750', gems: 750, bonus: 75, priceEgp: 150, tag: '' },
+      { id: 'pack_1500', gems: 1500, bonus: 200, priceEgp: 280, tag: 'قيمة ممتازة' },
+      { id: 'pack_3500', gems: 3500, bonus: 500, priceEgp: 600, tag: 'باقة الأبطال' },
+      { id: 'pack_7000', gems: 7000, bonus: 1200, priceEgp: 1100, tag: 'VIP' }
+    ];
+
+    // سجل أكواد الهدايا — جاهز لإضافة الأكواد الجديدة لاحقاً
+    // الصيغة: 'CODE_NAME': { gems: 100, label: 'هدية ترحيبية' }
+    const GIFT_CODES = {};
+
+    let selectedGemPackId = GEM_PACKAGES[1].id;
+    let pendingReceiptFile = null;
+
+    function renderGemPackages() {
+      const grid = document.getElementById('gem-packs-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      GEM_PACKAGES.forEach(p => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'gem-pack-card' + (selectedGemPackId === p.id ? ' active' : '');
+        btn.innerHTML = `
+          ${p.tag ? `<span class="gem-pack-tag">${p.tag}</span>` : ''}
+          <div class="gem-pack-amount">💎 ${p.gems}</div>
+          <div class="gem-pack-bonus">${p.bonus > 0 ? `+${p.bonus} 💎 هدية` : '&nbsp;'}</div>
+          <div class="gem-pack-price">${p.priceEgp} ج.م</div>
+        `;
+        btn.addEventListener('click', () => {
+          Sound.init(); Sound.pickup();
+          selectedGemPackId = p.id;
+          renderGemPackages();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderTopupHistory() {
+      const wrap = document.getElementById('vc-history-wrap');
+      const list = document.getElementById('vc-history-list');
+      if (!wrap || !list) return;
+      if (!PROFILE.topupHistory || PROFILE.topupHistory.length === 0) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      list.innerHTML = '';
+      PROFILE.topupHistory.slice(0, 6).forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'history-item';
+        row.innerHTML = `
+          <span>💎 <strong>+${item.totalGems}</strong> (${item.priceEgp} ج.م — فودافون كاش)</span>
+          <span style="color:#86efac; font-weight:800;">✓ ${item.date}</span>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function renderRedeemedCodes() {
+      const wrap = document.getElementById('redeemed-codes-wrap');
+      const list = document.getElementById('redeemed-codes-list');
+      if (!wrap || !list) return;
+      if (!PROFILE.redeemedCodes || PROFILE.redeemedCodes.length === 0) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      list.innerHTML = '';
+      PROFILE.redeemedCodes.slice().reverse().forEach(code => {
+        const row = document.createElement('div');
+        row.className = 'history-item';
+        row.innerHTML = `<span style="direction:ltr; font-weight:900; color:#e9d5ff;">${code}</span><span style="color:#86efac; font-weight:800;">✓ تم التفعيل</span>`;
+        list.appendChild(row);
+      });
+    }
+
+    function switchGemsTab(tab) {
+      const isTopup = tab === 'topup';
+      document.getElementById('tab-gems-topup').classList.toggle('active', isTopup);
+      document.getElementById('tab-gems-code').classList.toggle('active', !isTopup);
+      document.getElementById('gems-panel-topup').classList.toggle('hidden', !isTopup);
+      document.getElementById('gems-panel-code').classList.toggle('hidden', isTopup);
+    }
+
+    function resetReceiptForm() {
+      pendingReceiptFile = null;
+      const inp = document.getElementById('vc-receipt-input');
+      if (inp) inp.value = '';
+      const ph = document.getElementById('receipt-upload-placeholder');
+      const pw = document.getElementById('receipt-preview-wrap');
+      if (ph) ph.classList.remove('hidden');
+      if (pw) pw.classList.add('hidden');
+    }
+
+    function openGemsModal(defaultTab = 'topup') {
+      openModal('modal-gems');
+      syncCoinsUI();
+      renderGemPackages();
+      renderTopupHistory();
+      renderRedeemedCodes();
+      switchGemsTab(defaultTab);
     }
 
     function renderMapsGrid() {
@@ -3584,6 +4366,109 @@
     document.getElementById('open-vault-btn').addEventListener('click', () => openModal('modal-vault'));
     document.getElementById('open-guide-btn').addEventListener('click', () => openModal('modal-guide'));
     document.getElementById('open-settings-btn').addEventListener('click', () => openModal('modal-settings'));
+    document.getElementById('open-gems-btn').addEventListener('click', () => openGemsModal('topup'));
+    document.getElementById('shop-open-gems-btn').addEventListener('click', () => openGemsModal('topup'));
+    document.getElementById('tab-gems-topup').addEventListener('click', () => { Sound.init(); Sound.pickup(); switchGemsTab('topup'); });
+    document.getElementById('tab-gems-code').addEventListener('click', () => { Sound.init(); Sound.pickup(); switchGemsTab('code'); });
+
+    document.getElementById('vc-copy-btn').addEventListener('click', () => {
+      Sound.init(); Sound.pickup();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(VODAFONE_CASH_NUMBER).then(() => {
+          showToast('تم نسخ رقم فودافون كاش: ' + VODAFONE_CASH_NUMBER);
+        }).catch(() => showToast('رقم فودافون كاش: ' + VODAFONE_CASH_NUMBER));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = VODAFONE_CASH_NUMBER;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        showToast('تم نسخ رقم فودافون كاش: ' + VODAFONE_CASH_NUMBER);
+      }
+    });
+
+    document.getElementById('vc-receipt-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) { resetReceiptForm(); return; }
+      if (!file.type || !file.type.startsWith('image/')) {
+        showToast('يرجى اختيار ملف صورة صحيح لإيصال التحويل!');
+        resetReceiptForm();
+        return;
+      }
+      pendingReceiptFile = file;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById('receipt-preview-img').src = ev.target.result;
+        document.getElementById('receipt-file-name').textContent = '✓ تم إرفاق الصورة: ' + file.name;
+        document.getElementById('receipt-upload-placeholder').classList.add('hidden');
+        document.getElementById('receipt-preview-wrap').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('vc-submit-btn').addEventListener('click', () => {
+      Sound.init();
+      const pack = GEM_PACKAGES.find(p => p.id === selectedGemPackId);
+      if (!pack) { showToast('اختر باقة جواهر أولاً!'); return; }
+      if (!pendingReceiptFile) {
+        showToast('يرجى رفع صورة إيصال تحويل فودافون كاش أولاً!');
+        return;
+      }
+      const sig = `${pendingReceiptFile.name}_${pendingReceiptFile.size}_${pendingReceiptFile.lastModified}`;
+      if (PROFILE.usedReceiptSigs.includes(sig)) {
+        showToast('تم استخدام صورة هذا الإيصال من قبل! يرجى رفع إيصال تحويل جديد.');
+        return;
+      }
+      const totalGems = pack.gems + (pack.bonus || 0);
+      const senderPhone = (document.getElementById('vc-sender-phone').value || '').trim();
+      const now = new Date();
+      const dateStr = `${now.getDate()}/${now.getMonth() + 1} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      PROFILE.gems += totalGems;
+      PROFILE.usedReceiptSigs.push(sig);
+      PROFILE.topupHistory.unshift({
+        id: 'vc_' + Date.now(),
+        totalGems,
+        priceEgp: pack.priceEgp,
+        senderPhone,
+        date: dateStr
+      });
+      if (PROFILE.topupHistory.length > 20) PROFILE.topupHistory.length = 20;
+      saveProfile();
+      syncCoinsUI();
+      renderTopupHistory();
+      resetReceiptForm();
+      document.getElementById('vc-sender-phone').value = '';
+      Sound.buy();
+      showToast(`تم تأكيد التحويل! أُضيفت ${totalGems} 💎 إلى حسابك بنجاح!`);
+    });
+
+    document.getElementById('gift-code-btn').addEventListener('click', () => {
+      Sound.init();
+      const input = document.getElementById('gift-code-input');
+      const code = (input.value || '').trim().toUpperCase();
+      if (!code) { showToast('أدخل كود الهدية أولاً!'); return; }
+      if (PROFILE.redeemedCodes.includes(code)) {
+        showToast('تم استخدام هذا الكود من قبل في حسابك!');
+        return;
+      }
+      const reward = GIFT_CODES[code];
+      if (!reward) {
+        showToast('الكود غير صحيح أو غير متاح حالياً.');
+        return;
+      }
+      const gemsAward = reward.gems || 0;
+      if (gemsAward > 0) PROFILE.gems += gemsAward;
+      if (reward.coins) PROFILE.coins += reward.coins;
+      PROFILE.redeemedCodes.push(code);
+      saveProfile();
+      syncCoinsUI();
+      renderRedeemedCodes();
+      input.value = '';
+      Sound.buy();
+      showToast(`مبروك! تم تفعيل الكود وإضافة ${gemsAward} 💎 إلى حسابك!`);
+    });
 
     document.querySelectorAll('[data-close]').forEach(btn => {
       btn.addEventListener('click', () => {
