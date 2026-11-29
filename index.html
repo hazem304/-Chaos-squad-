@@ -1637,9 +1637,749 @@
       border-color: rgba(255, 255, 255, 0.5);
       color: #fff;
     }
+
+    /* ==================== AUTH / LOGIN SCREEN (POST-SPLASH) ==================== */
+    #auth-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+      background:
+        radial-gradient(circle at 20% 20%, rgba(0, 212, 255, 0.22), transparent 46%),
+        radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.25), transparent 48%),
+        linear-gradient(160deg, rgba(6, 10, 22, 0.94) 0%, rgba(15, 23, 42, 0.96) 55%, rgba(28, 12, 48, 0.95) 100%);
+      backdrop-filter: blur(14px);
+      overflow-y: auto;
+      transition: opacity 0.3s ease;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 410px;
+      margin: auto;
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.94), rgba(10, 15, 28, 0.97));
+      border: 1.5px solid rgba(56, 189, 248, 0.35);
+      border-radius: 24px;
+      padding: 20px 18px 18px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 38px rgba(0, 212, 255, 0.14);
+      color: #f8fafc;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-card::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, #00d4ff, #a855f7, #f59e0b, #00d4ff);
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .auth-brand {
+      font-size: clamp(22px, 5.5vw, 30px);
+      font-weight: 900;
+      margin: 0;
+      background: linear-gradient(135deg, #ffffff 15%, #38bdf8 55%, #fbbf24 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.6px;
+    }
+
+    .auth-saved-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(99, 102, 241, 0.22));
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+    }
+
+    .auth-saved-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .auth-saved-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #38bdf8;
+      flex-shrink: 0;
+    }
+
+    .auth-saved-name {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .auth-saved-id {
+      font-size: 11px;
+      color: #bae6fd;
+      font-weight: 800;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .auth-continue-btn {
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
+    }
+
+    .auth-providers {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .auth-btn {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: 15px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .auth-btn:active { transform: scale(0.97); }
+
+    .auth-btn-google {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1.5px solid #e2e8f0;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .auth-btn-gmail {
+      background: linear-gradient(135deg, #ea4335, #c5221f);
+      color: #ffffff;
+      border: 1.5px solid rgba(254, 202, 202, 0.45);
+      box-shadow: 0 8px 20px rgba(234, 67, 53, 0.3);
+    }
+
+    .auth-btn-guest {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.96));
+      color: #e2e8f0;
+      border: 1.5px solid rgba(148, 163, 184, 0.4);
+    }
+
+    .auth-subpanel {
+      margin-top: 12px;
+      padding: 13px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+    }
+
+    .auth-subtabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .auth-subtab {
+      padding: 8px;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(30, 41, 59, 0.6);
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .auth-subtab.active {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      border-color: rgba(125, 211, 252, 0.6);
+    }
+
+    .auth-field {
+      margin-bottom: 9px;
+    }
+
+    .auth-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+
+    .auth-input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(148, 163, 184, 0.3);
+      background: rgba(2, 6, 23, 0.78);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .auth-input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    .auth-submit-btn {
+      width: 100%;
+      padding: 10px;
+      border-radius: 13px;
+      border: none;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .auth-error {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .auth-cloud-footer {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .auth-cloud-link {
+      background: transparent;
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      color: #94a3b8;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .auth-cloud-link.connected {
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    /* Native-Style Google Account Chooser Sheet */
+    .g-sheet-card {
+      background: #ffffff;
+      color: #1f2937;
+      border-radius: 22px;
+      padding: 20px 18px 16px;
+      max-width: 390px;
+      width: 100%;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      text-align: right;
+    }
+
+    .g-sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .g-sheet-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .g-sheet-acc {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border-radius: 14px;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: right;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .g-sheet-acc:hover {
+      background: #eff6ff;
+      border-color: #60a5fa;
+    }
+
+    .g-sheet-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff;
+      font-weight: 900;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ==================== TOP-LEFT PLAYER PROFILE BANNER CARD ==================== */
+    .lobby-top-right-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .lobby-profile-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 12px 7px 14px;
+      min-width: 235px;
+      max-width: 310px;
+      border-radius: 18px;
+      border: 1.8px solid rgba(56, 189, 248, 0.65);
+      background: #0f172a;
+      color: #fff;
+      font-family: inherit;
+      cursor: pointer;
+      overflow: hidden;
+      text-align: right;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), 0 0 18px rgba(0, 212, 255, 0.2);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .lobby-profile-card:active { transform: scale(0.97); }
+
+    .lobby-profile-card .prof-banner-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center 22%;
+      opacity: 0.48;
+      transform: scale(1.06);
+      z-index: 0;
+    }
+
+    .lobby-profile-card .prof-banner-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .lobby-profile-card .prof-avatar-wrap {
+      position: relative;
+      z-index: 2;
+      flex-shrink: 0;
+    }
+
+    .lobby-profile-card .prof-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 2px solid #fff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+      display: block;
+    }
+
+    .lobby-profile-card .prof-lvl-badge {
+      position: absolute;
+      bottom: -4px;
+      left: -5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      border: 1.5px solid #fef08a;
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 900;
+      line-height: 1.3;
+    }
+
+    .lobby-profile-card .prof-meta {
+      position: relative;
+      z-index: 2;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .lobby-profile-card .prof-name-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .lobby-profile-card .prof-name {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lobby-profile-card .prof-title-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-top: 2px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 900;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(251, 191, 36, 0.6);
+      color: #fde047;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lobby-profile-card .prof-id-mini {
+      font-size: 10px;
+      font-weight: 800;
+      color: rgba(226, 232, 240, 0.9);
+      margin-top: 2px;
+      direction: ltr;
+      display: inline-block;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    }
+
+    @keyframes bannerShimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    .banner-shimmer::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.22) 50%, transparent 65%);
+      background-size: 220% 100%;
+      animation: bannerShimmer 3.8s infinite linear;
+    }
+
+    /* ==================== PLAYER PROFILE MODAL & BANNERS & TITLES ==================== */
+    .prof-modal-banner {
+      position: relative;
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+      overflow: hidden;
+      border: 2px solid rgba(56, 189, 248, 0.6);
+      background: #0f172a;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .prof-modal-banner .pmb-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center 20%;
+      opacity: 0.5;
+      z-index: 0;
+    }
+
+    .prof-modal-banner .pmb-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .prof-modal-banner .pmb-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .prof-modal-banner .pmb-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      object-fit: cover;
+      border: 2.5px solid #fff;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+      flex-shrink: 0;
+    }
+
+    .prof-modal-banner .pmb-info {
+      flex: 1;
+      min-width: 170px;
+    }
+
+    .prof-modal-banner .pmb-name {
+      font-size: 19px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+    }
+
+    .prof-modal-banner .pmb-banner-tag {
+      display: inline-block;
+      margin-top: 3px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(2, 6, 23, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #e2e8f0;
+    }
+
+    .prof-id-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 10px;
+      background: rgba(2, 6, 23, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #7dd3fc;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .prof-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .prof-tab-btn {
+      padding: 8px 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.78);
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .prof-tab-btn.active {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff;
+      border-color: rgba(125, 211, 252, 0.7);
+    }
+
+    .prof-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .prof-stat-box {
+      padding: 10px 8px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      text-align: center;
+    }
+
+    .prof-stat-val {
+      font-size: 18px;
+      font-weight: 900;
+      color: #38bdf8;
+    }
+
+    .prof-stat-lbl {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .title-filter-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .title-filter-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(15, 23, 42, 0.75);
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .title-filter-btn.active {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      border-color: #fde047;
+    }
+
+    .titles-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding-left: 2px;
+    }
+
+    .title-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid rgba(148, 163, 184, 0.22);
+    }
+
+    .title-card.unlocked { border-color: rgba(56, 189, 248, 0.45); }
+    .title-card.equipped {
+      border-color: #fbbf24;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(15, 23, 42, 0.92));
+    }
+
+    .title-rarity-common { color: #cbd5e1; }
+    .title-rarity-rare { color: #38bdf8; }
+    .title-rarity-epic { color: #c084fc; }
+    .title-rarity-legendary { color: #fbbf24; }
+    .title-rarity-royal { color: #fb7185; }
+
+    .title-prog-bar {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.2);
+      margin-top: 5px;
+      overflow: hidden;
+    }
+
+    .title-prog-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #a855f7);
+    }
+
+    .friend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 13px;
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      margin-bottom: 7px;
+    }
+
+    .vc-target-id-box {
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(14, 165, 233, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    @media (max-width: 640px) {
+      .lobby-top {
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 6px;
+      }
+      .lobby-profile-card {
+        min-width: 185px;
+        max-width: 225px;
+        padding: 5px 8px 5px 10px;
+        gap: 7px;
+        border-radius: 14px;
+      }
+      .lobby-profile-card .prof-avatar { width: 34px; height: 34px; border-radius: 10px; }
+      .lobby-profile-card .prof-name { font-size: 12px; }
+      .lobby-profile-card .prof-title-pill { font-size: 9.5px; padding: 1px 6px; }
+      .lobby-profile-card .prof-id-mini { font-size: 9px; }
+      .lobby-left-rail { top: 56%; }
+      .prof-tabs { grid-template-columns: repeat(2, 1fr); }
+      .prof-stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
   </style>
 
 
+  <!-- Firebase Cloud Server SDK (Auth + Cloud Firestore) -->
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
   <canvas id="game-canvas"></canvas>
@@ -1654,24 +2394,157 @@
     </div>
   </div>
 
+
+  <!-- ==================== AUTH / LOGIN SCREEN (POST-SPLASH) ==================== -->
+  <div id="auth-screen" class="hidden">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h2 class="auth-brand">CHAOS SQUAD 2.0</h2>
+      </div>
+
+      <div id="auth-saved-session" class="auth-saved-box hidden">
+        <div class="auth-saved-meta">
+          <img id="auth-saved-avatar" class="auth-saved-avatar" src="" alt="avatar" />
+          <div style="min-width:0;">
+            <div id="auth-saved-name" class="auth-saved-name">لاعب</div>
+            <div id="auth-saved-id" class="auth-saved-id">CS-0000-0000</div>
+          </div>
+        </div>
+        <button type="button" class="auth-continue-btn" id="btn-auth-continue">متابعة ▶</button>
+      </div>
+
+      <div class="auth-providers">
+        <button type="button" class="auth-btn auth-btn-google" id="btn-auth-google">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1C3.3 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.3 14.2c-.2-.7-.4-1.5-.4-2.2s.1-1.5.4-2.2V6.7H1.3C.5 8.3 0 10.1 0 12s.5 3.7 1.3 5.3l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.7l4 3.1c.9-2.9 3.6-5 6.7-5z"/></svg>
+          <span>تسجيل الدخول عبر جوجل</span>
+        </button>
+
+        <button type="button" class="auth-btn auth-btn-gmail" id="btn-auth-gmail">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M22 6l-10 7L2 6"/></svg>
+          <span>تسجيل الدخول عبر الجيميل</span>
+        </button>
+
+        <button type="button" class="auth-btn auth-btn-guest" id="btn-auth-guest">
+          <span>👤</span>
+          <span>الدخول كضيف</span>
+        </button>
+      </div>
+
+      <!-- Gmail Email + Password Panel -->
+      <div id="auth-gmail-panel" class="auth-subpanel hidden">
+        <div class="auth-subtabs">
+          <button type="button" class="auth-subtab active" id="gmail-tab-login">تسجيل الدخول</button>
+          <button type="button" class="auth-subtab" id="gmail-tab-register">إنشاء حساب جديد</button>
+        </div>
+        <div class="auth-field hidden" id="gmail-name-wrap">
+          <label>اسم اللاعب</label>
+          <input type="text" id="auth-gmail-name" class="auth-input" placeholder="اكتب اسمك في اللعبة" maxlength="20" />
+        </div>
+        <div class="auth-field">
+          <label>البريد الإلكتروني (Gmail)</label>
+          <input type="email" id="auth-gmail-email" class="auth-input" placeholder="example@gmail.com" dir="ltr" />
+        </div>
+        <div class="auth-field">
+          <label>كلمة المرور</label>
+          <input type="password" id="auth-gmail-pass" class="auth-input" placeholder="••••••••" dir="ltr" />
+        </div>
+        <button type="button" class="auth-submit-btn" id="auth-gmail-confirm">تسجيل الدخول بالجيميل</button>
+        <div id="auth-gmail-error" class="auth-error hidden"></div>
+      </div>
+
+      <div class="auth-cloud-footer hidden">
+        <button type="button" class="auth-cloud-link" id="open-cloud-setup-btn">
+          <span id="auth-cloud-dot">☁️</span>
+          <span id="auth-cloud-status-txt">ربط السيرفر السحابي (Firebase)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== GOOGLE ACCOUNT CHOOSER MODAL ==================== -->
+  <div id="modal-google-chooser" class="modal-backdrop hidden" style="z-index:70;">
+    <div class="g-sheet-card">
+      <div class="g-sheet-head">
+        <div class="g-sheet-title">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1C3.3 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.3 14.2c-.2-.7-.4-1.5-.4-2.2s.1-1.5.4-2.2V6.7H1.3C.5 8.3 0 10.1 0 12s.5 3.7 1.3 5.3l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.7l4 3.1c.9-2.9 3.6-5 6.7-5z"/></svg>
+          <span>اختيار حساب جوجل</span>
+        </div>
+        <button type="button" class="close-btn" data-close="modal-google-chooser" style="background:#f3f4f6; color:#111827; border-color:#d1d5db;">✕</button>
+      </div>
+      <div style="font-size:12.5px; color:#4b5563; font-weight:700; margin-bottom:12px;">
+        اختر حساباً للمتابعة إلى <strong>CHAOS SQUAD 2.0</strong>
+      </div>
+      <div id="g-chooser-list"></div>
+      <div id="g-chooser-firebase-hint" style="margin-top:10px; padding:10px 11px; border-radius:12px; background:#eff6ff; border:1px solid #bfdbfe; font-size:11.5px; color:#1e40af; font-weight:700; line-height:1.6;">
+        💡 لإظهار نافذة <strong>حسابات جوجل الحقيقية على جهازك</strong> تلقائياً، اربط إعدادات <strong>Firebase</strong> من الزر بالأسفل (مرة واحدة فقط).
+        <div style="margin-top:7px;">
+          <button type="button" id="g-chooser-open-cloud" style="width:100%; padding:8px; border-radius:10px; border:none; background:#2563eb; color:#fff; font-family:inherit; font-size:12px; font-weight:900; cursor:pointer;">☁️ ربط Firebase وتفعيل جوجل الحقيقي</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CLOUD SERVER (FIREBASE) SETUP MODAL ==================== -->
+  <div id="modal-cloud-setup" class="modal-backdrop hidden" style="z-index:75;">
+    <div class="modal-panel" style="max-width:520px;">
+      <div class="modal-head">
+        <h2 class="modal-title">☁️ السيرفر السحابي (Firebase Online)</h2>
+        <button type="button" class="close-btn" data-close="modal-cloud-setup">✕</button>
+      </div>
+      <div id="cloud-status-banner" style="padding:10px 12px; border-radius:13px; background:rgba(15,23,42,0.85); border:1px solid rgba(56,189,248,0.4); font-size:12.5px; font-weight:800; color:#bae6fd; margin-bottom:12px;">
+        الحالة: وضع قاعدة البيانات المحلية (جاهز للربط بـ Firebase)
+      </div>
+      <div style="font-size:12px; color:#cbd5e1; line-height:1.65; margin-bottom:10px; font-weight:700;">
+        الصق إعدادات مشروعك من <strong>Firebase Console</strong> (بصيغة JSON أو كود <code>firebaseConfig</code>) لتفعيل:<br>
+        1) اختيار حساب جوجل الحقيقي من الجهاز تلقائياً (Google Sign-In)<br>
+        2) مزامنة الحسابات والأصدقاء والشحن بالـ ID أونلاين عبر Cloud Firestore
+      </div>
+      <textarea id="cloud-config-textarea" class="auth-input" rows="6" dir="ltr" placeholder='{"apiKey":"...","authDomain":"...firebaseapp.com","projectId":"...","appId":"..."}' style="font-family:monospace; font-size:12px; resize:vertical;"></textarea>
+      <div style="display:grid; grid-template-columns:1fr auto; gap:8px; margin-top:10px;">
+        <button type="button" class="auth-submit-btn" id="cloud-save-connect-btn" style="margin:0;">☁️ حفظ والاتصال بالسيرفر الآن</button>
+        <button type="button" class="btn-secondary" id="cloud-disconnect-btn" style="padding:10px 14px; font-size:12px;">فصل</button>
+      </div>
+      <div id="cloud-setup-msg" class="auth-error hidden" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
   <!-- ==================== MAIN GAME LOBBY ==================== -->
   <div id="lobby-screen" class="hidden">
     <div class="lobby-top">
-      <div class="logo-wrap">
-        <h1 class="logo-title">CHAOS SQUAD</h1>
-      </div>
-      <div class="top-stats">
-        <div class="coin-pill">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#fbbf24" stroke="#fef08a" stroke-width="2"/><circle cx="12" cy="12" r="6.2" stroke="#b45309" stroke-width="1.6"/><path d="M12 8.2v7.6M10 10.5h4" stroke="#92400e" stroke-width="1.8" stroke-linecap="round"/></svg>
-          <span id="lobby-coins">50</span>
+      <div class="lobby-top-right-group">
+        <div class="logo-wrap">
+          <h1 class="logo-title">CHAOS SQUAD</h1>
         </div>
-        <button type="button" class="gem-pill" id="open-gems-btn" title="شحن الجواهر والأكواد">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 3h12l4 6-10 12L2 9l4-6z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.8" stroke-linejoin="round"/><path d="M2 9h20M12 21L8 9l4-6 4 6-4 12z" stroke="#bae6fd" stroke-width="1.3" stroke-linejoin="round"/></svg>
-          <span id="lobby-gems">0</span>
-          <span class="gem-plus-badge">+</span>
-        </button>
-        <button type="button" class="icon-pill-btn" id="quick-music-btn">🎵 الموسيقى</button>
+        <div class="top-stats">
+          <div class="coin-pill">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#fbbf24" stroke="#fef08a" stroke-width="2"/><circle cx="12" cy="12" r="6.2" stroke="#b45309" stroke-width="1.6"/><path d="M12 8.2v7.6M10 10.5h4" stroke="#92400e" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span id="lobby-coins">50</span>
+          </div>
+          <button type="button" class="gem-pill" id="open-gems-btn" title="شحن الجواهر والأكواد">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 3h12l4 6-10 12L2 9l4-6z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.8" stroke-linejoin="round"/><path d="M2 9h20M12 21L8 9l4-6 4 6-4 12z" stroke="#bae6fd" stroke-width="1.3" stroke-linejoin="round"/></svg>
+            <span id="lobby-gems">0</span>
+            <span class="gem-plus-badge">+</span>
+          </button>
+          <button type="button" class="icon-pill-btn" id="quick-music-btn">🎵 الموسيقى</button>
+        </div>
       </div>
+
+      <!-- Top-Left Player Profile Banner Card -->
+      <button type="button" class="lobby-profile-card" id="lobby-profile-card" title="ملف اللاعب والألقاب والأصدقاء">
+        <div class="prof-banner-bg" id="lobby-prof-bg"></div>
+        <div class="prof-banner-overlay" id="lobby-prof-overlay"></div>
+        <div class="prof-avatar-wrap">
+          <img class="prof-avatar" id="lobby-prof-avatar" src="" alt="Player Hero" />
+          <span class="prof-lvl-badge" id="lobby-prof-lvl">Lv.1</span>
+        </div>
+        <div class="prof-meta">
+          <div class="prof-name-row">
+            <span class="prof-name" id="lobby-prof-name">لاعب جديد</span>
+          </div>
+          <div class="prof-title-pill" id="lobby-prof-title">🏅 مبتدئ الفوضى</div>
+          <div class="prof-id-mini" id="lobby-prof-id">ID: CS-0000-0000</div>
+        </div>
+      </button>
     </div>
 
     <!-- Left Vertical Polished Icon Rail -->
@@ -1737,6 +2610,118 @@
     <div class="lobby-dock">
       <div class="dock-primary-row">
         <button type="button" class="btn-play-main" id="open-play-btn">▶ البدء</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== MODAL: PLAYER PROFILE, BANNERS, TITLES & FRIENDS ==================== -->
+  <div id="modal-profile" class="modal-backdrop hidden">
+    <div class="modal-panel" style="max-width:600px;">
+      <div class="modal-head">
+        <h2 class="modal-title">🪪 الملف الشخصي للاعب</h2>
+        <button type="button" class="close-btn" data-close="modal-profile">✕</button>
+      </div>
+
+      <!-- Dynamic Hero/Skin Cover Banner Header -->
+      <div id="prof-modal-banner" class="prof-modal-banner">
+        <div id="pmb-bg" class="pmb-bg"></div>
+        <div id="pmb-overlay" class="pmb-overlay"></div>
+        <div class="pmb-content">
+          <img id="pmb-avatar" class="pmb-avatar" src="" alt="Hero Avatar" />
+          <div class="pmb-info">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span id="pmb-name" class="pmb-name">لاعب</span>
+              <span id="pmb-level" class="pmb-banner-tag" style="background:rgba(245,158,11,0.3); border-color:#fbbf24; color:#fde047;">المستوى 1</span>
+            </div>
+            <div style="margin-top:4px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span id="pmb-title" class="pmb-banner-tag" style="color:#fde047; border-color:rgba(251,191,36,0.55);">🏅 مبتدئ الفوضى</span>
+              <span id="pmb-banner-name" class="pmb-banner-tag">بنر الشخصية</span>
+            </div>
+            <div>
+              <button type="button" class="prof-id-chip" id="prof-copy-id-btn" title="اضغط لنسخ معرّف حسابك">
+                <span>ID:</span>
+                <span id="pmb-id" style="direction:ltr;">CS-0000-0000</span>
+                <span>📋 نسخ</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile Navigation Tabs -->
+      <div class="prof-tabs">
+        <button type="button" class="prof-tab-btn active" data-proftab="overview">📊 الإحصائيات</button>
+        <button type="button" class="prof-tab-btn" data-proftab="titles">🏆 الألقاب</button>
+        <button type="button" class="prof-tab-btn" data-proftab="friends">👥 الأصدقاء</button>
+        <button type="button" class="prof-tab-btn" data-proftab="account">☁️ الحساب</button>
+      </div>
+
+      <!-- TAB 1: OVERVIEW & BANNER -->
+      <div id="prof-panel-overview">
+        <div class="prof-stats-grid" id="prof-stats-grid"></div>
+        <div style="padding:11px 12px; border-radius:14px; background:rgba(15,23,42,0.82); border:1px solid rgba(148,163,184,0.24);">
+          <div style="font-size:12.5px; font-weight:900; color:#7dd3fc; margin-bottom:6px;">✏️ تعديل اسم اللاعب</div>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="prof-rename-input" class="auth-input" placeholder="اكتب اسمك الجديد" maxlength="20" style="flex:1;" />
+            <button type="button" class="auth-continue-btn" id="prof-rename-btn">حفظ</button>
+          </div>
+          <div style="font-size:11.5px; color:#94a3b8; margin-top:8px; font-weight:700;">
+            🎨 صورة الغلاف (البنر) تتغير تلقائياً حسب الشخصية أو السكن المجهّز في الخزنة (16 بنراً فريداً لجميع الشخصيات والسكنات).
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: TITLES SYSTEM -->
+      <div id="prof-panel-titles" class="hidden">
+        <div class="title-filter-row" id="title-filter-row">
+          <button type="button" class="title-filter-btn active" data-tcat="all">الكل</button>
+          <button type="button" class="title-filter-btn" data-tcat="play">⚔️ اللعب</button>
+          <button type="button" class="title-filter-btn" data-tcat="topup">💎 الشحن</button>
+          <button type="button" class="title-filter-btn" data-tcat="collect">👑 التجميع</button>
+          <button type="button" class="title-filter-btn" data-tcat="social">👥 اجتماعي</button>
+        </div>
+        <div id="prof-titles-list" class="titles-list"></div>
+      </div>
+
+      <!-- TAB 3: FRIENDS BY ID (ONLINE-READY) -->
+      <div id="prof-panel-friends" class="hidden">
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <input type="text" id="friend-id-input" class="auth-input" placeholder="أدخل ID الصديق مثل CS-1001-7777" dir="ltr" style="flex:1;" />
+          <button type="button" class="auth-continue-btn" id="friend-add-btn">➕ إضافة</button>
+        </div>
+        <div style="font-size:11.5px; color:#94a3b8; margin-bottom:8px; font-weight:700;">
+          لاعبون مقترحون للتجربة: <code style="color:#7dd3fc;">CS-1001-7777</code> ، <code style="color:#7dd3fc;">CS-2040-8888</code> ، <code style="color:#7dd3fc;">CS-9090-3333</code>
+        </div>
+        <div id="prof-friends-list" style="max-height:220px; overflow-y:auto;"></div>
+      </div>
+
+      <!-- TAB 4: ACCOUNT & CLOUD DATABASE MANAGEMENT -->
+      <div id="prof-panel-account" class="hidden">
+        <div id="prof-account-info" style="padding:12px; border-radius:14px; background:rgba(15,23,42,0.85); border:1px solid rgba(148,163,184,0.24); margin-bottom:10px; font-size:12.5px; line-height:1.7;"></div>
+
+        <button type="button" class="auth-submit-btn" id="prof-open-cloud-btn" style="margin-bottom:10px; background:linear-gradient(135deg,#0284c7,#10b981);">
+          ☁️ إعدادات السيرفر السحابي (Firebase Online)
+        </button>
+
+        <div id="prof-guest-upgrade-box" class="hidden" style="padding:12px; border-radius:14px; background:rgba(245,158,11,0.14); border:1px solid rgba(251,191,36,0.45); margin-bottom:10px;">
+          <div style="font-size:13px; font-weight:900; color:#fde047; margin-bottom:6px;">🔐 ربط حساب الضيف بجيميل لحماية تقدمك</div>
+          <div style="display:flex; flex-direction:column; gap:7px;">
+            <input type="email" id="upgrade-gmail-email" class="auth-input" placeholder="example@gmail.com" dir="ltr" />
+            <input type="password" id="upgrade-gmail-pass" class="auth-input" placeholder="كلمة مرور جديدة (4 أحرف على الأقل)" dir="ltr" />
+            <button type="button" class="auth-submit-btn" id="upgrade-gmail-btn">ترقية الحساب وربطه بالجيميل ✓</button>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+          <button type="button" class="btn-secondary" id="db-export-btn" style="padding:10px; font-size:12.5px;">⬇️ تصدير نسخة احتياطية</button>
+          <button type="button" class="btn-secondary" id="db-import-btn" style="padding:10px; font-size:12.5px;">⬆️ استيراد نسخة احتياطية</button>
+          <input type="file" id="db-import-input" accept=".json,application/json" class="hidden" />
+        </div>
+
+        <button type="button" class="auth-btn auth-btn-gmail" id="prof-logout-btn" style="min-height:42px; font-size:13.5px;">
+          🚪 تسجيل الخروج / تبديل الحساب
+        </button>
       </div>
     </div>
   </div>
@@ -1813,6 +2798,12 @@
             <li>حوّل قيمة الباقة عبر <strong>فودافون كاش</strong> إلى الرقم <strong>01029894887</strong>.</li>
             <li>ارفع صورة إيصال التحويل ثم اضغط <strong>تأكيد التحويل</strong> لتُضاف الجواهر لحسابك فوراً.</li>
           </ol>
+        </div>
+
+        <div class="vc-target-id-box">
+          <div style="font-size:12px; font-weight:900; color:#7dd3fc; margin-bottom:5px;">🪪 معرّف الحساب المستهدف للشحن (Player ID):</div>
+          <input type="text" id="vc-target-player-id" class="auth-input" placeholder="CS-XXXX-XXXX" dir="ltr" />
+          <div style="font-size:11px; color:#cbd5e1; margin-top:4px; font-weight:700;">يُملأ تلقائياً بـ ID حسابك الحالي (ويمكنك إدخال ID أي حساب مسجل للشحن له أونلاين).</div>
         </div>
 
         <div class="vc-label">اختر باقة الجواهر:</div>
@@ -2185,9 +3176,815 @@
 
     function saveProfile() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(PROFILE)); } catch (e) {}
+      if (typeof CURRENT_ACCOUNT !== 'undefined' && CURRENT_ACCOUNT) {
+        CURRENT_ACCOUNT.profile = PROFILE;
+        ChaosDB.saveAccount(CURRENT_ACCOUNT, true);
+      }
     }
 
     loadProfile();
+
+    /* ==================== CLOUD SERVER (FIREBASE AUTH + FIRESTORE) & LOCAL DB ==================== */
+    // ضع إعدادات مشروع Firebase الخاص بك هنا لتعمل تلقائياً لجميع اللاعبين عند رفع اللعبة على GitHub Pages:
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDVJUpZcWnd7AoPj6qOHl8Ot6tX5HGi6-M",
+      authDomain: "chaos-squad-web.firebaseapp.com",
+      projectId: "chaos-squad-web",
+      storageBucket: "chaos-squad-web.firebasestorage.app",
+      messagingSenderId: "397745632801",
+      appId: "1:397745632801:web:947232e6bd40274a761560",
+      measurementId: "G-D2RTNWE64T"
+    };
+
+    const CloudServer = (() => {
+      const CFG_KEY = 'chaos_squad_firebase_cfg_v1';
+      let app = null;
+      let auth = null;
+      let db = null;
+      let connected = false;
+      let activeConfig = null;
+      let pushTimer = null;
+
+      function loadSavedConfig() {
+        if (DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.projectId) {
+          return DEFAULT_FIREBASE_CONFIG;
+        }
+        try {
+          const raw = localStorage.getItem(CFG_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && p.apiKey && p.projectId) return p;
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function parseConfigInput(raw) {
+        const txt = (raw || '').trim();
+        if (!txt) throw new Error('يرجى لصق إعدادات Firebase أولاً');
+        try {
+          return JSON.parse(txt);
+        } catch (e) {
+          // Support JS object literal copied directly from Firebase Console
+          const m = txt.match(/\{[\s\S]*\}/);
+          if (!m) throw new Error('صيغة الإعدادات غير صحيحة');
+          const jsonified = m[0]
+            .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+            .replace(/'/g, '"')
+            .replace(/,\s*}/g, '}');
+          return JSON.parse(jsonified);
+        }
+      }
+
+      function init(cfgOverride = null) {
+        const cfg = cfgOverride || loadSavedConfig();
+        if (!cfg || !cfg.apiKey || !cfg.projectId) {
+          connected = false;
+          updateCloudStatusUI();
+          return false;
+        }
+        if (typeof window.firebase === 'undefined') {
+          connected = false;
+          updateCloudStatusUI();
+          return false;
+        }
+        try {
+          if (window.firebase.apps && window.firebase.apps.length > 0) {
+            app = window.firebase.apps[0];
+          } else {
+            app = window.firebase.initializeApp(cfg);
+          }
+          auth = window.firebase.auth();
+          db = window.firebase.firestore();
+          activeConfig = cfg;
+          connected = true;
+          updateCloudStatusUI();
+          return true;
+        } catch (e) {
+          connected = false;
+          updateCloudStatusUI();
+          return false;
+        }
+      }
+
+      function saveConfigAndConnect(rawText) {
+        const cfg = parseConfigInput(rawText);
+        if (!cfg.apiKey || !cfg.projectId || !cfg.authDomain) {
+          throw new Error('يجب أن تحتوي الإعدادات على apiKey و authDomain و projectId');
+        }
+        localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+        const ok = init(cfg);
+        if (!ok && typeof window.firebase === 'undefined') {
+          throw new Error('تم حفظ الإعدادات — تأكد من الاتصال بالإنترنت وأعد فتح الصفحة لتفعيل Firebase.');
+        }
+        return ok;
+      }
+
+      function disconnect() {
+        localStorage.removeItem(CFG_KEY);
+        connected = false;
+        activeConfig = null;
+        updateCloudStatusUI();
+      }
+
+      function isConnected() { return connected && !!auth && !!db; }
+
+      function updateCloudStatusUI() {
+        const btn = document.getElementById('open-cloud-setup-btn');
+        const txt = document.getElementById('auth-cloud-status-txt');
+        const banner = document.getElementById('cloud-status-banner');
+        const hint = document.getElementById('g-chooser-firebase-hint');
+        if (isConnected()) {
+          if (btn) btn.classList.add('connected');
+          if (txt) txt.textContent = `السيرفر السحابي متصل (${activeConfig.projectId})`;
+          if (banner) {
+            banner.textContent = `✅ متصل بالسيرفر السحابي Firebase — المشروع: ${activeConfig.projectId}`;
+            banner.style.color = '#6ee7b7';
+            banner.style.borderColor = 'rgba(52,211,153,0.5)';
+          }
+          if (hint) hint.classList.add('hidden');
+        } else {
+          if (btn) btn.classList.remove('connected');
+          if (txt) txt.textContent = 'ربط السيرفر السحابي (Firebase)';
+          if (banner) {
+            banner.textContent = 'الحالة: وضع قاعدة البيانات المحلية (الصق إعدادات Firebase للربط أونلاين)';
+            banner.style.color = '#bae6fd';
+            banner.style.borderColor = 'rgba(56,189,248,0.4)';
+          }
+          if (hint) hint.classList.remove('hidden');
+        }
+      }
+
+      async function signInWithGoogleNative() {
+        if (!isConnected()) return null;
+        const provider = new window.firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        try {
+          const res = await auth.signInWithPopup(provider);
+          return res.user;
+        } catch (err) {
+          if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+            await auth.signInWithRedirect(provider);
+            return null;
+          }
+          throw err;
+        }
+      }
+
+      async function checkGoogleRedirectResult() {
+        if (!isConnected()) return null;
+        try {
+          const res = await auth.getRedirectResult();
+          return (res && res.user) ? res.user : null;
+        } catch (e) { return null; }
+      }
+
+      async function signInGmailCloud(email, pass, isRegister, displayName) {
+        if (!isConnected()) return null;
+        if (isRegister) {
+          const res = await auth.createUserWithEmailAndPassword(email, pass);
+          if (res.user && displayName) {
+            try { await res.user.updateProfile({ displayName }); } catch (e) {}
+          }
+          return res.user;
+        } else {
+          const res = await auth.signInWithEmailAndPassword(email, pass);
+          return res.user;
+        }
+      }
+
+      async function signInGuestCloud() {
+        if (!isConnected()) return null;
+        try {
+          const res = await auth.signInAnonymously();
+          return res.user;
+        } catch (e) { return null; }
+      }
+
+      async function fetchAccountByUid(uid) {
+        if (!isConnected() || !uid) return null;
+        try {
+          const mapDoc = await db.collection('uid_map').doc(uid).get();
+          if (mapDoc.exists && mapDoc.data().playerId) {
+            return await fetchAccountById(mapDoc.data().playerId);
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      async function fetchAccountById(playerId) {
+        if (!isConnected() || !playerId) return null;
+        try {
+          const doc = await db.collection('accounts').doc(playerId.trim().toUpperCase()).get();
+          return doc.exists ? doc.data() : null;
+        } catch (e) { return null; }
+      }
+
+      function pushAccountDebounced(acc) {
+        if (!isConnected() || !acc || !acc.playerId) return;
+        if (pushTimer) clearTimeout(pushTimer);
+        pushTimer = setTimeout(() => { pushAccountNow(acc); }, 450);
+      }
+
+      async function pushAccountNow(acc) {
+        if (!isConnected() || !acc || !acc.playerId) return;
+        try {
+          await db.collection('accounts').doc(acc.playerId).set(acc, { merge: true });
+          if (acc.firebaseUid) {
+            await db.collection('uid_map').doc(acc.firebaseUid).set({ playerId: acc.playerId, updatedAt: new Date().toISOString() }, { merge: true });
+          }
+        } catch (e) {}
+      }
+
+      async function pushFriends(ownerId, list) {
+        if (!isConnected() || !ownerId) return;
+        try { await db.collection('friends').doc(ownerId).set({ ownerId, list, updatedAt: new Date().toISOString() }); } catch (e) {}
+      }
+
+      async function pushTransaction(txObj) {
+        if (!isConnected() || !txObj) return;
+        try { await db.collection('transactions').doc(txObj.txId).set(txObj); } catch (e) {}
+      }
+
+      async function pushMatch(matchObj) {
+        if (!isConnected() || !matchObj) return;
+        try { await db.collection('match_history').doc(matchObj.matchId).set(matchObj); } catch (e) {}
+      }
+
+      return {
+        init, saveConfigAndConnect, disconnect, isConnected, updateCloudStatusUI, loadSavedConfig,
+        signInWithGoogleNative, checkGoogleRedirectResult, signInGmailCloud, signInGuestCloud,
+        fetchAccountByUid, fetchAccountById, pushAccountDebounced, pushAccountNow,
+        pushFriends, pushTransaction, pushMatch
+      };
+    })();
+
+    const ChaosDB = (() => {
+      const DB_NAME = 'ChaosSquadDB_v1';
+      const DB_VER = 1;
+      const MIRROR_KEY = 'chaos_squad_db_mirror_v1';
+      let idb = null;
+
+      const DIRECTORY_PLAYERS = [
+        { playerId: 'CS-1001-7777', displayName: 'صقر النيل 🦅', provider: 'google', equipped: 'pharaoh', title: 'إمبراطور VIP 👑', level: 12 },
+        { playerId: 'CS-2040-8888', displayName: 'نينجا الظل ⚔️', provider: 'gmail', equipped: 'ninja', title: 'أسطورة الفوضى', level: 9 },
+        { playerId: 'CS-9090-3333', displayName: 'سيد التنانين 🐉', provider: 'google', equipped: 'draco', title: 'ترويض التنين 🐉', level: 15 }
+      ];
+
+      function readMirror() {
+        try {
+          const raw = localStorage.getItem(MIRROR_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            return {
+              accounts: p.accounts || {},
+              friends: p.friends || {},
+              transactions: Array.isArray(p.transactions) ? p.transactions : [],
+              match_history: Array.isArray(p.match_history) ? p.match_history : [],
+              session: p.session || { activePlayerId: null }
+            };
+          }
+        } catch (e) {}
+        return { accounts: {}, friends: {}, transactions: [], match_history: [], session: { activePlayerId: null } };
+      }
+
+      function writeMirror(data) {
+        try { localStorage.setItem(MIRROR_KEY, JSON.stringify(data)); } catch (e) {}
+      }
+
+      function open() {
+        return new Promise((resolve) => {
+          if (idb) { resolve(idb); return; }
+          if (typeof indexedDB === 'undefined') { resolve(null); return; }
+          try {
+            const req = indexedDB.open(DB_NAME, DB_VER);
+            req.onupgradeneeded = (ev) => {
+              const db = ev.target.result;
+              if (!db.objectStoreNames.contains('accounts')) {
+                const s = db.createObjectStore('accounts', { keyPath: 'playerId' });
+                s.createIndex('email', 'email', { unique: false });
+                s.createIndex('provider', 'provider', { unique: false });
+              }
+              if (!db.objectStoreNames.contains('friends')) db.createObjectStore('friends', { keyPath: 'ownerId' });
+              if (!db.objectStoreNames.contains('transactions')) {
+                const t = db.createObjectStore('transactions', { keyPath: 'txId' });
+                t.createIndex('playerId', 'playerId', { unique: false });
+              }
+              if (!db.objectStoreNames.contains('match_history')) {
+                const m = db.createObjectStore('match_history', { keyPath: 'matchId' });
+                m.createIndex('playerId', 'playerId', { unique: false });
+              }
+              if (!db.objectStoreNames.contains('session')) db.createObjectStore('session', { keyPath: 'key' });
+            };
+            req.onsuccess = (ev) => { idb = ev.target.result; resolve(idb); };
+            req.onerror = () => resolve(null);
+          } catch (e) { resolve(null); }
+        });
+      }
+
+      async function idbPut(store, obj) {
+        const db = await open();
+        if (!db) return;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(store, 'readwrite');
+            tx.objectStore(store).put(obj);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch (e) { resolve(false); }
+        });
+      }
+
+      async function idbGetAll(store) {
+        const db = await open();
+        if (!db) return null;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(store, 'readonly');
+            const req = tx.objectStore(store).getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => resolve(null);
+          } catch (e) { resolve(null); }
+        });
+      }
+
+      async function hydrateFromIDB() {
+        const db = await open();
+        if (!db) return;
+        const mirror = readMirror();
+        const accs = await idbGetAll('accounts');
+        if (Array.isArray(accs) && accs.length > 0) accs.forEach(a => { if (a && a.playerId) mirror.accounts[a.playerId] = a; });
+        const frs = await idbGetAll('friends');
+        if (Array.isArray(frs)) frs.forEach(f => { if (f && f.ownerId) mirror.friends[f.ownerId] = f.list || []; });
+        const txs = await idbGetAll('transactions');
+        if (Array.isArray(txs) && txs.length > mirror.transactions.length) mirror.transactions = txs;
+        const mhs = await idbGetAll('match_history');
+        if (Array.isArray(mhs) && mhs.length > mirror.match_history.length) mirror.match_history = mhs;
+        const sess = await idbGetAll('session');
+        if (Array.isArray(sess)) {
+          const active = sess.find(s => s.key === 'active');
+          if (active && active.playerId && !mirror.session.activePlayerId) mirror.session.activePlayerId = active.playerId;
+        }
+        writeMirror(mirror);
+      }
+
+      function generatePlayerId(existingMap) {
+        let id = '';
+        for (let i = 0; i < 40; i++) {
+          const p1 = Math.floor(1000 + Math.random() * 9000);
+          const p2 = Math.floor(1000 + Math.random() * 9000);
+          id = `CS-${p1}-${p2}`;
+          if (!existingMap[id] && !DIRECTORY_PLAYERS.some(d => d.playerId === id)) return id;
+        }
+        return `CS-${Date.now().toString().slice(-8)}`;
+      }
+
+      async function hashPassword(str) {
+        const salted = 'chaos_squad_salt_2026::' + String(str || '');
+        try {
+          if (window.crypto && window.crypto.subtle) {
+            const buf = new TextEncoder().encode(salted);
+            const digest = await crypto.subtle.digest('SHA-256', buf);
+            return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+          }
+        } catch (e) {}
+        let h = 2166136261;
+        for (let i = 0; i < salted.length; i++) { h ^= salted.charCodeAt(i); h = Math.imul(h, 16777619); }
+        return 'fnv_' + (h >>> 0).toString(16);
+      }
+
+      function listAccounts() { return Object.values(readMirror().accounts); }
+
+      function getAccountById(playerId) {
+        if (!playerId) return null;
+        return readMirror().accounts[playerId.trim().toUpperCase()] || null;
+      }
+
+      async function resolveAccountById(playerId) {
+        const local = getAccountById(playerId);
+        if (local) return local;
+        if (!CloudServer.isConnected()) CloudServer.init();
+      if (CloudServer.isConnected()) {
+          const remote = await CloudServer.fetchAccountById(playerId);
+          if (remote) { await saveAccount(remote, false); return remote; }
+        }
+        return null;
+      }
+
+      function getAccountByEmail(email, provider = null) {
+        const clean = (email || '').trim().toLowerCase();
+        if (!clean) return null;
+        return listAccounts().find(a => (a.email || '').toLowerCase() === clean && (!provider || a.provider === provider)) || null;
+      }
+
+      async function saveAccount(acc, syncCloud = true) {
+        const m = readMirror();
+        acc.updatedAt = new Date().toISOString();
+        m.accounts[acc.playerId] = acc;
+        writeMirror(m);
+        await idbPut('accounts', acc);
+        if (syncCloud && CloudServer.isConnected()) CloudServer.pushAccountDebounced(acc);
+        return acc;
+      }
+
+      async function setActiveSession(playerId) {
+        const m = readMirror();
+        m.session.activePlayerId = playerId || null;
+        writeMirror(m);
+        await idbPut('session', { key: 'active', playerId: playerId || null, updatedAt: new Date().toISOString() });
+      }
+
+      function getActiveSessionId() { return readMirror().session.activePlayerId || null; }
+
+      function getFriends(ownerId) {
+        const m = readMirror();
+        return Array.isArray(m.friends[ownerId]) ? m.friends[ownerId] : [];
+      }
+
+      async function addFriend(ownerId, targetIdRaw) {
+        const targetId = (targetIdRaw || '').trim().toUpperCase();
+        if (!/^CS-\d{4}-\d{4}$/.test(targetId)) {
+          return { ok: false, msg: 'صيغة الـ ID غير صحيحة! الصيغة الصحيحة: CS-XXXX-XXXX' };
+        }
+        if (targetId === ownerId) return { ok: false, msg: 'لا يمكنك إضافة نفسك كصديق!' };
+        const m = readMirror();
+        const list = Array.isArray(m.friends[ownerId]) ? m.friends[ownerId] : [];
+        if (list.some(f => f.playerId === targetId)) return { ok: false, msg: 'هذا اللاعب موجود بالفعل في قائمة أصدقائك!' };
+
+        let targetAcc = m.accounts[targetId] || null;
+        if (!targetAcc && CloudServer.isConnected()) {
+          targetAcc = await CloudServer.fetchAccountById(targetId);
+        }
+        const dirAcc = DIRECTORY_PLAYERS.find(d => d.playerId === targetId);
+        let friendEntry = null;
+        if (targetAcc) {
+          friendEntry = {
+            playerId: targetAcc.playerId,
+            displayName: targetAcc.displayName,
+            equipped: (targetAcc.profile && targetAcc.profile.equipped) || 'ninja',
+            level: (targetAcc.profile && targetAcc.profile.level) || 1,
+            addedAt: new Date().toISOString()
+          };
+        } else if (dirAcc) {
+          friendEntry = {
+            playerId: dirAcc.playerId,
+            displayName: dirAcc.displayName,
+            equipped: dirAcc.equipped,
+            level: dirAcc.level,
+            addedAt: new Date().toISOString()
+          };
+        } else {
+          return { ok: false, msg: 'لم يتم العثور على حساب بهذا الـ ID في قاعدة البيانات.' };
+        }
+        list.unshift(friendEntry);
+        m.friends[ownerId] = list;
+        writeMirror(m);
+        await idbPut('friends', { ownerId, list });
+        if (CloudServer.isConnected()) CloudServer.pushFriends(ownerId, list);
+        return { ok: true, friend: friendEntry };
+      }
+
+      async function removeFriend(ownerId, friendId) {
+        const m = readMirror();
+        const list = (m.friends[ownerId] || []).filter(f => f.playerId !== friendId);
+        m.friends[ownerId] = list;
+        writeMirror(m);
+        await idbPut('friends', { ownerId, list });
+        if (CloudServer.isConnected()) CloudServer.pushFriends(ownerId, list);
+        return list;
+      }
+
+      async function recordTransaction(txObj) {
+        const m = readMirror();
+        const entry = { txId: 'tx_' + Date.now() + '_' + Math.floor(Math.random() * 999), timestamp: new Date().toISOString(), ...txObj };
+        m.transactions.unshift(entry);
+        if (m.transactions.length > 200) m.transactions.length = 200;
+        writeMirror(m);
+        await idbPut('transactions', entry);
+        if (CloudServer.isConnected()) CloudServer.pushTransaction(entry);
+        return entry;
+      }
+
+      async function recordMatch(matchObj) {
+        const m = readMirror();
+        const entry = { matchId: 'm_' + Date.now() + '_' + Math.floor(Math.random() * 999), timestamp: new Date().toISOString(), ...matchObj };
+        m.match_history.unshift(entry);
+        if (m.match_history.length > 200) m.match_history.length = 200;
+        writeMirror(m);
+        await idbPut('match_history', entry);
+        if (CloudServer.isConnected()) CloudServer.pushMatch(entry);
+        return entry;
+      }
+
+      function getSummaryStats() {
+        const m = readMirror();
+        return {
+          accountsCount: Object.keys(m.accounts).length,
+          transactionsCount: m.transactions.length,
+          matchesCount: m.match_history.length
+        };
+      }
+
+      function exportJSON() {
+        return JSON.stringify({ exportedAt: new Date().toISOString(), db: DB_NAME, data: readMirror() }, null, 2);
+      }
+
+      async function importJSON(rawText) {
+        const parsed = JSON.parse(rawText);
+        const data = parsed.data || parsed;
+        if (!data || typeof data.accounts !== 'object') throw new Error('ملف نسخة احتياطية غير صالح');
+        writeMirror({
+          accounts: data.accounts || {},
+          friends: data.friends || {},
+          transactions: Array.isArray(data.transactions) ? data.transactions : [],
+          match_history: Array.isArray(data.match_history) ? data.match_history : [],
+          session: data.session || { activePlayerId: null }
+        });
+        for (const acc of Object.values(data.accounts)) await idbPut('accounts', acc);
+        for (const [ownerId, list] of Object.entries(data.friends || {})) await idbPut('friends', { ownerId, list });
+        return true;
+      }
+
+      return {
+        open, hydrateFromIDB, generatePlayerId, hashPassword,
+        listAccounts, getAccountById, resolveAccountById, getAccountByEmail, saveAccount,
+        setActiveSession, getActiveSessionId,
+        getFriends, addFriend, removeFriend,
+        recordTransaction, recordMatch, getSummaryStats,
+        exportJSON, importJSON, DIRECTORY_PLAYERS
+      };
+    })();
+
+    /* ==================== 16 UNIQUE HERO & SKIN COVER BANNERS ==================== */
+    const HERO_BANNERS = {
+      ninja: { name: 'بنر نينجا الظل', grad: 'linear-gradient(115deg, rgba(15,23,42,0.92) 0%, rgba(14,116,144,0.68) 58%, rgba(0,212,255,0.45) 100%)', border: '#00d4ff', glow: 'rgba(0,212,255,0.38)', shimmer: false },
+      tank: { name: 'بنر تانك الحديد', grad: 'linear-gradient(115deg, rgba(28,25,23,0.92) 0%, rgba(180,83,9,0.72) 58%, rgba(251,191,36,0.48) 100%)', border: '#f59e0b', glow: 'rgba(245,158,11,0.38)', shimmer: false },
+      trickster: { name: 'بنر المخادع الساحر', grad: 'linear-gradient(115deg, rgba(24,10,46,0.92) 0%, rgba(126,34,206,0.72) 58%, rgba(244,114,182,0.5) 100%)', border: '#c084fc', glow: 'rgba(168,85,247,0.4)', shimmer: false },
+      volt: { name: 'بنر فولت البرق', grad: 'linear-gradient(115deg, rgba(8,24,52,0.92) 0%, rgba(2,132,199,0.72) 58%, rgba(253,224,71,0.48) 100%)', border: '#fde047', glow: 'rgba(56,189,248,0.42)', shimmer: false },
+      pharaoh: { name: 'بنر فرعون الذهب الملكي', grad: 'linear-gradient(115deg, rgba(35,20,5,0.92) 0%, rgba(217,119,6,0.74) 55%, rgba(56,189,248,0.45) 100%)', border: '#fbbf24', glow: 'rgba(251,191,36,0.48)', shimmer: true },
+      valkyrie: { name: 'بنر فالكيري السماء', grad: 'linear-gradient(115deg, rgba(12,30,68,0.92) 0%, rgba(2,132,199,0.72) 55%, rgba(224,242,254,0.5) 100%)', border: '#7dd3fc', glow: 'rgba(56,189,248,0.48)', shimmer: true },
+      samurai: { name: 'بنر الساموراي الإمبراطوري', grad: 'linear-gradient(115deg, rgba(40,8,14,0.92) 0%, rgba(185,28,28,0.74) 55%, rgba(251,191,36,0.46) 100%)', border: '#f87171', glow: 'rgba(220,38,38,0.48)', shimmer: true },
+      draco: { name: 'بنر سيد التنين الزمردي', grad: 'linear-gradient(115deg, rgba(6,36,24,0.92) 0%, rgba(5,150,105,0.74) 55%, rgba(245,158,11,0.5) 100%)', border: '#34d399', glow: 'rgba(16,185,129,0.48)', shimmer: true },
+      skin_ninja_cyber: { name: 'بنر سكن نينجا الظل الملكي ✨', grad: 'linear-gradient(115deg, rgba(22,8,44,0.92) 0%, rgba(126,34,206,0.78) 55%, rgba(0,212,255,0.52) 100%)', border: '#d8b4fe', glow: 'rgba(168,85,247,0.55)', shimmer: true },
+      skin_tank_gold: { name: 'بنر سكن تانك التيتانيوم الذهبي ✨', grad: 'linear-gradient(115deg, rgba(36,24,6,0.92) 0%, rgba(217,119,6,0.78) 55%, rgba(16,185,129,0.52) 100%)', border: '#fde047', glow: 'rgba(250,204,21,0.55)', shimmer: true },
+      skin_trickster_cosmic: { name: 'بنر سكن المخادع الكوني ✨', grad: 'linear-gradient(115deg, rgba(28,6,48,0.92) 0%, rgba(192,38,211,0.78) 55%, rgba(244,114,182,0.55) 100%)', border: '#f472b6', glow: 'rgba(232,121,249,0.55)', shimmer: true },
+      skin_volt_nova: { name: 'بنر سكن فولت العاصفة الزرقاء ✨', grad: 'linear-gradient(115deg, rgba(8,26,58,0.92) 0%, rgba(14,165,233,0.78) 55%, rgba(186,230,253,0.58) 100%)', border: '#38bdf8', glow: 'rgba(0,212,255,0.58)', shimmer: true },
+      skin_pharaoh_anubis: { name: 'بنر سكن فرعون الظلام الكوني ✨', grad: 'linear-gradient(115deg, rgba(6,14,26,0.94) 0%, rgba(15,118,110,0.78) 55%, rgba(251,191,36,0.55) 100%)', border: '#2dd4bf', glow: 'rgba(20,184,166,0.58)', shimmer: true },
+      skin_valkyrie_phoenix: { name: 'بنر سكن فالكيري العنقاء النارية 🔥', grad: 'linear-gradient(115deg, rgba(46,12,6,0.92) 0%, rgba(234,88,12,0.8) 55%, rgba(253,224,71,0.56) 100%)', border: '#fb923c', glow: 'rgba(249,115,22,0.6)', shimmer: true },
+      skin_samurai_frost: { name: 'بنر سكن الساموراي الجليدي ❄️', grad: 'linear-gradient(115deg, rgba(8,28,54,0.92) 0%, rgba(2,132,199,0.78) 55%, rgba(224,242,254,0.62) 100%)', border: '#bae6fd', glow: 'rgba(56,189,248,0.6)', shimmer: true },
+      skin_draco_dragon: { name: 'بنر سكن التنين الأسطوري 🐉🔥', grad: 'linear-gradient(115deg, rgba(48,6,6,0.94) 0%, rgba(220,38,38,0.84) 50%, rgba(250,204,21,0.62) 100%)', border: '#facc15', glow: 'rgba(239,68,68,0.68)', shimmer: true }
+    };
+
+    /* ==================== COMPREHENSIVE TITLES SYSTEM ==================== */
+    const GAME_TITLES = [
+      { id: 'rookie', name: 'مبتدئ الفوضى', icon: '🏅', cat: 'play', rarity: 'common', desc: 'يُمنح تلقائياً عند تسجيل حسابك الأول', target: 1, progress: () => 1 },
+      { id: 'fighter_3', name: 'المقاتل الصاعد', icon: '⚔️', cat: 'play', rarity: 'common', desc: 'أكمل 3 مباريات في الحلبة', target: 3, progress: (p) => (p.stats && p.stats.matches) || 0 },
+      { id: 'arena_champ', name: 'بطل الحلبة', icon: '🏆', cat: 'play', rarity: 'rare', desc: 'فُز بالمركز الأول في مباراة واحدة', target: 1, progress: (p) => (p.stats && p.stats.wins) || 0 },
+      { id: 'victory_lord', name: 'سيد الانتصارات', icon: '🔥', cat: 'play', rarity: 'epic', desc: 'فُز بالمركز الأول في 5 مباريات', target: 5, progress: (p) => (p.stats && p.stats.wins) || 0 },
+      { id: 'chaos_legend', name: 'أسطورة الفوضى', icon: '⚡', cat: 'play', rarity: 'legendary', desc: 'فُز بالمركز الأول في 15 مباراة', target: 15, progress: (p) => (p.stats && p.stats.wins) || 0 },
+      { id: 'hype_breaker', name: 'محطم الحماس', icon: '💥', cat: 'play', rarity: 'epic', desc: 'حقق 500 نقطة حماس في مباراة واحدة', target: 500, progress: (p) => (p.stats && p.stats.bestHype) || 0 },
+      { id: 'ally_summoner', name: 'مستدعي الحلفاء', icon: '🛡️', cat: 'play', rarity: 'rare', desc: 'استخدم المهارات أو الاستدعاء 5 مرات', target: 5, progress: (p) => (p.daily && p.daily.specials) || 0 },
+      { id: 'supporter', name: 'داعم اللعبة', icon: '💳', cat: 'topup', rarity: 'rare', desc: 'اشحن جواهر عبر فودافون كاش لأول مرة', target: 1, progress: (p) => (p.topupHistory && p.topupHistory.length) || 0 },
+      { id: 'gift_hunter', name: 'صياد الهدايا', icon: '🎁', cat: 'topup', rarity: 'rare', desc: 'فعّل كود هدية واحد على الأقل', target: 1, progress: (p) => (p.redeemedCodes && p.redeemedCodes.length) || 0 },
+      { id: 'treasurer', name: 'صاحب الخزينة', icon: '💎', cat: 'topup', rarity: 'epic', desc: 'احصل على 1,000 جوهرة إجمالاً (شحن أو أكواد)', target: 1000, progress: (p) => (p.stats && p.stats.totalGemsAcquired) || 0 },
+      { id: 'gem_whale', name: 'حوت الجواهر', icon: '🐳', cat: 'topup', rarity: 'legendary', desc: 'احصل على 5,000 جوهرة إجمالاً', target: 5000, progress: (p) => (p.stats && p.stats.totalGemsAcquired) || 0 },
+      { id: 'vip_emperor', name: 'إمبراطور VIP', icon: '👑', cat: 'topup', rarity: 'royal', desc: 'احصل على 10,000 جوهرة إجمالاً', target: 10000, progress: (p) => (p.stats && p.stats.totalGemsAcquired) || 0 },
+      { id: 'hero_collector', name: 'جامع الأبطال', icon: '🦸', cat: 'collect', rarity: 'rare', desc: 'امتلك 3 شخصيات مختلفة', target: 3, progress: (p) => (p.owned && p.owned.length) || 1 },
+      { id: 'squad_commander', name: 'قائد الفرقة', icon: '🎖️', cat: 'collect', rarity: 'epic', desc: 'امتلك 5 شخصيات مختلفة', target: 5, progress: (p) => (p.owned && p.owned.length) || 1 },
+      { id: 'master_of_8', name: 'سيد الأبطال الثمانية', icon: '🌟', cat: 'collect', rarity: 'royal', desc: 'امتلك جميع الشخصيات الثمانية في اللعبة', target: 8, progress: (p) => (p.owned && p.owned.length) || 1 },
+      { id: 'stylish_one', name: 'أنيق الحلبة', icon: '✨', cat: 'collect', rarity: 'rare', desc: 'امتلك أول سكن حصري', target: 1, progress: (p) => (p.ownedSkins && p.ownedSkins.length) || 0 },
+      { id: 'skin_lover', name: 'عاشق السكنات', icon: '🎨', cat: 'collect', rarity: 'epic', desc: 'امتلك 4 سكنات حصرية', target: 4, progress: (p) => (p.ownedSkins && p.ownedSkins.length) || 0 },
+      { id: 'treasure_lord', name: 'مقتني الكنوز', icon: '💠', cat: 'collect', rarity: 'royal', desc: 'امتلك جميع السكنات الثمانية الحصرية', target: 8, progress: (p) => (p.ownedSkins && p.ownedSkins.length) || 0 },
+      { id: 'dragon_tamer', name: 'ترويض التنين', icon: '🐉', cat: 'collect', rarity: 'legendary', desc: 'امتلك سكن التنين الأسطوري 🐉', target: 1, progress: (p) => (p.ownedSkins && p.ownedSkins.includes('skin_draco_dragon')) ? 1 : 0 },
+      { id: 'coin_tycoon', name: 'ثري العملات', icon: '🪙', cat: 'collect', rarity: 'rare', desc: 'اجمع 500 عملة ذهبية في رصيدك', target: 500, progress: (p) => p.coins || 0 },
+      { id: 'verified_acc', name: 'صاحب الحساب الموثق', icon: '✅', cat: 'social', rarity: 'rare', desc: 'سجّل الدخول بحساب جوجل أو جيميل', target: 1, progress: (p, acc) => (acc && (acc.provider === 'google' || acc.provider === 'gmail')) ? 1 : 0 },
+      { id: 'friend_maker', name: 'صانع الصداقات', icon: '🤝', cat: 'social', rarity: 'rare', desc: 'أضف أول صديق عبر معرّف الـ ID', target: 1, progress: (p, acc) => acc ? ChaosDB.getFriends(acc.playerId).length : 0 },
+      { id: 'community_star', name: 'نجم المجتمع', icon: '🌐', cat: 'social', rarity: 'epic', desc: 'أضف 3 أصدقاء عبر معرّف الـ ID', target: 3, progress: (p, acc) => acc ? ChaosDB.getFriends(acc.playerId).length : 0 }
+    ];
+
+    let CURRENT_ACCOUNT = null;
+
+    function createFreshProfileData() {
+      return {
+        ...DEFAULT_PROFILE,
+        owned: [...DEFAULT_PROFILE.owned],
+        daily: { ...DEFAULT_PROFILE.daily, claimed: [] },
+        redeemedCodes: [],
+        topupHistory: [],
+        usedReceiptSigs: [],
+        ownedSkins: [],
+        equippedSkins: {},
+        stats: { matches: 0, wins: 0, bestHype: 0, totalGemsAcquired: 0 },
+        unlockedTitles: ['rookie'],
+        equippedTitle: 'rookie',
+        level: 1,
+        xp: 0
+      };
+    }
+
+    function normalizeProfileObject(parsed) {
+      const base = createFreshProfileData();
+      if (!parsed || typeof parsed !== 'object') return base;
+      if (typeof parsed.coins === 'number') base.coins = parsed.coins;
+      if (typeof parsed.gems === 'number') base.gems = parsed.gems;
+      if (Array.isArray(parsed.owned) && parsed.owned.length > 0) base.owned = [...parsed.owned];
+      if (parsed.equipped && base.owned.includes(parsed.equipped)) base.equipped = parsed.equipped;
+      if (typeof parsed.musicOn === 'boolean') base.musicOn = parsed.musicOn;
+      if (typeof parsed.sfxOn === 'boolean') base.sfxOn = parsed.sfxOn;
+      if (typeof parsed.camSens === 'number') base.camSens = parsed.camSens;
+      if (typeof parsed.highGfx === 'boolean') base.highGfx = parsed.highGfx;
+      if (parsed.daily) base.daily = { ...base.daily, ...parsed.daily };
+      if (Array.isArray(parsed.redeemedCodes)) base.redeemedCodes = [...parsed.redeemedCodes];
+      if (Array.isArray(parsed.topupHistory)) base.topupHistory = [...parsed.topupHistory];
+      if (Array.isArray(parsed.usedReceiptSigs)) base.usedReceiptSigs = [...parsed.usedReceiptSigs];
+      if (Array.isArray(parsed.ownedSkins)) base.ownedSkins = [...parsed.ownedSkins];
+      if (parsed.equippedSkins && typeof parsed.equippedSkins === 'object') base.equippedSkins = { ...parsed.equippedSkins };
+      if (parsed.stats && typeof parsed.stats === 'object') base.stats = { ...base.stats, ...parsed.stats };
+      if (Array.isArray(parsed.unlockedTitles) && parsed.unlockedTitles.length > 0) base.unlockedTitles = [...new Set(['rookie', ...parsed.unlockedTitles])];
+      if (parsed.equippedTitle) base.equippedTitle = parsed.equippedTitle;
+      if (typeof parsed.level === 'number' && parsed.level >= 1) base.level = parsed.level;
+      if (typeof parsed.xp === 'number' && parsed.xp >= 0) base.xp = parsed.xp;
+      return base;
+    }
+
+    function getActiveTitleObj() {
+      const tid = (PROFILE && PROFILE.equippedTitle) || 'rookie';
+      return GAME_TITLES.find(t => t.id === tid) || GAME_TITLES[0];
+    }
+
+    function checkAndUnlockTitles(silent = false) {
+      if (!PROFILE) return;
+      if (!Array.isArray(PROFILE.unlockedTitles)) PROFILE.unlockedTitles = ['rookie'];
+      const newlyUnlocked = [];
+      GAME_TITLES.forEach(t => {
+        if (!PROFILE.unlockedTitles.includes(t.id)) {
+          const val = t.progress(PROFILE, CURRENT_ACCOUNT);
+          if (val >= t.target) {
+            PROFILE.unlockedTitles.push(t.id);
+            newlyUnlocked.push(t);
+          }
+        }
+      });
+      if (newlyUnlocked.length > 0) {
+        saveProfile();
+        if (!silent && typeof showToast === 'function') {
+          showToast(`🏆 لقب جديد مفتوح: ${newlyUnlocked[0].icon} ${newlyUnlocked[0].name}!`);
+        }
+      }
+    }
+
+    function getCurrentBannerInfo() {
+      const heroId = (PROFILE && PROFILE.equipped) || 'ninja';
+      const hero = (typeof HEROES !== 'undefined' && HEROES[heroId]) ? HEROES[heroId] : { arName: 'نينجا', img: IMG_ASSETS.hero_ninja };
+      const eqSkinId = PROFILE && PROFILE.equippedSkins && PROFILE.equippedSkins[heroId];
+      const eqSkin = (eqSkinId && typeof SKINS !== 'undefined' && SKINS[eqSkinId]) ? SKINS[eqSkinId] : null;
+      const bannerKey = eqSkin ? eqSkin.id : heroId;
+      const banner = HERO_BANNERS[bannerKey] || HERO_BANNERS.ninja;
+      const img = eqSkin ? eqSkin.img : hero.img;
+      return { bannerKey, banner, img, hero, eqSkin };
+    }
+
+    function syncPlayerProfileUI() {
+      const card = document.getElementById('lobby-profile-card');
+      if (!card || typeof HEROES === 'undefined') return;
+      const { banner, img } = getCurrentBannerInfo();
+      const titleObj = getActiveTitleObj();
+      const name = CURRENT_ACCOUNT ? CURRENT_ACCOUNT.displayName : 'لاعب جديد';
+      const pid = CURRENT_ACCOUNT ? CURRENT_ACCOUNT.playerId : 'CS-0000-0000';
+      const lvl = (PROFILE && PROFILE.level) || 1;
+
+      card.style.borderColor = banner.border;
+      card.style.boxShadow = `0 10px 26px rgba(0,0,0,0.5), 0 0 18px ${banner.glow}`;
+      card.classList.toggle('banner-shimmer', !!banner.shimmer);
+
+      const bgEl = document.getElementById('lobby-prof-bg');
+      const ovEl = document.getElementById('lobby-prof-overlay');
+      const avEl = document.getElementById('lobby-prof-avatar');
+      if (bgEl) bgEl.style.backgroundImage = `url('${img}')`;
+      if (ovEl) ovEl.style.background = banner.grad;
+      if (avEl) { avEl.src = img; avEl.style.borderColor = banner.border; }
+
+      const nEl = document.getElementById('lobby-prof-name');
+      const tEl = document.getElementById('lobby-prof-title');
+      const iEl = document.getElementById('lobby-prof-id');
+      const lEl = document.getElementById('lobby-prof-lvl');
+      if (nEl) nEl.textContent = name;
+      if (tEl) tEl.textContent = `${titleObj.icon} ${titleObj.name}`;
+      if (iEl) iEl.textContent = `ID: ${pid}`;
+      if (lEl) lEl.textContent = `Lv.${lvl}`;
+
+      const pmb = document.getElementById('prof-modal-banner');
+      if (pmb) {
+        pmb.style.borderColor = banner.border;
+        pmb.style.boxShadow = `0 12px 32px rgba(0,0,0,0.45), 0 0 22px ${banner.glow}`;
+        pmb.classList.toggle('banner-shimmer', !!banner.shimmer);
+        const pbg = document.getElementById('pmb-bg');
+        const pov = document.getElementById('pmb-overlay');
+        const pav = document.getElementById('pmb-avatar');
+        if (pbg) pbg.style.backgroundImage = `url('${img}')`;
+        if (pov) pov.style.background = banner.grad;
+        if (pav) { pav.src = img; pav.style.borderColor = banner.border; }
+        const pn = document.getElementById('pmb-name');
+        const pl = document.getElementById('pmb-level');
+        const pt = document.getElementById('pmb-title');
+        const pb = document.getElementById('pmb-banner-name');
+        const pi = document.getElementById('pmb-id');
+        if (pn) pn.textContent = name;
+        if (pl) pl.textContent = `المستوى ${lvl}`;
+        if (pt) pt.textContent = `${titleObj.icon} ${titleObj.name}`;
+        if (pb) pb.textContent = banner.name;
+        if (pi) pi.textContent = pid;
+      }
+    }
+
+    async function activateAccountSession(acc, enterLobbyNow = true) {
+      CURRENT_ACCOUNT = acc;
+      PROFILE = normalizeProfileObject(acc.profile);
+      acc.lastLoginAt = new Date().toISOString();
+      acc.profile = PROFILE;
+      await ChaosDB.saveAccount(acc, true);
+      await ChaosDB.setActiveSession(acc.playerId);
+      checkAndUnlockTitles(true);
+      syncCoinsUI();
+      syncSettingsUI();
+      syncPlayerProfileUI();
+      ensureGLBLoaded(PROFILE.equipped);
+      updateLobbyShowcase();
+
+      if (enterLobbyNow) {
+        document.getElementById('modal-google-chooser').classList.add('hidden');
+        const authEl = document.getElementById('auth-screen');
+        if (authEl) {
+          authEl.style.opacity = '0';
+          setTimeout(() => {
+            authEl.classList.add('hidden');
+            authEl.style.opacity = '1';
+            document.getElementById('lobby-screen').classList.remove('hidden');
+            if (PROFILE.musicOn) Sound.startLobbyMusic();
+          }, 240);
+        } else {
+          document.getElementById('lobby-screen').classList.remove('hidden');
+          if (PROFILE.musicOn) Sound.startLobbyMusic();
+        }
+        showToast(`أهلاً بك يا ${acc.displayName}! معرّفك: ${acc.playerId}`);
+      }
+    }
+
+    async function finishFirebaseGoogleUser(fbUser) {
+      if (!fbUser) return;
+      let acc = await CloudServer.fetchAccountByUid(fbUser.uid);
+      if (!acc && fbUser.email) acc = ChaosDB.getAccountByEmail(fbUser.email, 'google') || ChaosDB.getAccountByEmail(fbUser.email);
+      if (!acc) {
+        const allMap = {};
+        ChaosDB.listAccounts().forEach(a => { allMap[a.playerId] = a; });
+        const pid = ChaosDB.generatePlayerId(allMap);
+        acc = {
+          playerId: pid,
+          firebaseUid: fbUser.uid,
+          provider: 'google',
+          email: (fbUser.email || '').toLowerCase(),
+          passwordHash: '',
+          displayName: fbUser.displayName || (fbUser.email ? fbUser.email.split('@')[0] : 'لاعب جوجل'),
+          createdAt: new Date().toISOString(),
+          lastLoginAt: new Date().toISOString(),
+          profile: createFreshProfileData()
+        };
+      } else {
+        acc.firebaseUid = fbUser.uid;
+        acc.provider = 'google';
+        if (fbUser.email) acc.email = fbUser.email.toLowerCase();
+      }
+      await ChaosDB.saveAccount(acc, true);
+      await CloudServer.pushAccountNow(acc);
+      await activateAccountSession(acc, true);
+    }
+
+    function openAuthScreen() {
+      const authEl = document.getElementById('auth-screen');
+      if (!authEl) return;
+      document.getElementById('lobby-screen').classList.add('hidden');
+      document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.add('hidden'));
+      authEl.classList.remove('hidden');
+      authEl.style.opacity = '1';
+      CloudServer.updateCloudStatusUI();
+
+      const savedId = ChaosDB.getActiveSessionId();
+      const savedAcc = savedId ? ChaosDB.getAccountById(savedId) : null;
+      const savedBox = document.getElementById('auth-saved-session');
+      if (savedAcc && savedBox) {
+        const eqH = (savedAcc.profile && savedAcc.profile.equipped) || 'ninja';
+        const eqSkinId = savedAcc.profile && savedAcc.profile.equippedSkins && savedAcc.profile.equippedSkins[eqH];
+        const imgSrc = (eqSkinId && SKINS[eqSkinId]) ? SKINS[eqSkinId].img : ((HEROES[eqH] && HEROES[eqH].img) || IMG_ASSETS.hero_ninja);
+        document.getElementById('auth-saved-avatar').src = imgSrc;
+        document.getElementById('auth-saved-name').textContent = savedAcc.displayName;
+        const provLbl = savedAcc.provider === 'google' ? 'جوجل' : savedAcc.provider === 'gmail' ? 'جيميل' : 'ضيف';
+        document.getElementById('auth-saved-id').textContent = `${savedAcc.playerId} • ${provLbl}`;
+        savedBox.classList.remove('hidden');
+      } else if (savedBox) {
+        savedBox.classList.add('hidden');
+      }
+    }
+
 
     /* ==================== AUDIO & LOBBY MUSIC ENGINE (Web Audio API) ==================== */
     const Sound = {
@@ -3545,6 +5342,7 @@
       const eqSkin = eqSkinId && SKINS[eqSkinId] ? SKINS[eqSkinId] : null;
       document.getElementById('stage-hero-name').textContent = eqSkin ? `${hero.name} — ${eqSkin.name}` : `${hero.name} — ${hero.arName}`;
       document.getElementById('stage-hero-skill').textContent = eqSkin ? `✨ ${hero.skillName}` : hero.skillName;
+      if (typeof syncPlayerProfileUI === 'function') syncPlayerProfileUI();
 
       const themeCol = eqSkin ? (eqSkin.aura || eqSkin.emissive || 0xfbbf24) : (hero.accent || 0x38bdf8);
       skyMat.color.setHex(0xdbeafe);
@@ -4423,8 +6221,30 @@
       const bonus = Math.min(15, Math.round(me.hype * 0.04));
       const earned = rankReward + bonus;
       PROFILE.coins += earned;
+      if (!PROFILE.stats) PROFILE.stats = { matches: 0, wins: 0, bestHype: 0, totalGemsAcquired: 0 };
+      PROFILE.stats.matches = (PROFILE.stats.matches || 0) + 1;
+      if (myRank === 1) PROFILE.stats.wins = (PROFILE.stats.wins || 0) + 1;
+      PROFILE.stats.bestHype = Math.max(PROFILE.stats.bestHype || 0, Math.round(me.hype));
+      PROFILE.xp = (PROFILE.xp || 0) + (myRank === 1 ? 120 : 60);
+      while (PROFILE.xp >= (PROFILE.level || 1) * 150) {
+        PROFILE.xp -= (PROFILE.level || 1) * 150;
+        PROFILE.level = (PROFILE.level || 1) + 1;
+      }
+      if (CURRENT_ACCOUNT) {
+        ChaosDB.recordMatch({
+          playerId: CURRENT_ACCOUNT.playerId,
+          mapId: STATE.selectedMap,
+          heroId: PROFILE.equipped,
+          skinId: (PROFILE.equippedSkins && PROFILE.equippedSkins[PROFILE.equipped]) || null,
+          rank: myRank,
+          hype: Math.round(me.hype),
+          coinsEarned: earned
+        });
+      }
       saveProfile();
+      checkAndUnlockTitles(false);
       syncCoinsUI();
+      syncPlayerProfileUI();
 
       document.getElementById('res-title').textContent = myRank === 1 ? 'بطل CHAOS SQUAD! 👑' : 'انتهت المباراة!';
       document.getElementById('res-subtitle').textContent = `حصلت على ${earned} عملة يمكنك استخدامها في المتجر لفتح أبطال جدد.`;
@@ -4437,7 +6257,8 @@
       sorted.forEach((p, idx) => {
         const row = document.createElement('div');
         row.className = 'lb-row' + (p.isMe ? ' me' : '');
-        row.innerHTML = `<span>#${idx + 1} ${p.name}</span><span style="color:var(--cyan);">⚡ ${Math.round(p.hype)}</span>`;
+        const meLabel = (p.isMe && CURRENT_ACCOUNT) ? `${CURRENT_ACCOUNT.displayName} <span style="font-size:11px; color:#fde047;">[${getActiveTitleObj().name}]</span>` : p.name;
+        row.innerHTML = `<span>#${idx + 1} ${meLabel}</span><span style="color:var(--cyan);">⚡ ${Math.round(p.hype)}</span>`;
         lb.appendChild(row);
       });
 
@@ -5010,6 +6831,8 @@
 
     function openGemsModal(defaultTab = 'topup') {
       openModal('modal-gems');
+      const tidInp = document.getElementById('vc-target-player-id');
+      if (tidInp && CURRENT_ACCOUNT) tidInp.value = CURRENT_ACCOUNT.playerId;
       syncCoinsUI();
       renderGemPackages();
       renderTopupHistory();
@@ -5093,6 +6916,7 @@
             updateLobbyShowcase();
             renderShopGrid();
             renderVaultGrid();
+            checkAndUnlockTitles(false);
             showToast(`مبروك! اشتريت ${h.arName} وأصبحت في خزنتك!`);
           });
         }
@@ -5146,6 +6970,7 @@
             updateLobbyShowcase();
             renderShopGrid();
             renderVaultGrid();
+            checkAndUnlockTitles(false);
             showToast(`مبروك! اشتريت الشخصية الفخمة ${h.arName} مقابل ${h.gemPrice} 💎!`);
           });
         }
@@ -5229,6 +7054,7 @@
             updateLobbyShowcase();
             renderShopGrid();
             renderVaultGrid();
+            checkAndUnlockTitles(false);
             showToast(`مبروك! حصلت على سكن ${s.name} مقابل ${s.gemPrice} 💎!`);
           });
         }
@@ -5427,7 +7253,7 @@
       reader.readAsDataURL(file);
     });
 
-    document.getElementById('vc-submit-btn').addEventListener('click', () => {
+    document.getElementById('vc-submit-btn').addEventListener('click', async () => {
       Sound.init();
       const pack = GEM_PACKAGES.find(p => p.id === selectedGemPackId);
       if (!pack) { showToast('اختر باقة جواهر أولاً!'); return; }
@@ -5445,23 +7271,45 @@
       const now = new Date();
       const dateStr = `${now.getDate()}/${now.getMonth() + 1} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 
-      PROFILE.gems += totalGems;
-      PROFILE.usedReceiptSigs.push(sig);
-      PROFILE.topupHistory.unshift({
-        id: 'vc_' + Date.now(),
-        totalGems,
+      const targetIdVal = ((document.getElementById('vc-target-player-id') && document.getElementById('vc-target-player-id').value) || (CURRENT_ACCOUNT ? CURRENT_ACCOUNT.playerId : '')).trim().toUpperCase();
+      const isSelfTarget = !CURRENT_ACCOUNT || !targetIdVal || targetIdVal === CURRENT_ACCOUNT.playerId;
+      let targetAcc = isSelfTarget ? CURRENT_ACCOUNT : await ChaosDB.resolveAccountById(targetIdVal);
+      if (!isSelfTarget && !targetAcc) {
+        showToast('لم يتم العثور على حساب بهذا الـ ID في قاعدة البيانات!');
+        return;
+      }
+      if (isSelfTarget) {
+        PROFILE.gems += totalGems;
+        if (!PROFILE.stats) PROFILE.stats = { matches: 0, wins: 0, bestHype: 0, totalGemsAcquired: 0 };
+        PROFILE.stats.totalGemsAcquired = (PROFILE.stats.totalGemsAcquired || 0) + totalGems;
+        PROFILE.usedReceiptSigs.push(sig);
+        PROFILE.topupHistory.unshift({ id: 'vc_' + Date.now(), totalGems, priceEgp: pack.priceEgp, senderPhone, date: dateStr, targetId: CURRENT_ACCOUNT ? CURRENT_ACCOUNT.playerId : '' });
+        if (PROFILE.topupHistory.length > 20) PROFILE.topupHistory.length = 20;
+        saveProfile();
+        checkAndUnlockTitles(false);
+      } else {
+        targetAcc.profile = normalizeProfileObject(targetAcc.profile);
+        targetAcc.profile.gems += totalGems;
+        targetAcc.profile.stats.totalGemsAcquired = (targetAcc.profile.stats.totalGemsAcquired || 0) + totalGems;
+        targetAcc.profile.topupHistory.unshift({ id: 'vc_' + Date.now(), totalGems, priceEgp: pack.priceEgp, senderPhone, date: dateStr, targetId: targetAcc.playerId });
+        await ChaosDB.saveAccount(targetAcc, true);
+        if (CloudServer.isConnected()) await CloudServer.pushAccountNow(targetAcc);
+        PROFILE.usedReceiptSigs.push(sig);
+        saveProfile();
+      }
+      ChaosDB.recordTransaction({
+        type: 'vodafone_cash',
+        playerId: targetAcc ? targetAcc.playerId : 'local',
+        gems: totalGems,
         priceEgp: pack.priceEgp,
-        senderPhone,
-        date: dateStr
+        senderPhone
       });
-      if (PROFILE.topupHistory.length > 20) PROFILE.topupHistory.length = 20;
-      saveProfile();
       syncCoinsUI();
       renderTopupHistory();
       resetReceiptForm();
       document.getElementById('vc-sender-phone').value = '';
       Sound.buy();
-      showToast(`تم تأكيد التحويل! أُضيفت ${totalGems} 💎 إلى حسابك بنجاح!`);
+      showToast(isSelfTarget ? `تم تأكيد التحويل! أُضيفت ${totalGems} 💎 إلى حسابك (${CURRENT_ACCOUNT ? CURRENT_ACCOUNT.playerId : ''}) بنجاح!` : `تم شحن ${totalGems} 💎 لحساب ${targetAcc.displayName} (${targetAcc.playerId}) بنجاح!`);
     });
 
     document.getElementById('gift-code-btn').addEventListener('click', () => {
@@ -5479,10 +7327,16 @@
         return;
       }
       const gemsAward = reward.gems || 0;
-      if (gemsAward > 0) PROFILE.gems += gemsAward;
+      if (gemsAward > 0) {
+        PROFILE.gems += gemsAward;
+        if (!PROFILE.stats) PROFILE.stats = { matches: 0, wins: 0, bestHype: 0, totalGemsAcquired: 0 };
+        PROFILE.stats.totalGemsAcquired = (PROFILE.stats.totalGemsAcquired || 0) + gemsAward;
+      }
       if (reward.coins) PROFILE.coins += reward.coins;
       PROFILE.redeemedCodes.push(code);
+      ChaosDB.recordTransaction({ type: 'gift_code', playerId: CURRENT_ACCOUNT ? CURRENT_ACCOUNT.playerId : 'local', code, gems: gemsAward });
       saveProfile();
+      checkAndUnlockTitles(false);
       syncCoinsUI();
       renderRedeemedCodes();
       input.value = '';
@@ -5579,16 +7433,17 @@
       document.getElementById('results-screen').classList.remove('hidden');
     });
 
-    document.getElementById('splash-start-btn').addEventListener('click', () => {
+    document.getElementById('splash-start-btn').addEventListener('click', async () => {
       Sound.init();
       Sound.pickup();
+      CloudServer.init();
+      await ChaosDB.hydrateFromIDB();
       const sp = document.getElementById('splash-screen');
       sp.style.opacity = '0';
       setTimeout(() => {
         sp.classList.add('hidden');
-        document.getElementById('lobby-screen').classList.remove('hidden');
-        if (PROFILE.musicOn) Sound.startLobbyMusic();
-      }, 320);
+        openAuthScreen();
+      }, 300);
     });
 
     // Summon REAL 3D Ally using 80 Energy Orbs!
@@ -5694,7 +7549,529 @@
       openModal('modal-daily');
     });
 
+
+    /* ==================== AUTH, GOOGLE CHOOSER, CLOUD SETUP & PROFILE UI ==================== */
+    let activeTitleCat = 'all';
+    let gmailAuthMode = 'login';
+
+    function openCloudSetupModal() {
+      const ta = document.getElementById('cloud-config-textarea');
+      const saved = CloudServer.loadSavedConfig();
+      if (ta && saved && !ta.value.trim()) ta.value = JSON.stringify(saved, null, 2);
+      document.getElementById('cloud-setup-msg').classList.add('hidden');
+      CloudServer.updateCloudStatusUI();
+      document.getElementById('modal-cloud-setup').classList.remove('hidden');
+    }
+
+    function openGoogleChooserModal() {
+      const listEl = document.getElementById('g-chooser-list');
+      listEl.innerHTML = '';
+      const gAccs = ChaosDB.listAccounts().filter(a => a.provider === 'google');
+
+      if (gAccs.length > 0) {
+        gAccs.forEach(a => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'g-sheet-acc';
+          const initial = (a.displayName || 'G').trim().charAt(0).toUpperCase();
+          btn.innerHTML = `
+            <div class="g-sheet-circle">${initial}</div>
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:14px; font-weight:900; color:#111827;">${a.displayName}</div>
+              <div style="font-size:11.5px; color:#6b7280; direction:ltr; text-align:right;">${a.email || a.playerId}</div>
+            </div>
+            <span style="font-size:11px; font-weight:800; color:#2563eb; direction:ltr;">${a.playerId}</span>
+          `;
+          btn.addEventListener('click', () => {
+            Sound.init(); Sound.pickup();
+            activateAccountSession(a, true);
+          });
+          listEl.appendChild(btn);
+        });
+      }
+
+      // Quick 1-tap "Create / Use Google Account on this device" when offline/unconfigured
+      const quickBtn = document.createElement('button');
+      quickBtn.type = 'button';
+      quickBtn.className = 'g-sheet-acc';
+      quickBtn.innerHTML = `
+        <div class="g-sheet-circle" style="background:linear-gradient(135deg,#10b981,#059669);">+</div>
+        <div style="flex:1;">
+          <div style="font-size:13.5px; font-weight:900; color:#111827;">حساب جوجل سريع على هذا الجهاز</div>
+          <div style="font-size:11.5px; color:#6b7280;">دخول فوري بنقرة واحدة مع ID محفوظ</div>
+        </div>
+      `;
+      quickBtn.addEventListener('click', async () => {
+        Sound.init(); Sound.pickup();
+        const allMap = {};
+        ChaosDB.listAccounts().forEach(a => { allMap[a.playerId] = a; });
+        const pid = ChaosDB.generatePlayerId(allMap);
+        const acc = {
+          playerId: pid,
+          provider: 'google',
+          email: `google_${pid.slice(-4)}@gmail.com`,
+          passwordHash: '',
+          displayName: 'بطل_' + pid.slice(-4),
+          createdAt: new Date().toISOString(),
+          lastLoginAt: new Date().toISOString(),
+          profile: createFreshProfileData()
+        };
+        await ChaosDB.saveAccount(acc, true);
+        await activateAccountSession(acc, true);
+      });
+      listEl.appendChild(quickBtn);
+
+      CloudServer.updateCloudStatusUI();
+      document.getElementById('modal-google-chooser').classList.remove('hidden');
+    }
+
+    function renderProfileOverview() {
+      const grid = document.getElementById('prof-stats-grid');
+      if (!grid) return;
+      const st = PROFILE.stats || { matches: 0, wins: 0, bestHype: 0, totalGemsAcquired: 0 };
+      const winRate = st.matches > 0 ? Math.round((st.wins / st.matches) * 100) + '%' : '0%';
+      const unlockedCount = (PROFILE.unlockedTitles || ['rookie']).length;
+      const items = [
+        { val: st.matches, lbl: 'المباريات' },
+        { val: st.wins, lbl: 'الانتصارات' },
+        { val: winRate, lbl: 'نسبة الفوز' },
+        { val: `${(PROFILE.owned || []).length}/8`, lbl: 'الشخصيات' },
+        { val: `${(PROFILE.ownedSkins || []).length}/8`, lbl: 'السكنات' },
+        { val: `${unlockedCount}/${GAME_TITLES.length}`, lbl: 'الألقاب' }
+      ];
+      grid.innerHTML = items.map(it => `<div class="prof-stat-box"><div class="prof-stat-val">${it.val}</div><div class="prof-stat-lbl">${it.lbl}</div></div>`).join('');
+      const rInp = document.getElementById('prof-rename-input');
+      if (rInp && CURRENT_ACCOUNT) rInp.value = CURRENT_ACCOUNT.displayName;
+    }
+
+    function renderProfileTitles() {
+      const list = document.getElementById('prof-titles-list');
+      if (!list) return;
+      checkAndUnlockTitles(true);
+      const rarityLabel = { common: 'عادي', rare: 'نادر', epic: 'ملحمي', legendary: 'أسطوري', royal: 'ملكي 👑' };
+      const filtered = GAME_TITLES.filter(t => activeTitleCat === 'all' || t.cat === activeTitleCat);
+      list.innerHTML = '';
+      filtered.forEach(t => {
+        const unlocked = (PROFILE.unlockedTitles || []).includes(t.id);
+        const equipped = PROFILE.equippedTitle === t.id;
+        const prog = Math.min(t.target, t.progress(PROFILE, CURRENT_ACCOUNT));
+        const pct = Math.min(100, Math.round((prog / t.target) * 100));
+        const card = document.createElement('div');
+        card.className = 'title-card' + (unlocked ? ' unlocked' : '') + (equipped ? ' equipped' : '');
+        card.innerHTML = `
+          <div style="flex:1; min-width:0;">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span style="font-size:15px;">${t.icon}</span>
+              <span class="title-rarity-${t.rarity}" style="font-size:13.5px; font-weight:900;">${t.name}</span>
+              <span style="font-size:10.5px; padding:1px 7px; border-radius:999px; background:rgba(255,255,255,0.08); color:#cbd5e1; font-weight:800;">${rarityLabel[t.rarity]}</span>
+            </div>
+            <div style="font-size:11.5px; color:#94a3b8; margin-top:2px; font-weight:700;">${t.desc} (${prog}/${t.target})</div>
+            ${!unlocked ? `<div class="title-prog-bar"><div class="title-prog-fill" style="width:${pct}%;"></div></div>` : ''}
+          </div>
+        `;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.style.cssText = 'padding:7px 11px; border-radius:10px; border:none; font-family:inherit; font-size:11.5px; font-weight:900; cursor:pointer; flex-shrink:0;';
+        if (equipped) {
+          btn.textContent = '✓ مفعّل';
+          btn.style.background = 'rgba(245,158,11,0.28)';
+          btn.style.color = '#fde047';
+        } else if (unlocked) {
+          btn.textContent = 'تجهيز';
+          btn.style.background = 'linear-gradient(135deg, #0ea5e9, #6366f1)';
+          btn.style.color = '#fff';
+          btn.addEventListener('click', () => {
+            Sound.init(); Sound.pickup();
+            PROFILE.equippedTitle = t.id;
+            saveProfile();
+            syncPlayerProfileUI();
+            renderProfileTitles();
+            showToast(`تم تجهيز اللقب: ${t.icon} ${t.name}!`);
+          });
+        } else {
+          btn.textContent = '🔒 مقفل';
+          btn.disabled = true;
+          btn.style.background = 'rgba(148,163,184,0.16)';
+          btn.style.color = '#64748b';
+        }
+        card.appendChild(btn);
+        list.appendChild(card);
+      });
+    }
+
+    function renderProfileFriends() {
+      const listEl = document.getElementById('prof-friends-list');
+      if (!listEl || !CURRENT_ACCOUNT) return;
+      const friends = ChaosDB.getFriends(CURRENT_ACCOUNT.playerId);
+      if (friends.length === 0) {
+        listEl.innerHTML = '<div style="text-align:center; padding:18px; color:#94a3b8; font-size:12.5px; font-weight:800;">لا يوجد أصدقاء بعد — أدخل ID صديقك بالأعلى لإضافته!</div>';
+        return;
+      }
+      listEl.innerHTML = '';
+      friends.forEach(f => {
+        const heroImg = (HEROES[f.equipped] && HEROES[f.equipped].img) || IMG_ASSETS.hero_ninja;
+        const row = document.createElement('div');
+        row.className = 'friend-row';
+        row.innerHTML = `
+          <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+            <img src="${heroImg}" style="width:36px; height:36px; border-radius:10px; object-fit:cover; border:1.5px solid #38bdf8;" alt="" />
+            <div style="min-width:0;">
+              <div style="font-size:13px; font-weight:900; color:#fff;">${f.displayName} <span style="font-size:10.5px; color:#fbbf24;">Lv.${f.level || 1}</span></div>
+              <div style="font-size:11px; color:#7dd3fc; font-weight:800; direction:ltr; display:inline-block;">${f.playerId}</div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span style="font-size:10.5px; color:#6ee7b7; background:rgba(16,185,129,0.16); padding:3px 7px; border-radius:8px; font-weight:800;">أونلاين قريباً</span>
+            <button type="button" class="close-btn" style="width:28px; height:28px; font-size:12px;" title="حذف الصديق">✕</button>
+          </div>
+        `;
+        row.querySelector('button').addEventListener('click', async () => {
+          await ChaosDB.removeFriend(CURRENT_ACCOUNT.playerId, f.playerId);
+          renderProfileFriends();
+          showToast(`تمت إزالة ${f.displayName} من قائمة الأصدقاء.`);
+        });
+        listEl.appendChild(row);
+      });
+    }
+
+    function renderProfileAccount() {
+      const infoEl = document.getElementById('prof-account-info');
+      const upBox = document.getElementById('prof-guest-upgrade-box');
+      if (!infoEl || !CURRENT_ACCOUNT) return;
+      const provMap = { google: '🔵 حساب جوجل (Google)', gmail: '🔴 بريد جيميل (Gmail)', guest: '👤 حساب ضيف (Guest)' };
+      const dbStats = ChaosDB.getSummaryStats();
+      const cloudLbl = CloudServer.isConnected() ? '🟢 متصل أونلاين (Firebase Firestore)' : '🟡 محلي (اضغط بالأسفل للربط بـ Firebase)';
+      infoEl.innerHTML = `
+        <div><strong>نوع الحساب:</strong> ${provMap[CURRENT_ACCOUNT.provider] || CURRENT_ACCOUNT.provider}</div>
+        <div><strong>معرّف اللاعب (ID):</strong> <span style="color:#7dd3fc; font-weight:900; direction:ltr; display:inline-block;">${CURRENT_ACCOUNT.playerId}</span></div>
+        ${CURRENT_ACCOUNT.email ? `<div><strong>البريد الإلكتروني:</strong> <span style="direction:ltr; display:inline-block; color:#cbd5e1;">${CURRENT_ACCOUNT.email}</span></div>` : ''}
+        <div><strong>السيرفر السحابي:</strong> ${cloudLbl}</div>
+        <div><strong>السجلات المحفوظة:</strong> ${dbStats.accountsCount} حساب • ${dbStats.transactionsCount} معاملة • ${dbStats.matchesCount} مباراة</div>
+      `;
+      if (upBox) upBox.classList.toggle('hidden', CURRENT_ACCOUNT.provider !== 'guest');
+    }
+
+    function switchProfileTab(tab) {
+      document.querySelectorAll('.prof-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.proftab === tab));
+      ['overview', 'titles', 'friends', 'account'].forEach(t => {
+        const el = document.getElementById('prof-panel-' + t);
+        if (el) el.classList.toggle('hidden', t !== tab);
+      });
+      if (tab === 'overview') renderProfileOverview();
+      if (tab === 'titles') renderProfileTitles();
+      if (tab === 'friends') renderProfileFriends();
+      if (tab === 'account') renderProfileAccount();
+    }
+
+    function openProfileModal(defaultTab = 'overview') {
+      syncPlayerProfileUI();
+      openModal('modal-profile');
+      switchProfileTab(defaultTab);
+    }
+
+    // Wire Cloud Setup Modal
+    document.getElementById('open-cloud-setup-btn').addEventListener('click', () => { Sound.init(); Sound.pickup(); openCloudSetupModal(); });
+    document.getElementById('prof-open-cloud-btn').addEventListener('click', () => { Sound.init(); Sound.pickup(); openCloudSetupModal(); });
+    document.getElementById('g-chooser-open-cloud').addEventListener('click', () => {
+      document.getElementById('modal-google-chooser').classList.add('hidden');
+      openCloudSetupModal();
+    });
+
+    document.getElementById('cloud-save-connect-btn').addEventListener('click', () => {
+      const msgEl = document.getElementById('cloud-setup-msg');
+      const raw = document.getElementById('cloud-config-textarea').value;
+      try {
+        CloudServer.saveConfigAndConnect(raw);
+        msgEl.classList.add('hidden');
+        document.getElementById('modal-cloud-setup').classList.add('hidden');
+        if (CURRENT_ACCOUNT) CloudServer.pushAccountNow(CURRENT_ACCOUNT);
+        renderProfileAccount();
+        showToast('☁️ تم الاتصال بالسيرفر السحابي Firebase وتفعيل اختيار حساب جوجل من الجهاز بنجاح!');
+      } catch (err) {
+        msgEl.textContent = err.message || 'تأكد من صحة إعدادات Firebase';
+        msgEl.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('cloud-disconnect-btn').addEventListener('click', () => {
+      CloudServer.disconnect();
+      document.getElementById('cloud-config-textarea').value = '';
+      renderProfileAccount();
+      showToast('تم فصل السيرفر السحابي والعودة للوضع المحلي.');
+    });
+
+    // Wire Lobby Profile Card
+    document.getElementById('lobby-profile-card').addEventListener('click', () => { Sound.init(); Sound.pickup(); openProfileModal('overview'); });
+    document.querySelectorAll('.prof-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => { Sound.init(); Sound.pickup(); switchProfileTab(btn.dataset.proftab); });
+    });
+    document.querySelectorAll('#title-filter-row .title-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        Sound.init(); Sound.pickup();
+        activeTitleCat = btn.dataset.tcat;
+        document.querySelectorAll('#title-filter-row .title-filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderProfileTitles();
+      });
+    });
+
+    document.getElementById('prof-copy-id-btn').addEventListener('click', () => {
+      if (!CURRENT_ACCOUNT) return;
+      Sound.init(); Sound.pickup();
+      const pid = CURRENT_ACCOUNT.playerId;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(pid).then(() => showToast('تم نسخ معرّف حسابك: ' + pid)).catch(() => showToast('معرّفك: ' + pid));
+      } else { showToast('معرّفك: ' + pid); }
+    });
+
+    document.getElementById('prof-rename-btn').addEventListener('click', async () => {
+      if (!CURRENT_ACCOUNT) return;
+      const newName = (document.getElementById('prof-rename-input').value || '').trim();
+      if (newName.length < 2) { showToast('الاسم يجب أن يكون حرفين على الأقل!'); return; }
+      CURRENT_ACCOUNT.displayName = newName;
+      await ChaosDB.saveAccount(CURRENT_ACCOUNT, true);
+      syncPlayerProfileUI();
+      showToast('تم تحديث اسم اللاعب بنجاح!');
+    });
+
+    document.getElementById('friend-add-btn').addEventListener('click', async () => {
+      if (!CURRENT_ACCOUNT) return;
+      Sound.init();
+      const inp = document.getElementById('friend-id-input');
+      const res = await ChaosDB.addFriend(CURRENT_ACCOUNT.playerId, inp.value);
+      if (!res.ok) { showToast(res.msg); return; }
+      inp.value = '';
+      Sound.buy();
+      checkAndUnlockTitles(false);
+      renderProfileFriends();
+      showToast(`تمت إضافة ${res.friend.displayName} (${res.friend.playerId}) إلى قائمة أصدقائك!`);
+    });
+
+    document.getElementById('upgrade-gmail-btn').addEventListener('click', async () => {
+      if (!CURRENT_ACCOUNT || CURRENT_ACCOUNT.provider !== 'guest') return;
+      const email = (document.getElementById('upgrade-gmail-email').value || '').trim().toLowerCase();
+      const pass = (document.getElementById('upgrade-gmail-pass').value || '').trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast('يرجى إدخال بريد جيميل صحيح!'); return; }
+      if (pass.length < 4) { showToast('كلمة المرور يجب أن تكون 4 أحرف على الأقل!'); return; }
+      if (ChaosDB.getAccountByEmail(email)) { showToast('هذا البريد مستخدم بالفعل لحساب آخر!'); return; }
+      CURRENT_ACCOUNT.provider = 'gmail';
+      CURRENT_ACCOUNT.email = email;
+      CURRENT_ACCOUNT.passwordHash = await ChaosDB.hashPassword(pass);
+      await ChaosDB.saveAccount(CURRENT_ACCOUNT, true);
+      checkAndUnlockTitles(false);
+      renderProfileAccount();
+      showToast('تم ربط حساب الضيف ببريد الجيميل بنجاح وحفظ جميع بياناتك!');
+    });
+
+    document.getElementById('db-export-btn').addEventListener('click', () => {
+      const jsonStr = ChaosDB.exportJSON();
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `chaos_squad_db_backup_${Date.now()}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('تم تصدير نسخة احتياطية كاملة من قاعدة البيانات!');
+    });
+
+    document.getElementById('db-import-btn').addEventListener('click', () => document.getElementById('db-import-input').click());
+    document.getElementById('db-import-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          await ChaosDB.importJSON(ev.target.result);
+          showToast('تم استيراد قاعدة البيانات بنجاح! اختر حسابك الآن.');
+          openAuthScreen();
+        } catch (err) { showToast('فشل استيراد الملف: تأكد أنه ملف نسخة احتياطية صحيح.'); }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('prof-logout-btn').addEventListener('click', () => {
+      Sound.stopLobbyMusic();
+      document.getElementById('modal-profile').classList.add('hidden');
+      openAuthScreen();
+    });
+
+    // Wire Auth Screen Buttons
+    document.getElementById('btn-auth-continue').addEventListener('click', () => {
+      Sound.init(); Sound.pickup();
+      const savedId = ChaosDB.getActiveSessionId();
+      const acc = savedId ? ChaosDB.getAccountById(savedId) : null;
+      if (acc) activateAccountSession(acc, true);
+    });
+
+    // Google Button -> Native Device Account Chooser (if Firebase connected) OR Google Account Picker Sheet!
+    document.getElementById('btn-auth-google').addEventListener('click', async () => {
+      Sound.init(); Sound.pickup();
+      document.getElementById('auth-gmail-panel').classList.add('hidden');
+      if (CloudServer.isConnected()) {
+        try {
+          const fbUser = await CloudServer.signInWithGoogleNative();
+          if (fbUser) await finishFirebaseGoogleUser(fbUser);
+        } catch (err) {
+          showToast('تعذر فتح نافذة جوجل: ' + (err.message || 'تحقق من إعدادات Firebase'));
+          openGoogleChooserModal();
+        }
+      } else {
+        openGoogleChooserModal();
+      }
+    });
+
+    document.getElementById('btn-auth-gmail').addEventListener('click', () => {
+      Sound.init(); Sound.pickup();
+      document.getElementById('auth-gmail-panel').classList.toggle('hidden');
+      document.getElementById('auth-gmail-error').classList.add('hidden');
+    });
+
+    document.getElementById('btn-auth-guest').addEventListener('click', async () => {
+      Sound.init(); Sound.pickup();
+      let fbUid = null;
+      if (CloudServer.isConnected()) {
+        const fbUser = await CloudServer.signInGuestCloud();
+        if (fbUser) fbUid = fbUser.uid;
+      }
+      let guestAcc = ChaosDB.listAccounts().find(a => a.provider === 'guest');
+      if (!guestAcc) {
+        const allMap = {};
+        ChaosDB.listAccounts().forEach(a => { allMap[a.playerId] = a; });
+        const pid = ChaosDB.generatePlayerId(allMap);
+        guestAcc = {
+          playerId: pid,
+          firebaseUid: fbUid || '',
+          provider: 'guest',
+          email: '',
+          passwordHash: '',
+          displayName: 'ضيف_' + pid.slice(-4),
+          createdAt: new Date().toISOString(),
+          lastLoginAt: new Date().toISOString(),
+          profile: createFreshProfileData()
+        };
+        await ChaosDB.saveAccount(guestAcc, true);
+      }
+      await activateAccountSession(guestAcc, true);
+    });
+
+    function setGmailAuthMode(mode) {
+      gmailAuthMode = mode;
+      document.getElementById('gmail-tab-login').classList.toggle('active', mode === 'login');
+      document.getElementById('gmail-tab-register').classList.toggle('active', mode === 'register');
+      document.getElementById('gmail-name-wrap').classList.toggle('hidden', mode !== 'register');
+      document.getElementById('auth-gmail-confirm').textContent = mode === 'login' ? 'تسجيل الدخول بالجيميل' : 'إنشاء حساب جديد وحفظه';
+      document.getElementById('auth-gmail-error').classList.add('hidden');
+    }
+
+    document.getElementById('gmail-tab-login').addEventListener('click', () => setGmailAuthMode('login'));
+    document.getElementById('gmail-tab-register').addEventListener('click', () => setGmailAuthMode('register'));
+
+    document.getElementById('auth-gmail-confirm').addEventListener('click', async () => {
+      Sound.init();
+      const errEl = document.getElementById('auth-gmail-error');
+      const email = (document.getElementById('auth-gmail-email').value || '').trim().toLowerCase();
+      const pass = (document.getElementById('auth-gmail-pass').value || '').trim();
+      const nameInp = (document.getElementById('auth-gmail-name').value || '').trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errEl.textContent = 'يرجى إدخال بريد إلكتروني صحيح (Gmail)!';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (pass.length < 6 && CloudServer.isConnected()) {
+        errEl.textContent = 'كلمة المرور يجب أن تكون 6 أحرف على الأقل لحسابات السيرفر السحابي.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (pass.length < 4) {
+        errEl.textContent = 'كلمة المرور يجب أن تكون 4 أحرف على الأقل.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (CloudServer.isConnected()) {
+        try {
+          const fbUser = await CloudServer.signInGmailCloud(email, pass, gmailAuthMode === 'register', nameInp);
+          if (fbUser) {
+            let acc = await CloudServer.fetchAccountByUid(fbUser.uid);
+            if (!acc) {
+              const allMap = {};
+              ChaosDB.listAccounts().forEach(a => { allMap[a.playerId] = a; });
+              const pid = ChaosDB.generatePlayerId(allMap);
+              acc = {
+                playerId: pid,
+                firebaseUid: fbUser.uid,
+                provider: 'gmail',
+                email,
+                passwordHash: '',
+                displayName: nameInp || fbUser.displayName || email.split('@')[0].slice(0, 18),
+                createdAt: new Date().toISOString(),
+                lastLoginAt: new Date().toISOString(),
+                profile: createFreshProfileData()
+              };
+              await ChaosDB.saveAccount(acc, true);
+              await CloudServer.pushAccountNow(acc);
+            }
+            errEl.classList.add('hidden');
+            await activateAccountSession(acc, true);
+            return;
+          }
+        } catch (err) {
+          errEl.textContent = 'خطأ من السيرفر السحابي: ' + (err.message || err.code || 'تحقق من البيانات');
+          errEl.classList.remove('hidden');
+          return;
+        }
+      }
+
+      const pHash = await ChaosDB.hashPassword(pass);
+      const existing = ChaosDB.getAccountByEmail(email);
+      if (gmailAuthMode === 'register') {
+        if (existing) {
+          errEl.textContent = 'هذا البريد مسجل بالفعل! انتقل لتبويب تسجيل الدخول.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        const allMap = {};
+        ChaosDB.listAccounts().forEach(a => { allMap[a.playerId] = a; });
+        const pid = ChaosDB.generatePlayerId(allMap);
+        const acc = {
+          playerId: pid,
+          provider: 'gmail',
+          email,
+          passwordHash: pHash,
+          displayName: nameInp || email.split('@')[0].slice(0, 18),
+          createdAt: new Date().toISOString(),
+          lastLoginAt: new Date().toISOString(),
+          profile: createFreshProfileData()
+        };
+        await ChaosDB.saveAccount(acc, true);
+        errEl.classList.add('hidden');
+        await activateAccountSession(acc, true);
+      } else {
+        if (!existing) {
+          errEl.textContent = 'لا يوجد حساب بهذا البريد! اختر "إنشاء حساب جديد" للتسجيل.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (existing.passwordHash && existing.passwordHash !== pHash) {
+          errEl.textContent = 'كلمة المرور غير صحيحة!';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        errEl.classList.add('hidden');
+        await activateAccountSession(existing, true);
+      }
+    });
+
     window.addEventListener('load', () => {
+      CloudServer.init();
+      ChaosDB.hydrateFromIDB().then(async () => {
+        syncPlayerProfileUI();
+        const redirUser = await CloudServer.checkGoogleRedirectResult();
+        if (redirUser) {
+          document.getElementById('splash-screen').classList.add('hidden');
+          await finishFirebaseGoogleUser(redirUser);
+        }
+      });
       handleResize();
       syncCoinsUI();
       syncSettingsUI();
