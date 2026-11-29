@@ -2680,6 +2680,401 @@
   .c-btn-jump { width: 44px; height: 44px; right: 144px; bottom: 72px; }
 }
 
+  
+/* ==================== V4 MOBILE-FIRST RESPONSIVE & FULLSCREEN POLISH ==================== */
+html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+}
+
+.icon-fs-btn {
+  height: 36px;
+  min-width: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: rgba(15, 22, 36, 0.88);
+  border: 1.5px solid rgba(56, 189, 248, 0.45);
+  color: #e0f2fe;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(8px);
+}
+.icon-fs-btn:active { transform: scale(0.92); }
+
+/* Splash Screen: Full Uncropped Artwork on Portrait Phones */
+@media (max-aspect-ratio: 1/1) {
+  #splash-screen {
+    background-color: #160930;
+    background-size: 100% auto !important;
+    background-repeat: no-repeat !important;
+    background-position: center 24% !important;
+    justify-content: flex-end;
+    padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  }
+  #splash-screen::before {
+    background:
+      linear-gradient(180deg,
+        #0b67e8 0%,
+        rgba(11, 103, 232, 0.85) 11%,
+        rgba(11, 103, 232, 0.0) 24%,
+        rgba(0, 0, 0, 0.0) 50%,
+        rgba(28, 9, 58, 0.86) 66%,
+        #160930 100%) !important;
+  }
+  .splash-content {
+    gap: 10px;
+    max-width: 92vw;
+  }
+  .splash-logo {
+    font-size: clamp(34px, 10.5vw, 56px);
+  }
+  .splash-tagline {
+    font-size: 12.5px;
+    padding: 4px 14px;
+  }
+  .splash-start-btn {
+    min-width: 215px;
+    padding: 13px 38px;
+    font-size: clamp(19px, 5vw, 24px);
+  }
+}
+
+/* ==================== PORTRAIT PHONE LOBBY (ZERO OVERLAP) ==================== */
+@media (max-width: 680px) and (orientation: portrait), (max-width: 520px) {
+  #lobby-screen {
+    padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    gap: 6px;
+    justify-content: flex-start;
+  }
+
+  /* Row 1: Single-line Header (Profile + Currencies + Audio/FS) */
+  .lobby-top {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+    order: 1;
+  }
+  .lobby-top-right-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 0 0 auto;
+    order: 2;
+  }
+  .lobby-top .logo-wrap {
+    display: none !important;
+  }
+  .top-stats {
+    display: flex;
+    flex-wrap: nowrap !important;
+    align-items: center;
+    gap: 4px;
+  }
+  .coin-pill, .gem-pill {
+    padding: 4px 7px !important;
+    font-size: 11.5px !important;
+    gap: 4px !important;
+    height: 30px;
+  }
+  .coin-pill svg, .gem-pill svg { width: 14px; height: 14px; }
+  .gem-plus-badge { width: 16px !important; height: 16px !important; font-size: 11px !important; }
+  .icon-pill-btn {
+    height: 30px !important;
+    min-width: 30px;
+    padding: 0 7px !important;
+    font-size: 11px !important;
+  }
+  .icon-fs-btn {
+    height: 30px;
+    min-width: 30px;
+    padding: 0 6px;
+    font-size: 13px;
+  }
+
+  /* Compact Profile Card in Top Row */
+  .lobby-profile-card {
+    order: 1;
+    flex: 1 1 auto;
+    min-width: 0 !important;
+    max-width: 55% !important;
+    padding: 4px 7px !important;
+    gap: 6px !important;
+    border-radius: 13px !important;
+  }
+  .lobby-profile-card .prof-avatar { width: 32px !important; height: 32px !important; border-radius: 9px !important; }
+  .lobby-profile-card .prof-lvl-badge { font-size: 8.5px !important; padding: 0 4px !important; }
+  .lobby-profile-card .prof-name { font-size: 11px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lobby-profile-card .prof-title-pill { display: none !important; }
+  .lobby-profile-card .prof-id-mini { font-size: 8.5px !important; }
+
+  /* Row 2: Ranked Card + Squad Box side-by-side cleanly under header (NOT over hero!) */
+  .lobby-right-stack {
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    left: auto !important;
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: 6px !important;
+    align-items: stretch;
+    order: 2;
+    z-index: 16;
+  }
+  .ranked-lobby-card {
+    padding: 5px 7px !important;
+    gap: 6px !important;
+    border-radius: 12px !important;
+    min-width: 0;
+  }
+  .rank-emblem-circle { width: 28px !important; height: 28px !important; font-size: 15px !important; border-radius: 8px !important; }
+  .rank-card-name { font-size: 11px !important; }
+  .rank-stars-row { font-size: 10px !important; gap: 2px !important; margin-top: 1px !important; }
+  .rank-card-sub { font-size: 8.5px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .squad-lobby-box {
+    padding: 5px 7px !important;
+    border-radius: 12px !important;
+    min-width: 0;
+  }
+  .squad-box-head { font-size: 10px !important; margin-bottom: 4px !important; }
+  .squad-slots-grid { gap: 4px !important; }
+  .squad-slot { border-radius: 8px !important; font-size: 8.5px !important; }
+  .squad-plus { font-size: 14px !important; }
+
+  /* Open Center 3D Hero Stage */
+  .hero-stage-info {
+    order: 3;
+    margin-top: auto !important;
+    margin-bottom: 2px !important;
+  }
+  .hero-stage-name { font-size: clamp(16px, 4.6vw, 20px) !important; }
+  .hero-stage-skill { font-size: 10.5px !important; padding: 2px 10px !important; }
+
+  /* Bottom Horizontal 5-Icon Bar (replaces colliding left vertical rail) */
+  .lobby-left-rail {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    transform: none !important;
+    order: 4;
+    flex-direction: row !important;
+    justify-content: space-between;
+    align-items: stretch;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto 2px;
+    gap: 5px !important;
+  }
+  .rail-icon-btn {
+    flex: 1 1 0;
+    width: auto !important;
+    min-width: 0;
+    padding: 5px 2px 4px !important;
+    border-radius: 12px !important;
+    font-size: 9.5px !important;
+    gap: 2px !important;
+  }
+  .rail-icon-btn:hover { transform: translateY(-2px) scale(1.03); }
+  .rail-badge { width: 26px !important; height: 26px !important; border-radius: 8px !important; }
+  .rail-badge svg { width: 15px !important; height: 15px !important; }
+
+  /* Bottom Play Dock */
+  .lobby-dock {
+    order: 5;
+    width: 100%;
+    max-width: 420px !important;
+    gap: 6px !important;
+    margin: 0 auto;
+  }
+  .btn-play-main {
+    padding: 11px 16px !important;
+    font-size: 17px !important;
+    border-radius: 15px !important;
+  }
+  .dock-secondary-row {
+    margin-top: 0 !important;
+    gap: 6px !important;
+  }
+  .btn-dock-mini {
+    flex: 1;
+    padding: 8px 8px !important;
+    font-size: 11.5px !important;
+    border-radius: 11px !important;
+  }
+}
+
+/* ==================== SHORT LANDSCAPE PHONE LOBBY (e.g. 640x360, 844x390) ==================== */
+@media (orientation: landscape) and (max-height: 520px) {
+  #lobby-screen {
+    padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  }
+  .lobby-top { gap: 6px; flex-wrap: nowrap; }
+  .logo-title { font-size: 17px !important; }
+  .coin-pill, .gem-pill { padding: 3px 8px !important; font-size: 11.5px !important; }
+  .icon-pill-btn, .icon-fs-btn { height: 28px !important; padding: 0 8px !important; font-size: 11px !important; }
+  .lobby-profile-card {
+    min-width: 155px !important;
+    max-width: 205px !important;
+    padding: 4px 8px !important;
+    gap: 6px !important;
+  }
+  .lobby-profile-card .prof-avatar { width: 30px !important; height: 30px !important; }
+  .lobby-profile-card .prof-name { font-size: 11px !important; }
+  .lobby-profile-card .prof-title-pill { display: none !important; }
+  .lobby-left-rail {
+    top: 56% !important;
+    left: max(8px, env(safe-area-inset-left)) !important;
+    gap: 4px !important;
+  }
+  .rail-icon-btn {
+    width: 48px !important;
+    padding: 4px 2px !important;
+    font-size: 8.5px !important;
+    border-radius: 10px !important;
+    gap: 2px !important;
+  }
+  .rail-badge { width: 22px !important; height: 22px !important; border-radius: 7px !important; }
+  .rail-badge svg { width: 13px !important; height: 13px !important; }
+  .lobby-right-stack {
+    top: 52px !important;
+    right: max(8px, env(safe-area-inset-right)) !important;
+    width: 162px !important;
+    gap: 5px !important;
+  }
+  .ranked-lobby-card { padding: 5px 7px !important; }
+  .rank-emblem-circle { width: 26px !important; height: 26px !important; font-size: 14px !important; }
+  .rank-card-name { font-size: 10.5px !important; }
+  .rank-card-sub { display: none; }
+  .squad-lobby-box { padding: 5px 6px !important; }
+  .squad-box-head { font-size: 10px !important; margin-bottom: 3px !important; }
+  .hero-stage-info { margin-bottom: 2px !important; }
+  .hero-stage-name { font-size: 15px !important; }
+  .hero-stage-skill { font-size: 10px !important; padding: 1px 8px !important; }
+  .lobby-dock { max-width: 248px !important; gap: 4px !important; }
+  .btn-play-main { padding: 8px 14px !important; font-size: 15px !important; border-radius: 13px !important; }
+  .dock-secondary-row { margin-top: 0 !important; gap: 5px !important; }
+  .btn-dock-mini { padding: 5px 8px !important; font-size: 10.5px !important; }
+}
+
+/* ==================== IN-GAME HUD MOBILE FIT (ZERO OVERLAP) ==================== */
+@media (max-width: 720px) {
+  .top-center-bar {
+    top: max(6px, env(safe-area-inset-top)) !important;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 92px) !important;
+    padding: 4px 8px !important;
+    gap: 5px !important;
+    white-space: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .top-center-bar::-webkit-scrollbar { display: none; }
+  .phase-tag { font-size: 10px !important; }
+  .timer-val { font-size: 12.5px !important; min-width: 22px !important; }
+  .rank-val, .hype-val { font-size: 10.5px !important; }
+
+  .menu-cluster {
+    top: max(6px, env(safe-area-inset-top)) !important;
+    right: max(6px, env(safe-area-inset-right)) !important;
+  }
+  .hud-icon-btn { width: 34px !important; height: 34px !important; font-size: 15px !important; }
+
+  /* Minimap Top-Left */
+  .minimap-wrap {
+    top: max(42px, calc(env(safe-area-inset-top) + 38px)) !important;
+    left: max(6px, env(safe-area-inset-left)) !important;
+    width: 58px !important;
+    height: 58px !important;
+    border-radius: 11px !important;
+  }
+
+  /* Camera Tools Top-Right below Menu (NEVER overlaps Minimap!) */
+  .hud-cam-tools {
+    top: max(44px, calc(env(safe-area-inset-top) + 40px)) !important;
+    left: auto !important;
+    right: max(6px, env(safe-area-inset-right)) !important;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px !important;
+  }
+  .hud-mini-tool {
+    padding: 4px 7px !important;
+    font-size: 9.5px !important;
+    border-radius: 8px !important;
+  }
+
+  /* Combat HP Bar Top-Center below Top Bar (NEVER overlaps Joystick or Attack Buttons!) */
+  .combat-hp-hud {
+    top: max(42px, calc(env(safe-area-inset-top) + 38px)) !important;
+    bottom: auto !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: min(195px, calc(100vw - 172px)) !important;
+    padding: 4px 8px !important;
+    border-radius: 10px !important;
+  }
+  .combat-hp-top { font-size: 9.5px !important; margin-bottom: 3px !important; }
+  .combat-hp-track { height: 8px !important; }
+
+  /* Kill Feed below Camera Tools */
+  .combat-kill-feed {
+    top: 108px !important;
+    right: max(6px, env(safe-area-inset-right)) !important;
+    max-width: 148px !important;
+  }
+  .kf-item { font-size: 9.5px !important; padding: 3px 6px !important; }
+
+  .director-banner { top: 88px !important; font-size: 11.5px !important; padding: 5px 10px !important; max-width: 82vw; }
+  .role-pill { top: 122px !important; font-size: 10.5px !important; }
+}
+
+@media (max-width: 520px) {
+  #joystick-zone {
+    width: 96px !important;
+    height: 96px !important;
+    left: max(10px, env(safe-area-inset-left)) !important;
+    bottom: max(18px, env(safe-area-inset-bottom)) !important;
+  }
+  #joystick-knob { width: 38px !important; height: 38px !important; }
+
+  .combat-controls-cluster {
+    width: 184px !important;
+    height: 174px !important;
+    right: max(6px, env(safe-area-inset-right)) !important;
+    bottom: max(14px, env(safe-area-inset-bottom)) !important;
+  }
+  .c-btn-attack { width: 62px !important; height: 62px !important; right: 4px !important; bottom: 4px !important; font-size: 11.5px !important; }
+  .c-btn-ult { width: 52px !important; height: 52px !important; right: 8px !important; bottom: 76px !important; font-size: 9.5px !important; }
+  .c-btn-skill1 { width: 48px !important; height: 48px !important; right: 74px !important; bottom: 8px !important; font-size: 9.5px !important; }
+  .c-btn-skill2 { width: 48px !important; height: 48px !important; right: 68px !important; bottom: 64px !important; font-size: 9.5px !important; }
+  .c-btn-dash { width: 42px !important; height: 42px !important; right: 128px !important; bottom: 14px !important; font-size: 9.5px !important; }
+  .c-btn-jump { width: 42px !important; height: 42px !important; right: 124px !important; bottom: 64px !important; font-size: 9.5px !important; }
+  .c-cd { font-size: 8.5px !important; }
+
+  .action-cluster {
+    width: 142px !important;
+    height: 134px !important;
+    right: max(8px, env(safe-area-inset-right)) !important;
+    bottom: max(16px, env(safe-area-inset-bottom)) !important;
+  }
+  .act-jump { width: 58px !important; height: 58px !important; font-size: 12px !important; }
+  .act-dash { width: 50px !important; height: 50px !important; font-size: 11px !important; bottom: 66px !important; right: 6px !important; }
+  .act-skill { width: 52px !important; height: 52px !important; font-size: 10.5px !important; bottom: 8px !important; right: 70px !important; }
+  .act-context { width: 50px !important; height: 50px !important; font-size: 10.5px !important; bottom: 70px !important; right: 68px !important; }
+}
+
   </style>
 
 
@@ -2832,7 +3227,8 @@
             <span id="lobby-gems">0</span>
             <span class="gem-plus-badge">+</span>
           </button>
-          <button type="button" class="icon-pill-btn" id="quick-music-btn">🎵 الموسيقى</button>
+          <button type="button" class="icon-pill-btn" id="quick-music-btn">🎵</button>
+          <button type="button" class="icon-fs-btn" id="quick-fs-btn" title="ملء الشاشة">⛶</button>
         </div>
       </div>
 
@@ -3349,6 +3745,7 @@
     <div class="menu-cluster">
       <button type="button" class="hud-icon-btn" id="menu-toggle-btn" aria-label="القائمة">☰</button>
       <div class="collapsible-menu hidden" id="collapsible-menu">
+        <button type="button" class="menu-item-btn" id="hud-fs-btn">⛶ ملء الشاشة</button>
         <button type="button" class="menu-item-btn" id="hud-sfx-btn">🔊 الصوت: مفعل</button>
         <button type="button" class="menu-item-btn" id="hud-skip-phase-btn">⏭ المرحلة التالية</button>
         <button type="button" class="menu-item-btn" id="hud-restart-btn">🔄 إعادة المباراة</button>
@@ -8353,7 +8750,7 @@
         const sqExtraZ = (typeof squadShowcaseChars !== 'undefined' && squadShowcaseChars.length > 0)
           ? (squadShowcaseChars.length >= 3 ? 2.35 : 1.35) : 0;
         const zDist = (isPortrait ? 6.2 + Math.min(3.0, (0.85 - camera.aspect) * 4.2) : 6.2) + sqExtraZ;
-        const yLook = isPortrait ? 2.0 : 2.18;
+        const yLook = isPortrait ? 1.72 : 2.18;
         const xShift = (typeof squadShowcaseChars !== 'undefined' && squadShowcaseChars.length >= 3) ? -0.45 : 0;
         camera.position.set(xShift + Math.sin(nowSec * 0.35) * (isPortrait ? 0.9 : 1.2), 3.15 + sqExtraZ * 0.14, zDist);
         camera.lookAt(xShift, yLook, -0.2);
@@ -8398,7 +8795,8 @@
         }
       }
       const zoomDists = [9.4, 12.2, 15.6];
-      const dist = zoomDists[STATE.camZoomIdx] || 12.2;
+      const portraitDistMult = camera.aspect < 0.85 ? (1.0 + Math.min(0.28, (0.85 - camera.aspect) * 0.65)) : 1.0;
+      const dist = (zoomDists[STATE.camZoomIdx] || 12.2) * portraitDistMult;
       const horiz = Math.cos(STATE.cameraPitch) * dist, vert = Math.sin(STATE.cameraPitch) * dist + 2.1;
       camPos.set(me.pos.x + Math.sin(STATE.cameraYaw) * horiz, Math.max(me.pos.y + vert, 2.6), me.pos.z + Math.cos(STATE.cameraYaw) * horiz);
       const camFloor = getTerrainHeight(camPos.x, camPos.z);
@@ -8409,7 +8807,8 @@
         camera.position.y += (Math.random() - 0.5) * STATE.camShake;
         STATE.camShake = Math.max(0, STATE.camShake - dt * 1.4);
       }
-      const targetFov = me.dashTimer > 0 ? 63 : (STATE.camFovTarget || 56);
+      const portraitFovBoost = camera.aspect < 0.85 ? Math.min(18, (0.85 - camera.aspect) * 42) : 0;
+      const targetFov = (me.dashTimer > 0 ? 63 : (STATE.camFovTarget || 56)) + portraitFovBoost;
       if (Math.abs(camera.fov - targetFov) > 0.1) {
         camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 8);
         camera.updateProjectionMatrix();
@@ -8898,7 +9297,7 @@
       const mBtn = document.getElementById('set-music-btn');
       mBtn.textContent = PROFILE.musicOn ? 'مفعلة' : 'متوقفة';
       mBtn.classList.toggle('on', PROFILE.musicOn);
-      document.getElementById('quick-music-btn').textContent = PROFILE.musicOn ? '🎵 الموسيقى' : '🔇 صامت';
+      document.getElementById('quick-music-btn').textContent = window.innerWidth <= 540 ? (PROFILE.musicOn ? '🎵' : '🔇') : (PROFILE.musicOn ? '🎵 الموسيقى' : '🔇 صامت');
 
       const sBtn = document.getElementById('set-sfx-btn');
       sBtn.textContent = PROFILE.sfxOn ? 'مفعلة' : 'متوقفة';
@@ -9210,7 +9609,27 @@
       document.getElementById('results-screen').classList.remove('hidden');
     });
 
+    
+    function toggleGameFullscreen() {
+      try {
+        const doc = document;
+        const el = doc.documentElement;
+        if (!doc.fullscreenElement && !doc.webkitFullscreenElement) {
+          if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        } else {
+          if (doc.exitFullscreen) doc.exitFullscreen().catch(() => {});
+          else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+        }
+      } catch (e) {}
+    }
+    const _fsLobbyBtn = document.getElementById('quick-fs-btn');
+    if (_fsLobbyBtn) _fsLobbyBtn.addEventListener('click', toggleGameFullscreen);
+    const _fsHudBtn = document.getElementById('hud-fs-btn');
+    if (_fsHudBtn) _fsHudBtn.addEventListener('click', () => { toggleGameFullscreen(); const cm = document.getElementById('collapsible-menu'); if (cm) cm.classList.add('hidden'); });
+
     document.getElementById('splash-start-btn').addEventListener('click', async () => {
+      try { if (window.innerWidth <= 900 && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } catch(e) {}
       Sound.init();
       Sound.pickup();
       CloudServer.init();
