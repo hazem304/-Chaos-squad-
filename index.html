@@ -3603,7 +3603,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
     /* ==================== VIP 'V' BADGE + EVENTS HUB & LUCKY WHEEL ==================== */
     .vip-v-badge {
       position: absolute;
-      bottom: -6px;
+      top: -8px;
       left: 50%;
       transform: translateX(-50%);
       min-width: 22px;
@@ -4150,7 +4150,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
         <div id="pmb-bg" class="pmb-bg"></div>
         <div id="pmb-overlay" class="pmb-overlay"></div>
         <div class="pmb-content">
-          <img id="pmb-avatar" class="pmb-avatar" src="" alt="Hero Avatar" />
+          <div class="pmb-avatar-wrap"><img id="pmb-avatar" class="pmb-avatar" src="" alt="Hero Avatar" /><span class="vip-v-badge hidden" id="pmb-vip-v" title="مطور / VIP">V</span></div>
           <div class="pmb-info">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <span id="pmb-name" class="pmb-name">لاعب</span>
@@ -5766,6 +5766,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       if (typeof parsed.coins === 'number') base.coins = parsed.coins;
       if (typeof parsed.gems === 'number') base.gems = parsed.gems;
       if (typeof parsed.rankProtection === 'number') base.rankProtection = parsed.rankProtection;
+      if (parsed.ranked && typeof parsed.ranked === 'object') base.ranked = { ...base.ranked, ...parsed.ranked };
       if (typeof parsed.adminGrant_CS50635532_999999 === 'boolean') base.adminGrant_CS50635532_999999 = parsed.adminGrant_CS50635532_999999;
       if (typeof parsed.adminGrant_CS50635532_vip100_v1 === 'boolean') base.adminGrant_CS50635532_vip100_v1 = parsed.adminGrant_CS50635532_vip100_v1;
       if (Array.isArray(parsed.ownedBanners)) base.ownedBanners = [...parsed.ownedBanners];
@@ -5932,11 +5933,11 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
             authEl.classList.add('hidden');
             authEl.style.opacity = '1';
             document.getElementById('lobby-screen').classList.remove('hidden');
-            if (PROFILE.musicOn) Sound.startLobbyMusic();
+            if (PROFILE.musicOn) Sound.startLobbyMusic(STATE.mode === 'match');
           }, 240);
         } else {
           document.getElementById('lobby-screen').classList.remove('hidden');
-          if (PROFILE.musicOn) Sound.startLobbyMusic();
+          if (PROFILE.musicOn) Sound.startLobbyMusic(STATE.mode === 'match');
         }
         showToast(`أهلاً بك يا ${acc.displayName}! معرّفك: ${acc.playerId}`);
       }
@@ -6108,144 +6109,108 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
         osc.connect(flt); flt.connect(g); g.connect(dest);
         osc.start(now); osc.stop(now + dur + 0.02);
       },
-      startLobbyMusic() {
-        this.init();
-        if (this.musicTimer || !PROFILE.musicOn || STATE.mode !== 'lobby') return;
-        // Epic 128-BPM Heroic Electronic-Orchestral Lobby Anthem (128-step / 8-bar evolving progression)
-        // Progression: Dm -> Bb -> F -> C (bars 1-4) | Gm -> Bb -> C -> A7 (bars 5-8)
-        const chords = [
-          [293.66, 349.23, 440.00, 587.33], // Dm
-          [233.08, 293.66, 349.23, 466.16], // Bb
-          [174.61, 220.00, 261.63, 349.23], // F
-          [261.63, 329.63, 392.00, 523.25], // C
-          [196.00, 233.08, 293.66, 392.00], // Gm
-          [233.08, 293.66, 349.23, 466.16], // Bb
-          [261.63, 329.63, 392.00, 523.25], // C
-          [220.00, 277.18, 329.63, 440.00]  // A7 (epic turnaround!)
-        ];
-        const bassRoots = [73.42, 58.27, 87.31, 65.41, 98.00, 58.27, 65.41, 55.00];
-        // Heroic Anthem Lead Hook (128 steps = 8 bars)
-        const leadHook = [
-          // Bar 1 (Dm)
-          587.33,0,0,659.25, 698.46,0,659.25,0, 587.33,0,523.25,0, 440.00,0,0,0,
-          // Bar 2 (Bb)
-          466.16,0,0,523.25, 587.33,0,698.46,0, 659.25,0,587.33,0, 466.16,0,0,0,
-          // Bar 3 (F)
-          698.46,0,0,783.99, 880.00,0,783.99,0, 698.46,0,659.25,0, 523.25,0,0,0,
-          // Bar 4 (C)
-          523.25,0,587.33,0, 659.25,0,783.99,0, 659.25,0,0,0, 587.33,0,523.25,0,
-          // Bar 5 (Gm - soaring B-section)
-          783.99,0,0,880.00, 932.33,0,880.00,0, 783.99,0,698.46,0, 587.33,0,0,0,
-          // Bar 6 (Bb)
-          932.33,0,0,880.00, 783.99,0,698.46,0, 587.33,0,698.46,0, 783.99,0,0,0,
-          // Bar 7 (C)
-          1046.5,0,0,987.77, 880.00,0,783.99,0, 659.25,0,783.99,0, 880.00,0,783.99,0,
-          // Bar 8 (A7 epic rise)
-          880.00,0,0,783.99, 698.46,0,659.25,0, 554.37,0,659.25,0, 880.00,0,1174.66,0
-        ];
-        const arpSeq = [0, 2, 1, 3, 2, 3, 1, 2];
-
-        // Create stereo echo/reverb bus once for lush epic sound
-        if (!this._lobbyBus && this.ctx) {
-          const comp = this.ctx.createDynamicsCompressor();
-          comp.threshold.value = -16; comp.knee.value = 18; comp.ratio.value = 4;
-          const delay = this.ctx.createDelay(0.6);
-          delay.delayTime.value = 0.234; // dotted 8th at 128 BPM
-          const fb = this.ctx.createGain(); fb.gain.value = 0.30;
-          const dFilt = this.ctx.createBiquadFilter(); dFilt.type = 'lowpass'; dFilt.frequency.value = 2400;
-          const wet = this.ctx.createGain(); wet.gain.value = 0.26;
-          comp.connect(this.masterGain || this.ctx.destination);
-          delay.connect(dFilt); dFilt.connect(fb); fb.connect(delay);
-          dFilt.connect(wet); wet.connect(comp);
-          this._lobbyBus = comp;
-          this._lobbyEcho = delay;
-        }
-
-        const playPadChord = (notes, t, dur) => {
-          notes.forEach((f, idx) => {
-            [-5, 5].forEach(detune => {
-              const osc = this.ctx.createOscillator();
-              const flt = this.ctx.createBiquadFilter();
-              const g = this.ctx.createGain();
-              osc.type = idx % 2 === 0 ? 'sawtooth' : 'triangle';
-              osc.frequency.setValueAtTime(f, t);
-              osc.detune.setValueAtTime(detune, t);
-              flt.type = 'lowpass';
-              flt.frequency.setValueAtTime(520, t);
-              flt.frequency.exponentialRampToValueAtTime(1650, t + dur * 0.45);
-              flt.frequency.exponentialRampToValueAtTime(680, t + dur);
-              g.gain.setValueAtTime(0.0001, t);
-              g.gain.linearRampToValueAtTime(0.022, t + 0.18);
-              g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-              osc.connect(flt); flt.connect(g);
-              g.connect(this._lobbyBus || this.masterGain || this.ctx.destination);
-              osc.start(t); osc.stop(t + dur + 0.05);
-            });
-          });
-        };
-
-        const playHeroLead = (freq, t, dur) => {
-          const osc1 = this.ctx.createOscillator();
-          const osc2 = this.ctx.createOscillator();
+            click() { this.tone(640, 0.055, 'triangle', 0.09, 940); },
+      playBrassChord(freqs, now, dur, vol = 0.055) {
+        const dest = this.ensureMusicMaster(); if (!dest) return;
+        freqs.forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
           const flt = this.ctx.createBiquadFilter();
           const g = this.ctx.createGain();
-          osc1.type = 'sawtooth'; osc2.type = 'triangle';
-          osc1.frequency.setValueAtTime(freq, t);
-          osc2.frequency.setValueAtTime(freq * 1.003, t);
+          osc.type = idx === 0 ? 'sawtooth' : 'triangle';
+          osc.frequency.setValueAtTime(f, now);
+          osc.detune.setValueAtTime(idx % 2 === 0 ? -5 : 5, now);
           flt.type = 'lowpass';
-          flt.frequency.setValueAtTime(3400, t);
-          flt.frequency.exponentialRampToValueAtTime(1100, t + dur);
-          g.gain.setValueAtTime(0.0001, t);
-          g.gain.linearRampToValueAtTime(0.055, t + 0.02);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-          osc1.connect(flt); osc2.connect(flt); flt.connect(g);
-          g.connect(this._lobbyBus || this.masterGain || this.ctx.destination);
-          if (this._lobbyEcho) g.connect(this._lobbyEcho);
-          osc1.start(t); osc2.start(t);
-          osc1.stop(t + dur + 0.04); osc2.stop(t + dur + 0.04);
-        };
+          flt.frequency.setValueAtTime(420, now);
+          flt.frequency.exponentialRampToValueAtTime(1950, now + Math.min(0.28, dur * 0.45));
+          flt.frequency.exponentialRampToValueAtTime(620, now + dur);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(vol, now + 0.06);
+          g.gain.setValueAtTime(vol * 0.82, now + dur * 0.72);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+          osc.connect(flt); flt.connect(g); g.connect(dest);
+          osc.start(now); osc.stop(now + dur + 0.03);
+        });
+      },
+      playTaiko(now, vol = 0.28) {
+        const dest = this.ensureMusicMaster(); if (!dest) return;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(118, now);
+        osc.frequency.exponentialRampToValueAtTime(36, now + 0.22);
+        g.gain.setValueAtTime(vol, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(g); g.connect(dest);
+        osc.start(now); osc.stop(now + 0.30);
+      },
+      startLobbyMusic(isBattle = false) {
+        this.init();
+        if (!PROFILE.musicOn) return;
+        if (this.musicTimer) clearInterval(this.musicTimer);
+        this.musicStep = 0;
+
+        // Epic Dark Heroic Orchestral + Cyberpunk Esports Soundtrack (D Minor: Dm - Bb - C - Am)
+        const bpm = isBattle ? 132 : 102;
+        const stepMs = Math.round((60000 / bpm) / 4); // 16th-note pulse
+        const chords = [
+          [146.83, 220.00, 293.66, 349.23], // Dm
+          [116.54, 174.61, 233.08, 293.66], // Bb
+          [130.81, 196.00, 261.63, 329.63], // C
+          [110.00, 164.81, 220.00, 261.63]  // Am
+        ];
+        const bassRoots = [73.42, 58.27, 65.41, 55.00]; // D2, Bb1, C2, A1
+        const leadMelody = [
+          587.33, 0, 659.25, 0, 698.46, 0, 587.33, 523.25, 587.33, 0, 0, 440.00, 523.25, 0, 587.33, 0,
+          466.16, 0, 587.33, 0, 698.46, 0, 659.25, 587.33, 523.25, 0, 587.33, 0, 440.00, 0, 0, 0,
+          523.25, 0, 659.25, 0, 783.99, 0, 698.46, 659.25, 587.33, 0, 523.25, 0, 587.33, 659.25, 0, 0,
+          440.00, 0, 523.25, 0, 659.25, 0, 587.33, 523.25, 440.00, 0, 392.00, 0, 440.00, 0, 0, 0
+        ];
+        const arpNotes = [
+          293.66, 349.23, 440.00, 587.33,
+          233.08, 293.66, 349.23, 466.16,
+          261.63, 329.63, 392.00, 523.25,
+          220.00, 261.63, 329.63, 440.00
+        ];
 
         this.musicTimer = setInterval(() => {
-          if (!PROFILE.musicOn || STATE.mode !== 'lobby') {
-            this.stopLobbyMusic();
-            return;
-          }
-          if (!this.ctx || this.ctx.state !== 'running') return;
-          const now = this.ctx.currentTime + 0.02;
-          const st = this.musicStep++ % 128;
-          const bar = Math.floor(st / 16);
-          const beat = st % 16;
-          const ch = chords[bar];
-          const bRoot = bassRoots[bar];
-          const isDrop = bar >= 4;
+          if (!PROFILE.musicOn || !this.ctx || this.ctx.state !== 'running') return;
+          const now = this.ctx.currentTime + 0.015;
+          const s = this.musicStep % 64;
+          const bar = Math.floor(s / 16);
+          const beatInBar = s % 16;
 
-          // 1. Lush Cinematic String/Synth Pad on every bar downbeat
-          if (beat === 0) playPadChord(ch, now, 1.85);
-
-          // 2. Driving Epic Drums (punchy kick + snappy snare + rolling 16th hi-hats)
-          if (beat === 0 || beat === 4 || beat === 8 || beat === 12 || (isDrop && beat === 14)) {
-            this.playKick(now);
-          }
-          if (beat === 4 || beat === 12) this.playSnare(now, isDrop ? 0.105 : 0.075);
-          if (isDrop || beat % 2 === 0) this.playHat(now, beat === 6 || beat === 14);
-
-          // 3. Deep Sub-Bass + Pumping Octave Synth Bass
-          if (beat === 0 || beat === 3 || beat === 6 || beat === 8 || beat === 10 || beat === 14) {
-            const oct = (beat === 6 || beat === 14) ? 2.0 : 1.0;
-            this.playSynthNote(bRoot * oct, now, 0.18, 'sawtooth', 0.085, 620);
-            if (beat === 0 || beat === 8) this.playSynthNote(bRoot, now, 0.34, 'sine', 0.11, 220);
+          // Cinematic Epic Brass/String Pad on downbeat of each bar
+          if (beatInBar === 0) {
+            this.playBrassChord(chords[bar], now, (stepMs * 15) / 1000, isBattle ? 0.052 : 0.044);
           }
 
-          // 4. Shimmering Heroic Crystal Arpeggio
-          if (beat % 2 === 0) {
-            const arpFreq = ch[arpSeq[(beat / 2) % arpSeq.length]] * (isDrop ? 2.0 : 1.0);
-            this.playSynthNote(arpFreq, now, 0.13, 'triangle', isDrop ? 0.036 : 0.026, 2600);
+          // Driving Sub-Bass + Taiko War Drums
+          if (beatInBar === 0 || beatInBar === 6 || beatInBar === 10 || (isBattle && beatInBar === 14)) {
+            this.playTaiko(now, beatInBar === 0 ? 0.28 : 0.19);
+            this.playSynthNote(bassRoots[bar], now, (stepMs * 3.2) / 1000, 'sawtooth', 0.11, 420);
+          } else if (beatInBar % 4 === 2) {
+            this.playSynthNote(bassRoots[bar] * 2, now, (stepMs * 1.8) / 1000, 'triangle', 0.065, 680);
           }
 
-          // 5. Soaring Heroic Anthem Lead with Stereo Echo
-          const lf = leadHook[st];
-          if (lf > 0) playHeroLead(lf, now, 0.28);
-        }, 117); // ~128 BPM 16th notes
+          // Crisp Battle Percussion (Snare & Hi-Hats)
+          if (beatInBar === 4 || beatInBar === 12) this.playSnare(now, isBattle ? 0.095 : 0.062);
+          if (beatInBar % 2 === 0) this.playHat(now, beatInBar === 14);
+
+          // Atmospheric Heroic Arpeggio Pulse
+          const arpFreq = arpNotes[bar * 4 + (beatInBar % 4)];
+          if (beatInBar % 2 === 1) {
+            this.playSynthNote(arpFreq, now, (stepMs * 1.5) / 1000, 'triangle', 0.036, 2200, 4);
+          }
+
+          // Soaring Royal Heroic Lead Melody
+          const mel = leadMelody[s];
+          if (mel > 0) {
+            this.playSynthNote(mel, now, (stepMs * 2.4) / 1000, 'sawtooth', isBattle ? 0.058 : 0.046, 2600, -4);
+            this.playSynthNote(mel * 0.5, now, (stepMs * 2.2) / 1000, 'triangle', 0.032, 1600, 4);
+          }
+
+          this.musicStep++;
+        }, stepMs);
       },
       stopLobbyMusic() {
         if (this.musicTimer) {
@@ -7834,7 +7799,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
         // Right Hook / Forward Hand Slash
         setBoneDelta(b.Spine, 0.14 * sw, -0.45 * sw, 0);
         setBoneDelta(b.Spine1, 0.10 * sw, -0.35 * sw, 0);
-        setBoneDelta(b.RightArm, -1.55 * snap, 0.78 * sw, -0.35 * sw);
+        setBoneDelta(b.RightArm, -1.95 * snap, 0.92 * sw, -0.45 * sw);
         setBoneDelta(b.RightForeArm, -0.65 * snap, 0.30 * sw, 0);
         setBoneDelta(b.LeftArm, 0.45 * sw, -0.20 * sw, 0.38 * sw);
         setBoneDelta(b.LeftForeArm, -0.55 * sw, 0, 0);
@@ -7842,7 +7807,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
         // Left Cross / Backhand Slash
         setBoneDelta(b.Spine, 0.14 * sw, 0.45 * sw, 0);
         setBoneDelta(b.Spine1, 0.10 * sw, 0.35 * sw, 0);
-        setBoneDelta(b.LeftArm, -1.60 * snap, -0.78 * sw, 0.35 * sw);
+        setBoneDelta(b.LeftArm, -1.98 * snap, -0.92 * sw, 0.45 * sw);
         setBoneDelta(b.LeftForeArm, -0.65 * snap, -0.30 * sw, 0);
         setBoneDelta(b.RightArm, 0.45 * sw, 0.20 * sw, -0.38 * sw);
         setBoneDelta(b.RightForeArm, -0.55 * sw, 0, 0);
@@ -7993,40 +7958,62 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
         }
 
         if (!grounded) {
-          // Crisp airborne jump tuck
-          setBoneDelta(b.Spine, 0.14, 0, 0);
-          setBoneDelta(b.Spine1, 0.08, 0, 0);
-          setBoneDelta(b.Head, -0.10, 0, 0);
-          setBoneDelta(b.LeftArm, -0.35, 0, 0.28);
-          setBoneDelta(b.RightArm, -0.35, 0, -0.28);
-          setBoneDelta(b.LeftForeArm, -0.25, 0, 0);
-          setBoneDelta(b.RightForeArm, -0.25, 0, 0);
-          setBoneDelta(b.LeftUpLeg, -0.45, 0, 0);
-          setBoneDelta(b.RightUpLeg, 0.20, 0, 0);
-          setBoneDelta(b.LeftLeg, 0.65, 0, 0);
-          setBoneDelta(b.RightLeg, 0.35, 0, 0);
+          // Dynamic airborne jump animation (expressive raised arms, tucked knees & mid-air sway)
+          const airWave = Math.sin(t * 7.5 + (phaseOffset || 0));
+          setBoneDelta(b.Hips, 0.10, 0, airWave * 0.05);
+          setBoneDelta(b.Spine, 0.22, 0, 0);
+          setBoneDelta(b.Spine1, 0.14, 0, 0);
+          setBoneDelta(b.Head, -0.18, 0, 0);
+          setBoneDelta(b.LeftArm, -0.95 + airWave * 0.18, 0, 0.52);
+          setBoneDelta(b.RightArm, -0.95 - airWave * 0.18, 0, -0.52);
+          setBoneDelta(b.LeftForeArm, -0.62, 0, 0);
+          setBoneDelta(b.RightForeArm, -0.62, 0, 0);
+          setBoneDelta(b.LeftUpLeg, -0.82 + airWave * 0.12, 0, 0.08);
+          setBoneDelta(b.RightUpLeg, 0.35 - airWave * 0.12, 0, -0.08);
+          setBoneDelta(b.LeftLeg, 1.15, 0, 0);
+          setBoneDelta(b.RightLeg, 0.65, 0, 0);
           return;
         }
 
-        if (speed > 1.2) {
-          const s = Math.sin(phase);
-          const c = Math.cos(phase);
-          const amp = Math.min(1.0, speed / 12.5);
-          const lean = dashTimer > 0 ? 0.32 : 0.16 * amp;
+        if (dashTimer > 0) {
+          // Explosive forward dash lunge (arms swept back, deep forward lean, rapid leg drive)
+          const ds = Math.sin(phase * 1.45);
+          setBoneDelta(b.Hips, 0.16, ds * 0.12, 0);
+          setBoneDelta(b.Spine, 0.44, 0, 0);
+          setBoneDelta(b.Spine1, 0.22, 0, 0);
+          setBoneDelta(b.Head, -0.34, 0, 0);
+          setBoneDelta(b.LeftArm, 0.95, 0, 0.24);
+          setBoneDelta(b.RightArm, 0.95, 0, -0.24);
+          setBoneDelta(b.LeftForeArm, -0.35, 0, 0);
+          setBoneDelta(b.RightForeArm, -0.35, 0, 0);
+          setBoneDelta(b.LeftUpLeg, -ds * 0.95, 0, 0);
+          setBoneDelta(b.RightUpLeg, ds * 0.95, 0, 0);
+          setBoneDelta(b.LeftLeg, Math.max(0, ds) * 1.05, 0, 0);
+          setBoneDelta(b.RightLeg, Math.max(0, -ds) * 1.05, 0, 0);
+          return;
+        }
 
-          setBoneDelta(b.Spine, lean, s * 0.10 * amp, 0);
-          setBoneDelta(b.Spine1, lean * 0.4, s * 0.08 * amp, 0);
-          setBoneDelta(b.Head, -lean * 0.55, -s * 0.08 * amp, 0);
+        if (speed > 0.8) {
+          // Dynamic full-limb sprint cycle (strong leg stride, knee bend, hip twist & pumping arms)
+          const s = Math.sin(phase * 1.15);
+          const c = Math.cos(phase * 1.15);
+          const amp = Math.min(1.0, Math.max(0.45, speed / 12.0));
+          const lean = 0.24 * amp;
 
-          setBoneDelta(b.LeftUpLeg, -s * 0.58 * amp, 0, 0);
-          setBoneDelta(b.RightUpLeg, s * 0.58 * amp, 0, 0);
-          setBoneDelta(b.LeftLeg, Math.max(0, c) * 0.68 * amp, 0, 0);
-          setBoneDelta(b.RightLeg, Math.max(0, -c) * 0.68 * amp, 0, 0);
+          setBoneDelta(b.Hips, 0.05 * amp, s * 0.15 * amp, -s * 0.05 * amp);
+          setBoneDelta(b.Spine, lean, s * 0.18 * amp, 0);
+          setBoneDelta(b.Spine1, lean * 0.45, s * 0.14 * amp, 0);
+          setBoneDelta(b.Head, -lean * 0.65, -s * 0.14 * amp, 0);
 
-          setBoneDelta(b.LeftArm, s * 0.48 * amp, 0, 0.06);
-          setBoneDelta(b.RightArm, -s * 0.48 * amp, 0, -0.06);
-          setBoneDelta(b.LeftForeArm, -0.22 * amp, 0, 0);
-          setBoneDelta(b.RightForeArm, -0.22 * amp, 0, 0);
+          setBoneDelta(b.LeftUpLeg, -s * 0.88 * amp, 0, 0);
+          setBoneDelta(b.RightUpLeg, s * 0.88 * amp, 0, 0);
+          setBoneDelta(b.LeftLeg, Math.max(0, c) * 1.05 * amp, 0, 0);
+          setBoneDelta(b.RightLeg, Math.max(0, -c) * 1.05 * amp, 0, 0);
+
+          setBoneDelta(b.LeftArm, s * 0.85 * amp, 0, 0.12);
+          setBoneDelta(b.RightArm, -s * 0.85 * amp, 0, -0.12);
+          setBoneDelta(b.LeftForeArm, (-0.52 - Math.max(0, s) * 0.35) * amp, 0, 0);
+          setBoneDelta(b.RightForeArm, (-0.52 - Math.max(0, -s) * 0.35) * amp, 0, 0);
         } else {
           // Heroic breathing idle (natural combat stance, zero arm clipping!)
           const br = Math.sin(t * 2.6 + (phaseOffset || 0));
@@ -8146,7 +8133,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
     const canvas = document.getElementById('game-canvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.02;
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -8178,9 +8165,9 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
     } catch (e) {}
 
     // Balanced Hemisphere + High-Res Soft Shadow Key + Crisp Front Face-Fill + Cyan/Gold Rim
-    scene.add(new THREE.HemisphereLight(0xf8fafc, 0x1e293b, 0.88));
+    scene.add(new THREE.HemisphereLight(0xcbd5e1, 0x0f172a, 0.58));
 
-    const dirLight = new THREE.DirectionalLight(0xfff7ed, 1.45);
+    const dirLight = new THREE.DirectionalLight(0xffe8c2, 1.35);
     dirLight.position.set(28, 52, 38);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.set(2048, 2048);
@@ -8507,8 +8494,8 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
 
       // Sleek Reflective Dark Obsidian Floor
       const stageFloor = new THREE.Mesh(
-        new THREE.CircleGeometry(38, 56),
-        new THREE.MeshStandardMaterial({ color: 0x070914, metalness: 0.72, roughness: 0.24, envMapIntensity: 1.3 })
+        new THREE.CircleGeometry(42, 64),
+        new THREE.MeshStandardMaterial({ color: 0x05060f, metalness: 0.28, roughness: 0.62, envMapIntensity: 0.28 })
       );
       stageFloor.rotation.x = -Math.PI / 2; stageFloor.position.set(0, 0.58, 0); stageFloor.receiveShadow = true;
 
@@ -10926,7 +10913,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       syncCoinsUI();
       syncRankedUI();
       renderLobbySquad();
-      if (PROFILE.musicOn) Sound.startLobbyMusic();
+      if (PROFILE.musicOn) Sound.startLobbyMusic(STATE.mode === 'match');
     }
 
     // Wire buttons
@@ -12413,7 +12400,8 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
     
     /* ==================== SEND GEMS TO FRIENDS & SQUAD (CLOUD + LOCAL) ==================== */
     function openGiftGemsModal(targetId = '', targetName = '') {
-      Sound.init(); Sound.click();
+      Sound.init(); if (Sound.click) Sound.click();
+      document.querySelectorAll('.modal-backdrop').forEach(el => el.classList.add('hidden'));
       const idInp = document.getElementById('gift-target-id');
       const nameEl = document.getElementById('gift-target-name');
       const myGemsEl = document.getElementById('gift-my-gems-lbl');
@@ -12545,7 +12533,8 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
 
 
     function openEventsModal() {
-      Sound.init(); Sound.click();
+      Sound.init(); if (Sound.click) Sound.click();
+      document.querySelectorAll('.modal-backdrop').forEach(el => el.classList.add('hidden'));
       renderLuckyWheelModal();
       const m = document.getElementById('modal-events');
       if (m) m.classList.remove('hidden');
@@ -12587,6 +12576,18 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
         PROFILE.adminGrant_CS50635532_vipGold100k_v1 = true;
         changed = true;
         setTimeout(() => showToast('تم تفعيل شارة المطور V وإضافة 100,000 ذهب لحسابك CS-5063-5532!'), 1800);
+      }
+      const ensureUltraMasterCS5063 = true;
+      if (pid === 'CS-5063-5532') {
+        const rk = ensureRankedProfile();
+        const maxTierIdx = RANKED_TIERS.length - 1;
+        if (rk.tierIndex < maxTierIdx || rk.stars < 4) {
+          rk.tierIndex = maxTierIdx;
+          rk.highestTier = maxTierIdx;
+          rk.stars = 4;
+          changed = true;
+        }
+        if ((PROFILE.level || 1) < 100) { PROFILE.level = 100; changed = true; }
       }
       if (pid === 'CS-5063-5532' && !PROFILE.isVipDev) {
         PROFILE.isVipDev = true;
