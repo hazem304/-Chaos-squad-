@@ -3902,6 +3902,74 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
     }
     .wheel-prize-name { font-size: 11.5px !important; }
 
+  
+    /* ==================== AAA ANIMATED RANKED TIER EMBLEMS ==================== */
+    .rank-svg-badge {
+      width: 44px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .rank-svg-badge svg { width: 100%; height: 100%; display: block; }
+    @keyframes rankPulseGold {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(251,191,36,0.65)); transform: scale(1); }
+      50% { filter: drop-shadow(0 0 14px rgba(254,240,138,0.95)); transform: scale(1.04); }
+    }
+    @keyframes rankShimmerCyan {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(56,189,248,0.7)); }
+      50% { filter: drop-shadow(0 0 16px rgba(186,230,253,1)); }
+    }
+    @keyframes rankAuraViolet {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(168,85,247,0.8)); transform: translateY(0); }
+      50% { filter: drop-shadow(0 0 18px rgba(216,180,254,1)); transform: translateY(-1.5px); }
+    }
+    @keyframes rankFlameCrimson {
+      0%, 100% { filter: drop-shadow(0 0 9px rgba(244,63,94,0.85)); transform: scale(1); }
+      50% { filter: drop-shadow(0 0 20px rgba(251,113,133,1)) drop-shadow(0 0 8px rgba(251,191,36,0.8)); transform: scale(1.06); }
+    }
+    @keyframes rankUltraMythic {
+      0% { filter: drop-shadow(0 0 10px rgba(251,191,36,0.95)) drop-shadow(0 0 18px rgba(168,85,247,0.85)); transform: scale(1) rotate(0deg); }
+      50% { filter: drop-shadow(0 0 18px rgba(254,240,138,1)) drop-shadow(0 0 28px rgba(192,132,252,1)); transform: scale(1.08) rotate(0deg); }
+      100% { filter: drop-shadow(0 0 10px rgba(251,191,36,0.95)) drop-shadow(0 0 18px rgba(168,85,247,0.85)); transform: scale(1) rotate(0deg); }
+    }
+    @keyframes rankHaloSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .rank-tier-bronze svg { filter: drop-shadow(0 2px 6px rgba(180,83,9,0.55)); }
+    .rank-tier-silver svg { filter: drop-shadow(0 2px 8px rgba(226,232,240,0.6)); }
+    .rank-tier-gold svg { animation: rankPulseGold 2.6s ease-in-out infinite; }
+    .rank-tier-platinum svg { animation: rankShimmerCyan 2.2s ease-in-out infinite; }
+    .rank-tier-hero svg { animation: rankAuraViolet 2.4s ease-in-out infinite; }
+    .rank-tier-master svg { animation: rankFlameCrimson 1.9s ease-in-out infinite; }
+    .rank-tier-ultra_master {
+      position: relative;
+    }
+    .rank-tier-ultra_master::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, transparent, rgba(251,191,36,0.75), rgba(168,85,247,0.8), transparent 65%);
+      animation: rankHaloSpin 3.6s linear infinite;
+      z-index: 0;
+      opacity: 0.72;
+      filter: blur(2px);
+    }
+    .rank-tier-ultra_master svg {
+      position: relative;
+      z-index: 1;
+      animation: rankUltraMythic 2.1s ease-in-out infinite;
+    }
+    /* Ensure combat buttons are always above canvas & never lag */
+    .combat-actions-cluster, #combat-hud button {
+      touch-action: none !important;
+      z-index: 65 !important;
+    }
+
   </style>
 
 
@@ -5059,13 +5127,61 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
     };
 
     const RANK_BADGE_SVGS = {
-      bronze:       `<span class="rank-svg-badge"><svg viewBox="0 0 36 36" fill="none"><path d="M18 3l12 5v9c0 7.5-5 13.5-12 16C11 30.5 6 24.5 6 17V8l12-5z" fill="#92400e" stroke="#f59e0b" stroke-width="2"/><path d="M18 10l4 7-4 6-4-6 4-7z" fill="#fbbf24"/></svg></span>`,
-      silver:       `<span class="rank-svg-badge"><svg viewBox="0 0 36 36" fill="none"><path d="M18 3l12 5v9c0 7.5-5 13.5-12 16C11 30.5 6 24.5 6 17V8l12-5z" fill="#475569" stroke="#e2e8f0" stroke-width="2"/><polygon points="18,9 23,18 18,26 13,18" fill="#f8fafc"/></svg></span>`,
-      gold:         `<span class="rank-svg-badge"><svg viewBox="0 0 36 36" fill="none"><path d="M18 2.5l13 5.5v9.5c0 7.8-5.3 13.8-13 16-7.7-2.2-13-8.2-13-16V8l13-5.5z" fill="#b45309" stroke="#fde047" stroke-width="2.2"/><polygon points="18,8 21,14.5 28,15.3 22.8,20 24.2,27 18,23.5 11.8,27 13.2,20 8,15.3 15,14.5" fill="#fef08a"/></svg></span>`,
-      platinum:     `<span class="rank-svg-badge"><svg viewBox="0 0 36 36" fill="none"><path d="M18 2.5l13 5.5v9.5c0 7.8-5.3 13.8-13 16-7.7-2.2-13-8.2-13-16V8l13-5.5z" fill="#0369a1" stroke="#7dd3fc" stroke-width="2.2"/><polygon points="18,7 26,17 18,28 10,17" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/></svg></span>`,
-      hero:         `<span class="rank-svg-badge"><svg viewBox="0 0 36 36" fill="none"><path d="M18 2l13 6v9.5c0 7.8-5.3 13.8-13 16-7.7-2.2-13-8.2-13-16V8l13-6z" fill="#581c87" stroke="#d8b4fe" stroke-width="2.2"/><path d="M9 15l9-6 9 6-4 4 2 7-7-4-7 4 2-7-4-4z" fill="#c084fc" stroke="#f3e8ff" stroke-width="1.2"/></svg></span>`,
-      master:       `<span class="rank-svg-badge"><svg viewBox="0 0 36 36" fill="none"><path d="M18 2l13 6v9.5c0 7.8-5.3 13.8-13 16-7.7-2.2-13-8.2-13-16V8l13-6z" fill="#881337" stroke="#fda4af" stroke-width="2.2"/><path d="M9 22l2-10 4.5 4L18 9l2.5 7 4.5-4 2 10H9z" fill="#fb7185" stroke="#ffe4e6" stroke-width="1.3"/></svg></span>`,
-      ultra_master: `<span class="rank-svg-badge"><svg viewBox="0 0 36 36" fill="none"><defs><linearGradient id="gUM" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="45%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#a855f7"/></linearGradient></defs><path d="M18 1.5l14 6v10c0 8.2-5.6 14.5-14 17-8.4-2.5-14-8.8-14-17v-10l14-6z" fill="#1e1038" stroke="url(#gUM)" stroke-width="2.6"/><path d="M8.5 22.5l2.2-10.5 4.8 4.2L18 7.5l2.5 8.7 4.8-4.2 2.2 10.5H8.5z" fill="url(#gUM)" stroke="#fef9c3" stroke-width="1.3"/><circle cx="18" cy="17.5" r="2.3" fill="#fff"/></svg></span>`
+      bronze: `<span class="rank-svg-badge rank-tier-bronze"><svg viewBox="0 0 48 48" fill="none">
+        <defs><linearGradient id="rb1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f59e0b"/><stop offset="50%" stop-color="#b45309"/><stop offset="100%" stop-color="#451a03"/></linearGradient></defs>
+        <path d="M24 4L40 11V24C40 34 33 41 24 45C15 41 8 34 8 24V11L24 4Z" fill="url(#rb1)" stroke="#fbbf24" stroke-width="2.2"/>
+        <path d="M24 9L35 14V24C35 31 30 36 24 39C18 36 13 31 13 24V14L24 9Z" fill="#291206" stroke="#d97706" stroke-width="1.3"/>
+        <path d="M24 14L29 22L24 32L19 22L24 14Z" fill="#f59e0b" stroke="#fef3c7" stroke-width="1.2"/>
+      </svg></span>`,
+      silver: `<span class="rank-svg-badge rank-tier-silver"><svg viewBox="0 0 48 48" fill="none">
+        <defs><linearGradient id="rs1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f8fafc"/><stop offset="50%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#334155"/></linearGradient></defs>
+        <path d="M5 17L12 13L10 25L4 21L5 17Z" fill="#cbd5e1"/><path d="M43 17L36 13L38 25L44 21L43 17Z" fill="#cbd5e1"/>
+        <path d="M24 4L39 11V24C39 34 32 41 24 45C16 41 9 34 9 24V11L24 4Z" fill="url(#rs1)" stroke="#f1f5f9" stroke-width="2.2"/>
+        <path d="M24 10L34 15V24C34 30.5 29.5 35.5 24 38.5C18.5 35.5 14 30.5 14 24V15L24 10Z" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.3"/>
+        <polygon points="24,13 30,23 24,33 18,23" fill="#e2e8f0" stroke="#fff" stroke-width="1.2"/>
+      </svg></span>`,
+      gold: `<span class="rank-svg-badge rank-tier-gold"><svg viewBox="0 0 48 48" fill="none">
+        <defs><linearGradient id="rg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef9c3"/><stop offset="45%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#92400e"/></linearGradient></defs>
+        <path d="M3 16L12 10L11 26L4 22L3 16Z" fill="#fbbf24" stroke="#fef08a" stroke-width="1"/><path d="M45 16L36 10L37 26L44 22L45 16Z" fill="#fbbf24" stroke="#fef08a" stroke-width="1"/>
+        <path d="M24 3L39 10.5V24C39 34 32.5 41 24 45.5C15.5 41 9 34 9 24V10.5L24 3Z" fill="url(#rg1)" stroke="#fef08a" stroke-width="2.2"/>
+        <path d="M24 9.5L34 14.5V24C34 30.5 29.5 35.5 24 39C18.5 35.5 14 30.5 14 24V14.5L24 9.5Z" fill="#2a1604" stroke="#fbbf24" stroke-width="1.4"/>
+        <polygon points="24,12 27.5,20 35,21 29.5,26.5 31,34 24,30 17,34 18.5,26.5 13,21 20.5,20" fill="#fde047" stroke="#fffbeb" stroke-width="1.1"/>
+      </svg></span>`,
+      platinum: `<span class="rank-svg-badge rank-tier-platinum"><svg viewBox="0 0 48 48" fill="none">
+        <defs><linearGradient id="rp1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="45%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></linearGradient></defs>
+        <path d="M2 15L12 9L11 27L3 22L2 15Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.1"/><path d="M46 15L36 9L37 27L45 22L46 15Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.1"/>
+        <path d="M24 2.5L39.5 10.5V24C39.5 34.5 32.5 41.5 24 46C15.5 41.5 8.5 34.5 8.5 24V10.5L24 2.5Z" fill="url(#rp1)" stroke="#e0f2fe" stroke-width="2.2"/>
+        <path d="M24 9L34 14.5V24C34 31 29.5 36 24 39.5C18.5 36 14 31 14 24V14.5L24 9Z" fill="#082f49" stroke="#7dd3fc" stroke-width="1.4"/>
+        <polygon points="24,11 33,23 24,36 15,23" fill="#38bdf8" stroke="#f0f9ff" stroke-width="1.5"/>
+        <polygon points="24,16 28.5,23 24,30 19.5,23" fill="#e0f2fe"/>
+      </svg></span>`,
+      hero: `<span class="rank-svg-badge rank-tier-hero"><svg viewBox="0 0 48 48" fill="none">
+        <defs><linearGradient id="rh1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f3e8ff"/><stop offset="45%" stop-color="#a855f7"/><stop offset="100%" stop-color="#4c1d95"/></linearGradient></defs>
+        <path d="M1 13L13 8L12 28L3 24L1 13Z" fill="#9333ea" stroke="#e9d5ff" stroke-width="1.2"/><path d="M47 13L35 8L36 28L45 24L47 13Z" fill="#9333ea" stroke="#e9d5ff" stroke-width="1.2"/>
+        <path d="M24 2L40 10V24.5C40 35 32.8 42 24 46.5C15.2 42 8 35 8 24.5V10L24 2Z" fill="url(#rh1)" stroke="#f3e8ff" stroke-width="2.2"/>
+        <path d="M24 8.5L34.5 14V24C34.5 31 29.8 36.2 24 39.8C18.2 36.2 13.5 31 13.5 24V14L24 8.5Z" fill="#1e0b36" stroke="#c084fc" stroke-width="1.5"/>
+        <path d="M13 21L24 12L35 21L29.5 25L31.5 34L24 29L16.5 34L18.5 25L13 21Z" fill="#d8b4fe" stroke="#fff" stroke-width="1.2"/>
+      </svg></span>`,
+      master: `<span class="rank-svg-badge rank-tier-master"><svg viewBox="0 0 48 48" fill="none">
+        <defs><linearGradient id="rm1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="38%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#881337"/></linearGradient></defs>
+        <path d="M1 12L13 6L12 29L2 24L1 12Z" fill="#e11d48" stroke="#fde047" stroke-width="1.3"/><path d="M47 12L35 6L36 29L46 24L47 12Z" fill="#e11d48" stroke="#fde047" stroke-width="1.3"/>
+        <path d="M24 2L40.5 10V24.5C40.5 35.2 33 42.2 24 46.5C15 42.2 7.5 35.2 7.5 24.5V10L24 2Z" fill="url(#rm1)" stroke="#fef08a" stroke-width="2.3"/>
+        <path d="M24 8.5L35 14V24.5C35 31.5 30 36.5 24 40C18 36.5 13 31.5 13 24.5V14L24 8.5Z" fill="#2c0615" stroke="#fb7185" stroke-width="1.5"/>
+        <path d="M13 31L15.5 17L21 22.5L24 12.5L27 22.5L32.5 17L35 31H13Z" fill="#fde047" stroke="#fff1f2" stroke-width="1.3"/>
+        <circle cx="24" cy="24.5" r="2.8" fill="#f43f5e"/>
+      </svg></span>`,
+      ultra_master: `<span class="rank-svg-badge rank-tier-ultra_master"><svg viewBox="0 0 48 48" fill="none">
+        <defs>
+          <linearGradient id="rum1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef9c3"/><stop offset="38%" stop-color="#f59e0b"/><stop offset="72%" stop-color="#a855f7"/><stop offset="100%" stop-color="#f43f5e"/></linearGradient>
+          <linearGradient id="rum2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#d97706"/></linearGradient>
+        </defs>
+        <path d="M0.5 11L13 5L12 31L2 25L0.5 11Z" fill="url(#rum2)" stroke="#fef9c3" stroke-width="1.2"/>
+        <path d="M47.5 11L35 5L36 31L46 25L47.5 11Z" fill="url(#rum2)" stroke="#fef9c3" stroke-width="1.2"/>
+        <path d="M24 1.5L41 9.8V24.8C41 35.5 33.2 42.6 24 47C14.8 42.6 7 35.5 7 24.8V9.8L24 1.5Z" fill="#130926" stroke="url(#rum1)" stroke-width="2.8"/>
+        <path d="M24 7.5L35.5 13.5V24.5C35.5 32 30.2 37.2 24 41C17.8 37.2 12.5 32 12.5 24.5V13.5L24 7.5Z" fill="#1e0b3b" stroke="#fbbf24" stroke-width="1.4"/>
+        <path d="M12.5 31.5L15.2 16.5L20.8 22L24 11L27.2 22L32.8 16.5L35.5 31.5H12.5Z" fill="url(#rum1)" stroke="#fef9c3" stroke-width="1.4"/>
+        <polygon points="24,18.5 27.5,24 24,29.5 20.5,24" fill="#fff" stroke="#fde047" stroke-width="1"/>
+      </svg></span>`
     };
 
     function getRankBadgeHTML(tierId) {
@@ -5101,6 +5217,17 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
         glow: 'rgba(251,191,36,0.68)',
         grad: 'linear-gradient(125deg, rgba(46,16,101,0.34), rgba(15,23,42,0.42))',
         shimmer: true
+      },
+      banner_wheel_royal: {
+        id: 'banner_wheel_royal',
+        name: 'بنر عجلة الحظ الملكي',
+        sub: 'جائزة حدث عجلة الحظ الأسطورية',
+        rarity: 'mythic',
+        imgKey: 'banner_wheel_royal',
+        border: '#f59e0b',
+        glow: 'rgba(245,158,11,0.72)',
+        grad: 'linear-gradient(125deg, rgba(69,10,10,0.32), rgba(15,23,42,0.42))',
+        shimmer: true
       }
     };
 
@@ -5120,6 +5247,14 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
         rarity: 'mythic',
         imgKey: 'avatar_pass_paid',
         border: '#fbbf24'
+      },
+      avatar_wheel_royal: {
+        id: 'avatar_wheel_royal',
+        name: 'أفاتار عجلة الحظ الملكي',
+        sub: 'جائزة حدث عجلة الحظ الأسطورية',
+        rarity: 'mythic',
+        imgKey: 'avatar_wheel_royal',
+        border: '#f59e0b'
       }
     };
 
@@ -5933,7 +6068,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
         const pav = document.getElementById('pmb-avatar');
         if (pbg) pbg.style.backgroundImage = `url('${img}')`;
         if (pov) pov.style.background = banner.grad;
-        if (pav) { pav.src = img; pav.style.borderColor = banner.border; }
+        if (pav) { pav.src = avatarImg || img; pav.style.borderColor = banner.border; }
         const pn = document.getElementById('pmb-name');
         const pl = document.getElementById('pmb-level');
         const pt = document.getElementById('pmb-title');
@@ -6707,14 +6842,14 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
           }
           row.innerHTML = `
             <div style="display:flex;align-items:center;gap:10px;">
-              <span style="font-size:22px;">${t.icon}</span>
+              ${getRankBadgeHTML(t.id)}
               <div>
                 <div style="font-weight:900;color:${t.color};font-size:14px;">${t.name} ${isCur ? '<small style="color:#fde047;">(رتبتك الحالية)</small>' : ''}</div>
                 <div style="font-size:12px;">${starsHtml}</div>
               </div>
             </div>
             <div style="text-align:left;">
-              <div style="font-size:12px;font-weight:900;color:#fbbf24;">+${t.rewardCoins.toLocaleString()} 🪙</div>
+              <div style="font-size:12px;font-weight:900;color:#fbbf24;">+${t.rewardCoins.toLocaleString()} ${UI_ICONS.coin(14)}</div>
               <div style="font-size:10px;color:#94a3b8;">عند تخطي الرتبة</div>
             </div>
           `;
@@ -7425,7 +7560,22 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
         el.addEventListener('touchstart', trigger, { passive: false });
         el.addEventListener('pointerdown', trigger);
       };
-      bindBtn('cbtn-attack', () => players[0] && performCombatBasicAttack(players[0]));
+      bindBtn('cbtn-attack', () => {
+        input.attackBuffer = 0.24;
+        if (players[0]) performCombatBasicAttack(players[0]);
+      });
+      const _atkEl = document.getElementById('cbtn-attack');
+      if (_atkEl) {
+        const startHold = () => { input.attackHeld = true; input.attackBuffer = 0.24; if (players[0]) performCombatBasicAttack(players[0]); };
+        const endHold = () => { input.attackHeld = false; };
+        _atkEl.addEventListener('touchstart', startHold, { passive: true });
+        _atkEl.addEventListener('touchend', endHold, { passive: true });
+        _atkEl.addEventListener('touchcancel', endHold, { passive: true });
+        _atkEl.addEventListener('pointerdown', startHold);
+        _atkEl.addEventListener('pointerup', endHold);
+        _atkEl.addEventListener('pointercancel', endHold);
+        _atkEl.addEventListener('pointerleave', endHold);
+      }
       bindBtn('cbtn-skill1', () => { if (players[0]) { performCombatSkill1(players[0]); trackPassQuest('skills', 1); } });
       bindBtn('cbtn-skill2', () => { if (players[0]) { performCombatSkill2(players[0]); trackPassQuest('skills', 1); } });
       bindBtn('cbtn-ult',    () => { if (players[0]) { performCombatUltimate(players[0]); trackPassQuest('skills', 1); } });
@@ -8195,8 +8345,11 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
+    const _isMobileTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
     function applyGraphicsQuality() {
-      renderer.setPixelRatio(PROFILE.highGfx ? Math.min(window.devicePixelRatio || 1, 2.0) : 1.1);
+      const dpr = window.devicePixelRatio || 1;
+      const cap = _isMobileTouch ? (PROFILE.highGfx ? 1.25 : 0.95) : (PROFILE.highGfx ? 1.75 : 1.1);
+      renderer.setPixelRatio(Math.min(dpr, cap));
       renderer.shadowMap.enabled = PROFILE.highGfx;
     }
     applyGraphicsQuality();
@@ -8227,7 +8380,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
     const dirLight = new THREE.DirectionalLight(0xffe8c2, 0.92);
     dirLight.position.set(28, 52, 38);
     dirLight.castShadow = true;
-    dirLight.shadow.mapSize.set(2048, 2048);
+    dirLight.shadow.mapSize.set(_isMobileTouch ? 1024 : 2048, _isMobileTouch ? 1024 : 2048);
     dirLight.shadow.bias = -0.0004;
     dirLight.shadow.normalBias = 0.02;
     dirLight.shadow.camera.near = 10; dirLight.shadow.camera.far = 250;
@@ -9236,17 +9389,23 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
     const joyZone = document.getElementById('joystick-zone'), joyKnob = document.getElementById('joystick-knob');
     let joyTouchId = null; const JOY_MAX = 42;
 
-    function updateJoystick(cx, cy) {
+    let _joyCx = 0, _joyCy = 0;
+    function cacheJoyCenter() {
       const r = joyZone.getBoundingClientRect();
-      let dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2);
+      _joyCx = r.left + r.width / 2;
+      _joyCy = r.top + r.height / 2;
+    }
+    function updateJoystick(cx, cy) {
+      if (!_joyCx && !_joyCy) cacheJoyCenter();
+      let dx = cx - _joyCx, dy = cy - _joyCy;
       const dist = Math.hypot(dx, dy);
       if (dist > JOY_MAX) { dx = (dx / dist) * JOY_MAX; dy = (dy / dist) * JOY_MAX; }
-      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+      joyKnob.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
       const normD = Math.min(1, dist / JOY_MAX);
-      const dead = 0.08;
+      const dead = 0.04;
       if (normD < dead) { input.joyX = 0; input.joyY = 0; }
       else {
-        const curved = Math.pow((normD - dead) / (1 - dead), 1.15);
+        const curved = Math.pow((normD - dead) / (1 - dead), 0.85);
         input.joyX = (dx / (dist || 1)) * curved;
         input.joyY = (dy / (dist || 1)) * curved;
       }
@@ -9255,6 +9414,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
     joyZone.addEventListener('touchstart', e => {
       if (e.cancelable) e.preventDefault();
       e.stopPropagation(); Sound.init();
+      cacheJoyCenter();
       const t = e.changedTouches[0];
       if (t && joyTouchId === null) { joyTouchId = 't_' + t.identifier; updateJoystick(t.clientX, t.clientY); }
     }, { passive: false });
@@ -9955,6 +10115,13 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       if (isCombatMode()) {
         players.forEach(p => {
           if (p.attackCD > 0) p.attackCD = Math.max(0, p.attackCD - dt);
+          if (p.isMe) {
+            if (input.attackBuffer > 0) input.attackBuffer = Math.max(0, input.attackBuffer - dt);
+            if ((input.attackHeld || input.attackBuffer > 0) && p.alive && p.attackCD <= 0 && p.stunTimer <= 0) {
+              input.attackBuffer = 0;
+              performCombatBasicAttack(p);
+            }
+          }
           if (p.s1CD > 0) p.s1CD = Math.max(0, p.s1CD - dt);
           if (p.s2CD > 0) p.s2CD = Math.max(0, p.s2CD - dt);
           if (p.ultCD > 0) p.ultCD = Math.max(0, p.ultCD - dt);
@@ -10616,6 +10783,12 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
     function renderVaultGrid() {
       const ownedHeroes = (PROFILE.owned || []).filter(k => HEROES[k]);
       const ownedSkins = (PROFILE.ownedSkins || []).filter(id => SKINS[id]);
+      if (Array.isArray(PROFILE.luckyWheelClaimed)) {
+        if (!Array.isArray(PROFILE.ownedBanners)) PROFILE.ownedBanners = [];
+        if (!Array.isArray(PROFILE.ownedAvatars)) PROFILE.ownedAvatars = [];
+        if (PROFILE.luckyWheelClaimed.includes('lw_banner') && !PROFILE.ownedBanners.includes('banner_wheel_royal')) PROFILE.ownedBanners.push('banner_wheel_royal');
+        if (PROFILE.luckyWheelClaimed.includes('lw_avatar') && !PROFILE.ownedAvatars.includes('avatar_wheel_royal')) PROFILE.ownedAvatars.push('avatar_wheel_royal');
+      }
       const ownedBanners = (PROFILE.ownedBanners || []).filter(id => PASS_BANNERS[id]);
       const ownedAvatars = (PROFILE.ownedAvatars || []).filter(id => PASS_AVATARS[id]);
 
@@ -10808,7 +10981,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
           if (!owned) {
             btn.className = 'card-action-btn';
             btn.disabled = true;
-            btn.textContent = 'مغلق — يُفتح من Chaos Pass';
+            btn.textContent = (pb.id.includes('wheel') ? 'مغلق — يُفتح من عجلة الحظ' : 'مغلق — يُفتح من Chaos Pass');
           } else if (eq) {
             btn.className = 'card-action-btn btn-equipped';
             btn.textContent = '✓ مُفعّل على ملفك';
@@ -10866,7 +11039,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
           if (!owned) {
             btn.className = 'card-action-btn';
             btn.disabled = true;
-            btn.textContent = 'مغلق — يُفتح من Chaos Pass';
+            btn.textContent = (pa.id.includes('wheel') ? 'مغلق — يُفتح من عجلة الحظ' : 'مغلق — يُفتح من Chaos Pass');
           } else if (eq) {
             btn.className = 'card-action-btn btn-equipped';
             btn.textContent = '✓ مُفعّل على ملفك';
