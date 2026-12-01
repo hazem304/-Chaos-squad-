@@ -3856,6 +3856,52 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       border-color: #bae6fd;
     }
 
+  
+    /* ==================== 12-SQUARE LUCKY SPIN GRID (NO SIDE WHEEL) ==================== */
+    .wheel-grid-only-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .wheel-prizes-grid {
+      width: 100%;
+      display: grid !important;
+      grid-template-columns: repeat(4, 1fr) !important;
+      gap: 10px !important;
+    }
+    @media (max-width: 640px) {
+      .wheel-prizes-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; }
+    }
+    .wheel-prize-card {
+      padding: 10px 8px !important;
+      min-height: 112px;
+      justify-content: center;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    }
+    .wheel-prize-card.spin-cursor {
+      transform: scale(1.06);
+      border-color: #fef08a !important;
+      box-shadow: 0 0 0 2.5px #fde047, 0 0 26px rgba(251,191,36,0.92), inset 0 0 18px rgba(254,240,138,0.35) !important;
+      z-index: 6;
+    }
+    .wheel-prize-card.win-flash {
+      transform: scale(1.08);
+      border-color: #4ade80 !important;
+      box-shadow: 0 0 0 3px #4ade80, 0 0 30px rgba(74,222,128,0.9) !important;
+      z-index: 7;
+    }
+    .wheel-prize-thumb {
+      width: 58px !important;
+      height: 58px !important;
+      border-radius: 12px !important;
+    }
+    .wheel-prize-thumb.banner-thumb {
+      width: 112px !important;
+      height: 50px !important;
+    }
+    .wheel-prize-name { font-size: 11.5px !important; }
+
   </style>
 
 
@@ -4544,20 +4590,13 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
           <span>كل لفة تضمن جائزة جديدة بدون تكرار حتى تحصل على جميع الجوائز الـ 12!</span>
           <span id="wheel-progress-lbl" style="color:#fde047;font-weight:900;">تم الحصول: 0 / 12</span>
         </div>
-        <div class="wheel-event-layout">
-          <div class="wheel-stage">
-            <div class="wheel-canvas-wrap">
-              <div class="wheel-pointer"></div>
-              <canvas id="lucky-wheel-canvas" width="320" height="320"></canvas>
-              <div class="wheel-center-hub">حظك</div>
-            </div>
-            <button type="button" class="wheel-spin-btn" id="btn-spin-wheel">
-              <span>لفّ العجلة الآن</span>
-              <span id="wheel-cost-badge">25 جوهرة</span>
-            </button>
-            <div id="wheel-last-win" style="font-size:12px;font-weight:800;color:#4ade80;min-height:18px;text-align:center;"></div>
-          </div>
+        <div class="wheel-grid-only-wrap">
           <div class="wheel-prizes-grid" id="wheel-prizes-grid"></div>
+          <button type="button" class="wheel-spin-btn" id="btn-spin-wheel">
+            <span>لفّ الآن</span>
+            <span id="wheel-cost-badge">25 جوهرة</span>
+          </button>
+          <div id="wheel-last-win" style="font-size:12.5px;font-weight:800;color:#4ade80;min-height:18px;text-align:center;"></div>
         </div>
       </div>
     </div>
@@ -6290,6 +6329,24 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
 
     /* ==================== 8 EXCLUSIVE GEM-ONLY SKINS (1 PER HERO + DRAGON SKIN) ==================== */
     const SKINS = {
+      skin_wheel_ruby: {
+        id: 'skin_wheel_ruby', heroId: 'archon', eventOnly: true, name: 'إمبراطور الياقوت الذهبي', enName: 'Ruby Sovereign',
+        gemPrice: 9999, img: IMG_ASSETS.skin_wheel_ruby,
+        desc: 'سكن عجلة الحظ الأسطوري — درع أوبسيديان وذهب ملكي بقلب وقفازات ياقوت قرمزي مشتعل',
+        tint: 0x991b1b, emissive: 0xe11d48, aura: 0xf59e0b, accessory: 'ruby_crown'
+      },
+      skin_wheel_celestial: {
+        id: 'skin_wheel_celestial', heroId: 'valkyrie', eventOnly: true, name: 'فارس النجوم الملكي', enName: 'Celestial Fortune Knight',
+        gemPrice: 9999, img: IMG_ASSETS.skin_wheel_celestial,
+        desc: 'سكن عجلة الحظ الأسطوري — درع الياقوت الأزرق السماوي ونصال طاقة نجمية متوهجة',
+        tint: 0x1e3a8a, emissive: 0x38bdf8, aura: 0xfbbf24, accessory: 'star_blades'
+      },
+      skin_wheel_emerald: {
+        id: 'skin_wheel_emerald', heroId: 'ninja', eventOnly: true, name: 'حارس الزمرد السماوي', enName: 'Emerald Fortune Warden',
+        gemPrice: 9999, img: IMG_ASSETS.skin_wheel_emerald,
+        desc: 'سكن عجلة الحظ الملحمي — درع تيتانيوم داكن مطعّم ببلورات الزمرد الأخضر المضيئة',
+        tint: 0x065f46, emissive: 0x10b981, aura: 0x34d399, accessory: 'emerald_bracers'
+      },
       skin_pass_spark: {
         id: 'skin_pass_spark', heroId: 'archon', glbKey: 'skin_pass_spark', name: 'فارس الشرارة', enName: 'Spark Vanguard',
         gemPrice: 9999, img: IMG_ASSETS.skin_pass_spark,
@@ -8133,7 +8190,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
     const canvas = document.getElementById('game-canvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.02;
+    renderer.toneMappingExposure = 0.88;
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -8167,7 +8224,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
     // Balanced Hemisphere + High-Res Soft Shadow Key + Crisp Front Face-Fill + Cyan/Gold Rim
     scene.add(new THREE.HemisphereLight(0xcbd5e1, 0x0f172a, 0.58));
 
-    const dirLight = new THREE.DirectionalLight(0xffe8c2, 1.35);
+    const dirLight = new THREE.DirectionalLight(0xffe8c2, 0.92);
     dirLight.position.set(28, 52, 38);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.set(2048, 2048);
@@ -8422,12 +8479,12 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
 
       const themeCol = eqSkin ? (eqSkin.aura || eqSkin.emissive || 0xfbbf24) : (hero.accent || 0x38bdf8);
       skyMat.color.setHex(0x070612);
-      scene.fog = new THREE.FogExp2(0x0b0818, 0.0026);
+      scene.fog = new THREE.FogExp2(0x060510, 0.0012);
 
       // Position crisp warm-gold studio face key-light right in front of the hero
       if (typeof heroFaceLight !== 'undefined') {
         heroFaceLight.position.set(1.8, 4.3, 4.8);
-        heroFaceLight.intensity = 1.85;
+        heroFaceLight.intensity = 0.56;
       }
 
       // Ultra-Luxury AAA Panoramic Arena Hall Curved Backdrop
@@ -8488,7 +8545,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       // Subtle Golden-Violet Volumetric Halo Pillar behind Hero
       const backGlow = new THREE.Mesh(
         new THREE.CylinderGeometry(1.9, 2.6, 8.2, 32, 1, true),
-        new THREE.MeshBasicMaterial({ color: themeCol, transparent: true, opacity: 0.09, side: THREE.DoubleSide, depthWrite: false })
+        new THREE.MeshBasicMaterial({ color: themeCol, transparent: true, opacity: 0.022, side: THREE.DoubleSide, depthWrite: false })
       );
       backGlow.position.set(0, 5.2, -0.3);
 
@@ -8515,9 +8572,9 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       }
 
       // Dramatic Royal Accent Point Lights
-      const rimViolet = new THREE.PointLight(0xa855f7, 1.4, 18);
+      const rimViolet = new THREE.PointLight(0xa855f7, 0.52, 16);
       rimViolet.position.set(-4.5, 4.8, -2.5);
-      const rimGold = new THREE.PointLight(0xfbbf24, 1.5, 18);
+      const rimGold = new THREE.PointLight(0xfbbf24, 0.54, 16);
       rimGold.position.set(4.5, 4.8, -2.0);
       showcaseGroup.add(rimViolet, rimGold);
 
@@ -12293,8 +12350,9 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
             media = `<img class="wheel-prize-thumb banner-thumb" src="${IMG_ASSETS[slot.imgKey]}" alt="${slot.label}" />`;
           } else if (slot.type === 'avatar' && IMG_ASSETS[slot.imgKey]) {
             media = `<img class="wheel-prize-thumb" src="${IMG_ASSETS[slot.imgKey]}" alt="${slot.label}" />`;
-          } else if (slot.type === 'skin' && SKINS[slot.skinId]) {
-            media = `<img class="wheel-prize-thumb" src="${SKINS[slot.skinId].img}" alt="${slot.label}" />`;
+          } else if (slot.type === 'skin' && ((SKINS[slot.skinId] && SKINS[slot.skinId].img) || IMG_ASSETS[slot.skinId])) {
+            const skImg = (SKINS[slot.skinId] && SKINS[slot.skinId].img) || IMG_ASSETS[slot.skinId];
+            media = `<img class="wheel-prize-thumb" src="${skImg}" alt="${slot.label}" />`;
           } else if (slot.type === 'rankProt') {
             media = UI_ICONS.shield(30);
           } else {
@@ -12308,11 +12366,11 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       drawLuckyWheelCanvas();
     }
 
-    function spinLuckyWheel() {
+        function spinLuckyWheel() {
       if (_wheelSpinning) return;
       const claimed = getLuckyWheelClaimed();
       if (claimed.length >= LUCKY_WHEEL_SLOTS.length) {
-        showToast('لقد حصلت بالفعل على جميع جوائز عجلة الحظ!');
+        showToast('لقد حصلت بالفعل على جميع جوائز الحدث!');
         return;
       }
       const cost = LUCKY_WHEEL_COSTS[Math.min(claimed.length, LUCKY_WHEEL_COSTS.length - 1)];
@@ -12321,7 +12379,6 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
         return;
       }
 
-      // Remaining un-won slots with fair weighted odds (grand prizes rarer early, guaranteed by spin 12)
       const remaining = LUCKY_WHEEL_SLOTS.map((s, idx) => ({ s, idx })).filter(x => !claimed.includes(x.s.id));
       const weights = remaining.map(x => {
         if (x.s.rarity === 'mythic') return claimed.length >= 7 ? 3 : 1;
@@ -12345,59 +12402,75 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       const spinBtn = document.getElementById('btn-spin-wheel');
       if (spinBtn) spinBtn.disabled = true;
 
-      // Compute exact rotation so chosen slot lands cleanly under the top pointer
-      const sliceDeg = 360 / LUCKY_WHEEL_SLOTS.length;
-      const targetCenterDeg = chosen.idx * sliceDeg + sliceDeg / 2;
-      const desiredFinalMod = (360 - targetCenterDeg) % 360;
-      const curMod = _wheelRotationDeg % 360;
-      let delta = desiredFinalMod - curMod;
-      if (delta < 0) delta += 360;
-      _wheelRotationDeg += 360 * 5 + delta;
+      // Build glowing running-light sequence across unclaimed squares ending cleanly on chosen.idx
+      const cards = Array.from(document.querySelectorAll('#wheel-prizes-grid .wheel-prize-card'));
+      const poolIdx = remaining.map(x => x.idx);
+      const steps = [];
+      const totalSteps = Math.max(18, Math.min(34, poolIdx.length * 3 + 6));
+      for (let k = 0; k < totalSteps - 1; k++) {
+        steps.push(poolIdx[k % poolIdx.length]);
+      }
+      steps.push(chosen.idx);
 
-      const cvs = document.getElementById('lucky-wheel-canvas');
-      if (cvs) cvs.style.transform = `rotate(${_wheelRotationDeg}deg)`;
-
-      setTimeout(() => {
-        const slot = chosen.s;
-        claimed.push(slot.id);
-        let msg = `مبروك! حصلت على: ${slot.label}`;
-        if (slot.type === 'coins') {
-          PROFILE.coins = (PROFILE.coins || 0) + slot.amount;
-        } else if (slot.type === 'rankProt') {
-          PROFILE.rankProtection = (PROFILE.rankProtection || 0) + slot.amount;
-        } else if (slot.type === 'banner') {
-          if (!PROFILE.ownedBanners) PROFILE.ownedBanners = [];
-          if (!PROFILE.ownedBanners.includes(slot.bannerId)) PROFILE.ownedBanners.push(slot.bannerId);
-          PROFILE.equippedBanner = slot.bannerId;
-        } else if (slot.type === 'avatar') {
-          if (!PROFILE.ownedAvatars) PROFILE.ownedAvatars = [];
-          if (!PROFILE.ownedAvatars.includes(slot.avatarId)) PROFILE.ownedAvatars.push(slot.avatarId);
-          PROFILE.equippedAvatar = slot.avatarId;
-        } else if (slot.type === 'skin') {
-          if (!PROFILE.ownedSkins) PROFILE.ownedSkins = [];
-          if (!PROFILE.ownedSkins.includes(slot.skinId)) {
-            PROFILE.ownedSkins.push(slot.skinId);
-          } else {
-            const refund = slot.rarity === 'legendary' ? 350 : 220;
-            PROFILE.gems = (PROFILE.gems || 0) + refund;
-            msg = `تملك ${slot.label} بالفعل! تم تعويضك بـ +${refund} جوهرة!`;
+      let stepIdx = 0;
+      function runHighlightStep() {
+        cards.forEach(c => c.classList.remove('spin-cursor', 'win-flash'));
+        const curIdx = steps[stepIdx];
+        if (cards[curIdx]) cards[curIdx].classList.add('spin-cursor');
+        Sound.tone(520 + (stepIdx % 6) * 55, 0.032, 'triangle', 0.055);
+        stepIdx++;
+        if (stepIdx < steps.length) {
+          const progress = stepIdx / steps.length;
+          const delay = Math.round(55 + Math.pow(progress, 2.3) * 260);
+          setTimeout(runHighlightStep, delay);
+        } else {
+          if (cards[chosen.idx]) {
+            cards[chosen.idx].classList.remove('spin-cursor');
+            cards[chosen.idx].classList.add('win-flash');
           }
+          setTimeout(() => {
+            const slot = chosen.s;
+            claimed.push(slot.id);
+            let msg = `مبروك! حصلت على: ${slot.label}`;
+            if (slot.type === 'coins') {
+              PROFILE.coins = (PROFILE.coins || 0) + slot.amount;
+            } else if (slot.type === 'rankProt') {
+              PROFILE.rankProtection = (PROFILE.rankProtection || 0) + slot.amount;
+            } else if (slot.type === 'banner') {
+              if (!PROFILE.ownedBanners) PROFILE.ownedBanners = [];
+              if (!PROFILE.ownedBanners.includes(slot.bannerId)) PROFILE.ownedBanners.push(slot.bannerId);
+              PROFILE.equippedBanner = slot.bannerId;
+            } else if (slot.type === 'avatar') {
+              if (!PROFILE.ownedAvatars) PROFILE.ownedAvatars = [];
+              if (!PROFILE.ownedAvatars.includes(slot.avatarId)) PROFILE.ownedAvatars.push(slot.avatarId);
+              PROFILE.equippedAvatar = slot.avatarId;
+            } else if (slot.type === 'skin') {
+              if (!PROFILE.ownedSkins) PROFILE.ownedSkins = [];
+              if (!PROFILE.ownedSkins.includes(slot.skinId)) {
+                PROFILE.ownedSkins.push(slot.skinId);
+              } else {
+                const refund = slot.rarity === 'legendary' ? 350 : 220;
+                PROFILE.gems = (PROFILE.gems || 0) + refund;
+                msg = `تملك ${slot.label} بالفعل! تم تعويضك بـ +${refund} جوهرة!`;
+              }
+            }
+            saveProfile();
+            syncCoinsUI();
+            if (typeof syncPlayerProfileUI === 'function') syncPlayerProfileUI();
+            if (typeof syncRankedUI === 'function') syncRankedUI();
+            if (typeof renderVaultGrid === 'function') renderVaultGrid();
+            Sound.win();
+            _wheelSpinning = false;
+            const winEl = document.getElementById('wheel-last-win');
+            if (winEl) winEl.textContent = msg;
+            showToast(msg);
+            renderLuckyWheelModal();
+          }, 520);
         }
-        saveProfile();
-        syncCoinsUI();
-        if (typeof syncPlayerProfileUI === 'function') syncPlayerProfileUI();
-        if (typeof syncRankedUI === 'function') syncRankedUI();
-        if (typeof renderVaultGrid === 'function') renderVaultGrid();
-        Sound.win();
-        _wheelSpinning = false;
-        const winEl = document.getElementById('wheel-last-win');
-        if (winEl) winEl.textContent = msg;
-        showToast(msg);
-        renderLuckyWheelModal();
-      }, 4300);
+      }
+      runHighlightStep();
     }
 
-    
     /* ==================== SEND GEMS TO FRIENDS & SQUAD (CLOUD + LOCAL) ==================== */
     function openGiftGemsModal(targetId = '', targetName = '') {
       Sound.init(); if (Sound.click) Sound.click();
