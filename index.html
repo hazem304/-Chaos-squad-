@@ -4427,6 +4427,73 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       padding: 0 4px;
     }
 
+  
+    /* ==================== FINAL MAGIC AAA POLISH ==================== */
+    #screen-fx-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 44;
+      background: radial-gradient(circle at center, transparent 58%, rgba(4,6,18,0.42) 100%);
+      transition: box-shadow 0.16s ease, opacity 0.2s ease;
+    }
+    #screen-fx-overlay.hit-flash {
+      box-shadow: inset 0 0 85px rgba(239,68,68,0.72), inset 0 0 28px rgba(244,63,94,0.85);
+    }
+    #screen-fx-overlay.ult-flash {
+      box-shadow: inset 0 0 95px rgba(251,191,36,0.75), inset 0 0 36px rgba(168,85,247,0.85);
+    }
+
+    #combo-streak-hud {
+      position: fixed;
+      top: 34%;
+      right: max(16px, env(safe-area-inset-right));
+      z-index: 52;
+      pointer-events: none;
+      text-align: center;
+      transform-origin: center;
+      transition: opacity 0.25s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #combo-streak-hud.hidden { opacity: 0; transform: scale(0.7); display: block !important; }
+    .combo-num {
+      font-size: 34px;
+      font-weight: 900;
+      line-height: 1;
+      background: linear-gradient(180deg, #fef9c3 0%, #f59e0b 55%, #ef4444 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 10px rgba(245,158,11,0.8));
+    }
+    .combo-lbl {
+      font-size: 11px;
+      font-weight: 900;
+      color: #fef08a;
+      letter-spacing: 0.5px;
+      text-shadow: 0 2px 6px #000;
+    }
+
+    /* Subtle breathing glow on Main Play Button */
+    @keyframes playBtnPulse {
+      0%, 100% { box-shadow: 0 10px 26px rgba(255,94,58,0.48), 0 0 0 0 rgba(251,191,36,0.45); }
+      50% { box-shadow: 0 14px 34px rgba(255,94,58,0.68), 0 0 0 6px rgba(251,191,36,0); }
+    }
+    .btn-play-main {
+      animation: playBtnPulse 2.4s ease-in-out infinite;
+    }
+
+    .lobby-drag-hint {
+      position: fixed;
+      bottom: max(132px, calc(env(safe-area-inset-bottom) + 124px));
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      font-weight: 800;
+      color: rgba(226,232,240,0.52);
+      pointer-events: none;
+      z-index: 16;
+      letter-spacing: 0.3px;
+    }
+
   </style>
 
 
@@ -5281,6 +5348,13 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><polygon points="12,2 15,8.5 22,9.3 17,14.2 18.2,21 12,17.7 5.8,21 7,14.2 2,9.3 9,8.5" fill="#fde047" stroke="#fef9c3" stroke-width="1.4"/></svg>
       <span class="match-item-cnt" id="cnt-item-ult">0</span>
     </button>
+  </div>
+
+  
+  <div id="screen-fx-overlay"></div>
+  <div id="combo-streak-hud" class="hidden">
+    <div class="combo-num" id="combo-num-txt">3x</div>
+    <div class="combo-lbl" id="combo-lbl-txt">كومبو ناري!</div>
   </div>
 
   <div id="hud" class="hidden">
@@ -6722,11 +6796,11 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
             authEl.classList.add('hidden');
             authEl.style.opacity = '1';
             document.getElementById('lobby-screen').classList.remove('hidden');
-            if (PROFILE.musicOn) Sound.startLobbyMusic(STATE.mode === 'match');
+            if (PROFILE.musicOn) Sound.startLobbyMusic(STATE.mode === 'playing' || STATE.mode === 'match');
           }, 240);
         } else {
           document.getElementById('lobby-screen').classList.remove('hidden');
-          if (PROFILE.musicOn) Sound.startLobbyMusic(STATE.mode === 'match');
+          if (PROFILE.musicOn) Sound.startLobbyMusic(STATE.mode === 'playing' || STATE.mode === 'match');
         }
         showToast(`أهلاً بك يا ${acc.displayName}! معرّفك: ${acc.playerId}`);
       }
@@ -7021,6 +7095,23 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       },
       win() {
         [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 0.22, 'triangle', 0.15), i * 110));
+      },
+      comboHit(step = 1) {
+        if (step === 3) {
+          this.tone(185, 0.14, 'sawtooth', 0.17, 62);
+          this.tone(540, 0.10, 'triangle', 0.13, 210);
+        } else if (step === 2) {
+          this.tone(320, 0.08, 'triangle', 0.12, 160);
+        } else {
+          this.tone(260, 0.07, 'triangle', 0.10, 140);
+        }
+      },
+      ultimate() {
+        this.tone(110, 0.35, 'sawtooth', 0.20, 42);
+        [293.66, 440, 587.33, 880].forEach((f, i) => setTimeout(() => this.tone(f, 0.26, 'triangle', 0.11, f * 1.12), i * 45));
+      },
+      ko() {
+        [440, 554.37, 659.25, 880].forEach((f, i) => setTimeout(() => this.tone(f, 0.18, 'triangle', 0.14), i * 65));
       }
     };
 
@@ -7771,9 +7862,17 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
         target.vel.y = Math.max(target.vel.y, 4.5);
       }
       spawnFloatingDamage(target.pos, dmg, isCrit);
+      spawnHitSparkBurst(target.pos, isCrit ? 0xfde047 : 0x38bdf8, isCrit ? 14 : 7);
       if (attacker.isMe) {
-        STATE.camShake = Math.max(STATE.camShake, isCrit ? 0.35 : 0.14);
+        STATE.camShake = Math.max(STATE.camShake, isCrit ? 0.38 : 0.15);
         attacker.hype += Math.round(dmg * 0.8);
+        if (Sound.comboHit) Sound.comboHit(isCrit ? 3 : (attacker.comboStep || 1));
+        registerPlayerComboHit(isCrit);
+        triggerHaptic(isCrit ? 26 : 10);
+        if (isCrit) _hitStopTimer = 0.025;
+      } else if (target.isMe) {
+        flashScreenOverlay('hit-flash', 210);
+        triggerHaptic(18);
       }
       if (target.hp <= 0) {
         target.alive = false;
@@ -7782,7 +7881,10 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
         attacker.hype += 80;
         addKillFeed(`⚔️ ${attacker.name} قضى على ${target.name}!`);
         if (attacker.isMe) {
-          Sound.win();
+          if (Sound.ko) Sound.ko(); else Sound.win();
+          spawnHitSparkBurst(target.pos, 0xf59e0b, 18);
+          flashScreenOverlay('ult-flash', 240);
+          triggerHaptic(35);
           showBanner(`قضيت على ${target.name}! (+80 ⚡)`, 1500);
         }
         // Drop crown if target had it
@@ -7922,6 +8024,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
     }
 
     function performCombatUltimate(p) {
+      if (p && p.isMe && p.ultCD <= 0 && p.alive) { if (Sound.ultimate) Sound.ultimate(); flashScreenOverlay('ult-flash', 320); triggerHaptic(40); STATE.camFovTarget = 66; setTimeout(() => { STATE.camFovTarget = 56; }, 520); }
       if (!p || !p.alive || p.ultCD > 0 || p.stunTimer > 0) return;
       const stats = p.combatStats || getCombatStatsForUnit(p.heroKey, p.skinId);
       p.ultCD = 13.0 * stats.cdMult;
@@ -10314,7 +10417,15 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       Sound.init(); camPointerId = e.pointerId; lastCamX = e.clientX; lastCamY = e.clientY;
     });
     canvas.addEventListener('pointermove', e => {
-      if (e.pointerId !== camPointerId || STATE.mode !== 'playing') return;
+      if (e.pointerId !== camPointerId) return;
+      if (STATE.mode === 'lobby') {
+        const dx = e.clientX - lastCamX;
+        _lobbyHeroSpinOffset += dx * 0.012;
+        _lobbySpinVelocity = dx * 0.008;
+        lastCamX = e.clientX; lastCamY = e.clientY;
+        return;
+      }
+      if (STATE.mode !== 'playing') return;
       const sens = PROFILE.camSens * 0.001;
       STATE.cameraYaw -= (e.clientX - lastCamX) * sens;
       STATE.cameraPitch = Math.max(0.18, Math.min(0.88, STATE.cameraPitch + (e.clientY - lastCamY) * (sens * 0.65)));
@@ -10502,6 +10613,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
 
     function startPhase(num) {
       if (typeof worldGroup !== 'undefined') worldGroup.visible = true;
+      if (PROFILE.musicOn && num === 1) Sound.startLobbyMusic(true);
       STATE.phase = num; frameRing = []; clearActiveAllies();
       const rolePill = document.getElementById('role-pill'), ctxBtn = document.getElementById('btn-context');
       if (num === 1) {
@@ -11230,7 +11342,22 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
         camera.position.set(xShift + Math.sin(nowSec * 0.35) * (isPortrait ? 0.9 : 1.2), 3.15 + sqExtraZ * 0.14, zDist);
         camera.lookAt(xShift, yLook, -0.2);
         if (showcaseChar) {
-          showcaseChar.rotation.y = Math.sin(nowSec * 0.65) * 0.35;
+          _lobbyHeroSpinOffset += _lobbySpinVelocity;
+          _lobbySpinVelocity *= 0.92;
+          showcaseChar.rotation.y = Math.sin(nowSec * 0.65) * 0.28 + _lobbyHeroSpinOffset;
+          // Animate floating embers, crystals & nebula rings inside Lobby showcaseGroup
+          showcaseGroup.children.forEach((ch, idx) => {
+            if (ch.geometry && ch.geometry.type === 'OctahedronGeometry') {
+              ch.rotation.y = nowSec * 1.6 + idx;
+              ch.rotation.x = nowSec * 1.1 + idx;
+              ch.position.y += Math.sin(nowSec * 2.4 + idx * 0.9) * 0.004;
+            } else if (ch.geometry && ch.geometry.type === 'ConeGeometry') {
+              const flick = 0.88 + Math.sin(nowSec * 14 + idx * 2.1) * 0.16;
+              ch.scale.set(flick, 0.9 + Math.sin(nowSec * 18 + idx) * 0.22, flick);
+            } else if (ch.geometry && ch.geometry.type === 'TorusGeometry' && ch.geometry.parameters && ch.geometry.parameters.radius > 4.0 && ch.geometry.parameters.radius < 5.5) {
+              ch.rotation.z = nowSec * (idx % 2 === 0 ? 0.55 : -0.45);
+            }
+          });
           updateMixamoAnimation(showcaseChar, { speed: 0, grounded: true, dashTimer: 0, skillTimer: 0, heroKey: PROFILE.equipped, stunTimer: 0, phaseOffset: 0 }, nowSec);
         }
         if (typeof squadShowcaseChars !== 'undefined') {
@@ -11288,17 +11415,104 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
         camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 8);
         camera.updateProjectionMatrix();
       }
-      camLook.set(me.pos.x, me.pos.y + 1.65, me.pos.z); camera.lookAt(camLook);
+      const leadX = (me.vel ? me.vel.x : 0) * 0.08;
+      const leadZ = (me.vel ? me.vel.z : 0) * 0.08;
+      camLook.lerp(new THREE.Vector3(me.pos.x + leadX, me.pos.y + 1.65, me.pos.z + leadZ), Math.min(1, dt * 11));
+      camera.lookAt(camLook);
         if (typeof heroFaceLight !== 'undefined' && me && me.pos) {
           heroFaceLight.position.set(me.pos.x + 2.2, me.pos.y + 3.6, me.pos.z + 3.8);
           heroFaceLight.intensity = 1.15;
         }
     }
 
+    
+    /* ==================== FINAL MAGIC 3D SPARKS, HAPTICS, HIT-STOP & COMBO HUD ==================== */
+    const _hitSparks = [];
+    const _sparkGeo = new THREE.OctahedronGeometry(0.14, 0);
+    let _hitStopTimer = 0;
+    let _playerComboCount = 0;
+    let _playerComboDecay = 0;
+    let _lobbyHeroSpinOffset = 0;
+    let _lobbySpinVelocity = 0;
+
+    function triggerHaptic(ms) {
+      try { if (navigator && navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
+    }
+
+    function flashScreenOverlay(cls, durMs = 200) {
+      const el = document.getElementById('screen-fx-overlay');
+      if (!el) return;
+      el.classList.add(cls);
+      setTimeout(() => el.classList.remove(cls), durMs);
+    }
+
+    function registerPlayerComboHit(isCrit) {
+      _playerComboCount++;
+      _playerComboDecay = 3.2;
+      const hud = document.getElementById('combo-streak-hud');
+      const num = document.getElementById('combo-num-txt');
+      const lbl = document.getElementById('combo-lbl-txt');
+      if (hud && num && lbl && _playerComboCount >= 2) {
+        num.textContent = _playerComboCount + 'x';
+        lbl.textContent = _playerComboCount >= 10 ? 'أسطوري لا يُقهر!' : (_playerComboCount >= 6 ? 'سلسلة خارقة!' : (_playerComboCount >= 4 ? 'ضربات نارية!' : 'كومبو!'));
+        hud.classList.remove('hidden');
+        hud.style.transform = isCrit ? 'scale(1.24)' : 'scale(1.12)';
+        setTimeout(() => { if (hud) hud.style.transform = 'scale(1)'; }, 90);
+      }
+    }
+
+    function spawnHitSparkBurst(pos, colorHex, count = 10) {
+      if (!pos || typeof fxGroup === 'undefined') return;
+      const mat = new THREE.MeshBasicMaterial({ color: colorHex || 0xfde047, transparent: true, opacity: 0.95 });
+      for (let i = 0; i < count; i++) {
+        if (_hitSparks.length > 72) {
+          const old = _hitSparks.shift();
+          fxGroup.remove(old.mesh);
+        }
+        const m = new THREE.Mesh(_sparkGeo, mat);
+        m.position.set(pos.x, pos.y + 1.15, pos.z);
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 3.5 + Math.random() * 7.5;
+        const vy = 2.8 + Math.random() * 5.8;
+        fxGroup.add(m);
+        _hitSparks.push({ mesh: m, vx: Math.cos(ang) * spd, vy, vz: Math.sin(ang) * spd, life: 0.42 + Math.random() * 0.22, maxLife: 0.62 });
+      }
+    }
+
+    function updateHitSparksAndCombo(dt) {
+      for (let i = _hitSparks.length - 1; i >= 0; i--) {
+        const sp = _hitSparks[i];
+        sp.life -= dt;
+        if (sp.life <= 0) {
+          fxGroup.remove(sp.mesh);
+          _hitSparks.splice(i, 1);
+        } else {
+          sp.vy -= 18 * dt;
+          sp.mesh.position.x += sp.vx * dt;
+          sp.mesh.position.y += sp.vy * dt;
+          sp.mesh.position.z += sp.vz * dt;
+          sp.mesh.rotation.x += dt * 9;
+          sp.mesh.rotation.y += dt * 11;
+          const sc = Math.max(0.05, sp.life / sp.maxLife);
+          sp.mesh.scale.setScalar(sc);
+        }
+      }
+      if (_playerComboDecay > 0) {
+        _playerComboDecay -= dt;
+        if (_playerComboDecay <= 0) {
+          _playerComboCount = 0;
+          const hud = document.getElementById('combo-streak-hud');
+          if (hud) hud.classList.add('hidden');
+        }
+      }
+    }
+
     let lastTime = performance.now(), rafId = null;
     function animate(now) {
       rafId = requestAnimationFrame(animate);
-      const dt = Math.min(0.05, (now - lastTime) / 1000); lastTime = now;
+      let dt = Math.min(0.05, (now - lastTime) / 1000);
+      if (typeof updateHitSparksAndCombo === 'function') updateHitSparksAndCombo(dt);
+      if (_hitStopTimer > 0) { _hitStopTimer = Math.max(0, _hitStopTimer - dt); dt *= 0.18; } lastTime = now;
       if (STATE.mode === 'playing') updateSimulation(dt);
       updateCamera(dt);
       renderer.render(scene, camera);
@@ -12060,6 +12274,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       if (typeof worldGroup !== 'undefined') worldGroup.visible = false;
       const bhud = document.getElementById('boss-hp-hud'); if (bhud) bhud.classList.add('hidden');
       const mib = document.getElementById('match-items-bar'); if (mib) mib.classList.add('hidden');
+      if (PROFILE.musicOn) Sound.startLobbyMusic(false);
       document.getElementById('hud').classList.add('hidden');
       document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.add('hidden'));
       document.getElementById('replay-overlay').classList.add('hidden');
@@ -12071,7 +12286,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       syncCoinsUI();
       syncRankedUI();
       renderLobbySquad();
-      if (PROFILE.musicOn) Sound.startLobbyMusic(STATE.mode === 'match');
+      if (PROFILE.musicOn) Sound.startLobbyMusic(STATE.mode === 'playing' || STATE.mode === 'match');
     }
 
     // Wire buttons
@@ -14421,7 +14636,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       ensureItemsInventory();
       const bar = document.getElementById('match-items-bar');
       if (!bar) return;
-      if (STATE.mode !== 'match' || !isCombatMode()) {
+      if ((STATE.mode !== 'playing' && STATE.mode !== 'match') || !isCombatMode()) {
         bar.classList.add('hidden');
         return;
       }
