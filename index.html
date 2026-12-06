@@ -4845,6 +4845,32 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
     }
     .hero-upg-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
+  
+    /* ==================== ZERO-GLITCH ANDROID MODALS + CLEAN CLOSE BUTTON ==================== */
+    .modal-backdrop, #mvp-overlay {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background: rgba(5, 7, 18, 0.86) !important;
+    }
+    .modal-panel {
+      transform: translateZ(0);
+      backface-visibility: hidden;
+      will-change: auto !important;
+    }
+    #modal-login-streak .modal-head {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    #modal-login-streak .close-btn {
+      flex-shrink: 0;
+      z-index: 12;
+      cursor: pointer;
+    }
+
   </style>
 
 
@@ -7060,6 +7086,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       if (parsed.heroLevels && typeof parsed.heroLevels === 'object') base.heroLevels = { ...parsed.heroLevels };
       if (Array.isArray(parsed.ownedKOFinishers)) base.ownedKOFinishers = [...parsed.ownedKOFinishers];
       if (parsed.equippedKOFinisher) base.equippedKOFinisher = parsed.equippedKOFinisher;
+      if (Array.isArray(parsed.ownedEmotes)) base.ownedEmotes = [...parsed.ownedEmotes];
       if (typeof parsed.isVipDev === 'boolean') base.isVipDev = parsed.isVipDev;
       if (typeof parsed.adminGrant_CS50635532_vipGold100k_v1 === 'boolean') base.adminGrant_CS50635532_vipGold100k_v1 = parsed.adminGrant_CS50635532_vipGold100k_v1;
       if (parsed.chaosPass && typeof parsed.chaosPass === 'object') {
@@ -9572,7 +9599,8 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       envCool.position.set(-12, 4, -8); envCool.lookAt(0, 0, 0); envScene.add(envCool);
       const envFloor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshBasicMaterial({ color: 0x0f172a, side: THREE.DoubleSide }));
       envFloor.position.set(0, -10, 0); envFloor.rotation.x = Math.PI / 2; envScene.add(envFloor);
-      scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+      window._studioEnvMap = pmrem.fromScene(envScene, 0.04).texture;
+      scene.environment = window._studioEnvMap;
       pmrem.dispose();
     } catch (e) {}
 
@@ -11861,11 +11889,11 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
           });
           if (_lobbyEmoteTimer > 0) {
             _lobbyEmoteTimer = Math.max(0, _lobbyEmoteTimer - dt);
-            applyLobbyEmoteAnim(showcaseChar, nowSec);
+            applyRealisticEmoteAnim(showcaseChar, nowSec);
           } else {
             if (_lobbyEmoteTimer > 0) {
             _lobbyEmoteTimer = Math.max(0, _lobbyEmoteTimer - dt);
-            applyLobbyEmoteAnim(showcaseChar, nowSec);
+            applyRealisticEmoteAnim(showcaseChar, nowSec);
           } else {
             updateMixamoAnimation(showcaseChar, { speed: 0, grounded: true, dashTimer: 0, skillTimer: 0, heroKey: PROFILE.equipped, stunTimer: 0, phaseOffset: 0 }, nowSec);
           }
@@ -12021,8 +12049,9 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
     let lastTime = performance.now(), rafId = null;
     function animate(now) {
       rafId = requestAnimationFrame(animate);
-      const _tFps = (PROFILE && PROFILE.targetFps) || 60;
-      if (_tFps < 100 && (now - lastTime) < (1000 / _tFps) - 1.5) return;
+      const _anyModalOpen = !!document.querySelector('.modal-backdrop:not(.hidden)');
+      const _tFps = _anyModalOpen ? 12 : ((PROFILE && PROFILE.targetFps) || 60);
+      if (_tFps < 115 && (now - lastTime) < (1000 / _tFps) - 1.2) return;
       let dt = Math.min(0.05, (now - lastTime) / 1000);
       if (typeof updateHitSparksAndCombo === 'function') updateHitSparksAndCombo(dt);
       if (typeof tickEsportsPerfPill === 'function') tickEsportsPerfPill(now);
@@ -15312,6 +15341,50 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
         card.appendChild(btn);
         grid.appendChild(card);
       });
+
+      // 6) Purchasable Realistic 3D Hero Emotes (Gems Shop)
+      const t6 = document.createElement('div');
+      t6.className = 'shop-items-section-title';
+      t6.textContent = 'الرقصات والحركات الاستعراضية 3D (بالجواهر)';
+      grid.appendChild(t6);
+      if (!Array.isArray(PROFILE.ownedEmotes)) PROFILE.ownedEmotes = [];
+      SHOP_EMOTES.forEach(em => {
+        const owned = PROFILE.ownedEmotes.includes(em.id);
+        const card = document.createElement('div');
+        card.className = 'shop-item-card' + (owned ? ' owned-decor' : '');
+        card.innerHTML = `
+          <div style="display:flex;gap:10px;align-items:center;">
+            <div class="shop-item-ico-box" style="border-color:#38bdf8;">${UI_ICONS.spark(22)}</div>
+            <div style="min-width:0;">
+              <div style="font-size:13px;font-weight:900;color:#fff;">${em.name}</div>
+              <div style="font-size:11px;color:#94a3b8;">${em.desc}</div>
+            </div>
+          </div>`;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        if (owned) {
+          btn.className = 'card-action-btn btn-equipped';
+          btn.textContent = '✓ مملوكة (جرّبها في اللوبي)';
+          btn.addEventListener('click', () => {
+            document.getElementById('modal-shop').classList.add('hidden');
+            triggerLobbyEmote(em.id);
+          });
+        } else {
+          btn.className = 'card-action-btn btn-buy';
+          btn.innerHTML = `شراء (${em.gemPrice} ` + UI_ICONS.gem(13) + `)`;
+          btn.addEventListener('click', () => {
+            if ((PROFILE.gems || 0) < em.gemPrice) { showToast('رصيد الجواهر غير كافٍ!'); return; }
+            Sound.init(); Sound.buy();
+            PROFILE.gems -= em.gemPrice;
+            PROFILE.ownedEmotes.push(em.id);
+            saveProfile(); syncCoinsUI(); renderItemsShopGrid();
+            if (typeof renderLobbyEmoteTray === 'function') renderLobbyEmoteTray();
+            showToast(`تم شراء رقصة "${em.name}" بنجاح!`);
+          });
+        }
+        card.appendChild(btn);
+        grid.appendChild(card);
+      });
     }
 
     function syncMatchItemsBar() {
@@ -15605,10 +15678,149 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
     ];
     let _lobbyThemeIdx = 0;
 
+    
+    /* ==================== REALISTIC PURCHASABLE 3D EMOTES (GEMS SHOP) ==================== */
+    const SHOP_EMOTES = [
+      { id: 'emote_salute',  name: 'تحية البطل الملكية',    gemPrice: 75,  desc: 'انحناءة فخر وتحية ملكية ناعمة بهالة ذهبية' },
+      { id: 'emote_groove',  name: 'رقصة النصر الإيقاعية',  gemPrice: 110, desc: 'رقصة إيقاعية متزنة بحركة كتفين وقدمين واقعية' },
+      { id: 'emote_power',   name: 'استعراض القوة الأسطوري', gemPrice: 130, desc: 'وقفة شحن طاقة بطولية مع موجة ضوئية حول البطل' },
+      { id: 'emote_victory', name: 'دوران النصر الخرافي',   gemPrice: 160, desc: 'دوران احتفالي ناعم 360° مع شرارات ذهبية صاعدة' }
+    ];
+
+    function renderLobbyEmoteTray() {
+      const tray = document.getElementById('lobby-emote-tray');
+      if (!tray) return;
+      const owned = Array.isArray(PROFILE && PROFILE.ownedEmotes) ? PROFILE.ownedEmotes : [];
+      tray.innerHTML = '';
+      if (owned.length === 0) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'emote-opt-btn';
+        b.textContent = 'اشترِ رقصات من المتجر (بالجواهر)';
+        b.addEventListener('click', () => {
+          tray.classList.add('hidden');
+          openModal('modal-shop');
+          switchShopTab('items');
+        });
+        tray.appendChild(b);
+        return;
+      }
+      SHOP_EMOTES.forEach(em => {
+        const has = owned.includes(em.id);
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'emote-opt-btn';
+        b.style.opacity = has ? '1' : '0.48';
+        b.textContent = has ? em.name : ('🔒 ' + em.name);
+        b.addEventListener('click', () => {
+          if (!has) {
+            showToast(`اشترِ "${em.name}" من المتجر (قسم العناصر والزينة) مقابل ${em.gemPrice} جوهرة!`);
+            return;
+          }
+          triggerLobbyEmote(em.id);
+        });
+        tray.appendChild(b);
+      });
+    }
+
+    function applyRealisticEmoteAnim(wrapper, t) {
+      if (!_activeLobbyEmote || _lobbyEmoteTimer <= 0 || !wrapper || !wrapper.userData || !wrapper.userData.bones) return false;
+      const b = wrapper.userData.bones;
+      const isAuto = !!wrapper.userData.autoRig;
+      const env = Math.min(1, _lobbyEmoteTimer / 0.35) * Math.min(1, (2.8 - _lobbyEmoteTimer) / 0.35 + 0.15);
+      const e = Math.max(0, Math.min(1, env));
+
+      // Reset legs/head cleanly first so nothing ever twists awkwardly
+      setBoneDelta(b.LeftUpLeg, 0, 0, 0);
+      setBoneDelta(b.RightUpLeg, 0, 0, 0);
+      setBoneDelta(b.LeftLeg, 0, 0, 0);
+      setBoneDelta(b.RightLeg, 0, 0, 0);
+
+      if (_activeLobbyEmote === 'emote_salute') {
+        // Noble heroic salute & slight proud bow (anatomically natural!)
+        const nod = Math.sin(t * 2.4) * 0.08 * e;
+        if (isAuto) {
+          setBoneDelta(b.Spine, 0.16 * e, 0, 0);
+          setBoneDelta(b.Spine1, 0.10 * e, 0, 0);
+          setBoneDelta(b.Head, 0.12 * e + nod, 0, 0);
+          setBoneDelta(b.RightArm, -0.58 * e, 0.28 * e, -0.18 * e);
+          setBoneDelta(b.RightForeArm, -0.45 * e, 0.18 * e, 0);
+          setBoneDelta(b.LeftArm, 0.10 * e, 0, 0.12 * e);
+          setBoneDelta(b.LeftForeArm, -0.12 * e, 0, 0);
+        } else {
+          setBoneDelta(b.Spine, 0, 0, -0.16 * e);
+          setBoneDelta(b.Head, 0, 0, -0.10 * e);
+          setBoneDelta(b.RightArm, 0.42 * e, 0, 0.45 * e);
+          setBoneDelta(b.RightForeArm, 0, 0, -0.35 * e);
+          setBoneDelta(b.LeftArm, -0.52, 0, 0.08);
+        }
+      } else if (_activeLobbyEmote === 'emote_groove') {
+        // Smooth rhythmic victory groove (natural bounce, shoulder groove, gentle knee rhythm)
+        const beat = Math.sin(t * 6.5);
+        const half = Math.sin(t * 3.25);
+        if (b.Hips && b.Hips.userData.restPos) {
+          b.Hips.position.y = b.Hips.userData.restPos.y + Math.abs(beat) * 0.032 * e;
+        }
+        if (isAuto) {
+          setBoneDelta(b.Hips, 0, half * 0.16 * e, beat * 0.04 * e);
+          setBoneDelta(b.Spine, 0.05 * e, -half * 0.14 * e, -beat * 0.05 * e);
+          setBoneDelta(b.Spine1, 0.04 * e, half * 0.12 * e, 0);
+          setBoneDelta(b.Head, Math.abs(beat) * 0.09 * e, half * 0.10 * e, beat * 0.06 * e);
+          setBoneDelta(b.LeftArm, (-0.28 + beat * 0.24) * e, 0, (0.22 + half * 0.08) * e);
+          setBoneDelta(b.RightArm, (-0.28 - beat * 0.24) * e, 0, (-0.22 + half * 0.08) * e);
+          setBoneDelta(b.LeftForeArm, (-0.38 - Math.max(0, beat) * 0.18) * e, 0, 0);
+          setBoneDelta(b.RightForeArm, (-0.38 - Math.max(0, -beat) * 0.18) * e, 0, 0);
+          setBoneDelta(b.LeftUpLeg, -Math.max(0, beat) * 0.16 * e, 0, 0);
+          setBoneDelta(b.RightUpLeg, -Math.max(0, -beat) * 0.16 * e, 0, 0);
+          setBoneDelta(b.LeftLeg, Math.max(0, beat) * 0.24 * e, 0, 0);
+          setBoneDelta(b.RightLeg, Math.max(0, -beat) * 0.24 * e, 0, 0);
+        } else {
+          setBoneDelta(b.Spine, beat * 0.05 * e, half * 0.14 * e, 0.04 * e);
+          setBoneDelta(b.Head, 0, half * 0.10 * e, beat * 0.06 * e);
+          setBoneDelta(b.LeftArm, -0.45 + beat * 0.18 * e, 0, 0.22 * e);
+          setBoneDelta(b.RightArm, 0.45 - beat * 0.18 * e, 0, 0.22 * e);
+        }
+      } else if (_activeLobbyEmote === 'emote_power') {
+        // Heroic power-up stance (chest arched subtly, fists clenched forward-outward)
+        const pulse = Math.sin(t * 9.0) * 0.04 * e;
+        if (isAuto) {
+          setBoneDelta(b.Spine, -0.14 * e + pulse, 0, 0);
+          setBoneDelta(b.Spine1, -0.10 * e, 0, 0);
+          setBoneDelta(b.Head, -0.12 * e, Math.sin(t * 2.0) * 0.12 * e, 0);
+          setBoneDelta(b.LeftArm, -0.35 * e, 0, 0.42 * e);
+          setBoneDelta(b.RightArm, -0.35 * e, 0, -0.42 * e);
+          setBoneDelta(b.LeftForeArm, -0.52 * e, 0, 0);
+          setBoneDelta(b.RightForeArm, -0.52 * e, 0, 0);
+          setBoneDelta(b.LeftUpLeg, -0.12 * e, 0, 0.08 * e);
+          setBoneDelta(b.RightUpLeg, -0.12 * e, 0, -0.08 * e);
+        } else {
+          setBoneDelta(b.Spine, 0, 0, 0.14 * e);
+          setBoneDelta(b.LeftArm, -0.22 * e, 0, 0.28 * e);
+          setBoneDelta(b.RightArm, 0.22 * e, 0, 0.28 * e);
+        }
+      } else if (_activeLobbyEmote === 'emote_victory') {
+        // Graceful 360° celebratory victory turn & confident pose
+        _lobbyHeroSpinOffset += 0.075 * e;
+        if (isAuto) {
+          setBoneDelta(b.Spine, -0.08 * e, 0, 0);
+          setBoneDelta(b.Head, -0.08 * e, 0, 0);
+          setBoneDelta(b.LeftArm, -0.42 * e, 0, 0.36 * e);
+          setBoneDelta(b.RightArm, -0.42 * e, 0, -0.36 * e);
+          setBoneDelta(b.LeftForeArm, -0.24 * e, 0, 0);
+          setBoneDelta(b.RightForeArm, -0.24 * e, 0, 0);
+        } else {
+          setBoneDelta(b.Spine, 0, 0, 0.08 * e);
+          setBoneDelta(b.LeftArm, -0.28 * e, 0, 0.24 * e);
+          setBoneDelta(b.RightArm, 0.28 * e, 0, 0.24 * e);
+        }
+      }
+      return true;
+    }
+
     function triggerLobbyEmote(type) {
       Sound.init(); if (Sound.skill) Sound.skill();
       _activeLobbyEmote = type;
-      _lobbyEmoteTimer = 2.4;
+      _lobbyEmoteTimer = 2.8;
       if (showcaseChar) {
         spawnHitSparkBurst(showcaseChar.position, type === 'roar' ? 0xef4444 : (type === 'spin' ? 0x38bdf8 : 0xfde047), 16);
       }
@@ -15971,31 +16183,46 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
     }
 
     function applyFPSAndGraphicsSettings() {
-      const lvl = (PROFILE && PROFILE.gfxQuality) || (PROFILE && PROFILE.highGfx ? 'high' : 'medium');
+      const lvl = (PROFILE && PROFILE.gfxQuality) || 'medium';
       const dpr = window.devicePixelRatio || 1;
-      const capMap = { low: 0.85, medium: 1.15, high: 1.55, ultra: 2.25 };
-      const shMap  = { low: 512,  medium: 1024, high: 1536, ultra: 2048 };
-      const expMap = { low: 0.90, medium: 0.94, high: 0.98, ultra: 1.06 };
+      const cfgMap = {
+        low:    { dpr: 0.62, shadows: false, shSize: 512,  env: false, exp: 0.86, lightMult: 0.78, fog: false },
+        medium: { dpr: 0.92, shadows: true,  shSize: 512,  env: false, exp: 0.94, lightMult: 0.95, fog: true  },
+        high:   { dpr: 1.32, shadows: true,  shSize: 1024, env: true,  exp: 1.02, lightMult: 1.12, fog: true  },
+        ultra:  { dpr: 2.00, shadows: true,  shSize: 2048, env: true,  exp: 1.14, lightMult: 1.35, fog: true  }
+      };
+      const c = cfgMap[lvl] || cfgMap.medium;
+
       if (typeof renderer !== 'undefined') {
-        renderer.setPixelRatio(Math.min(dpr, capMap[lvl] || 1.55));
-        renderer.shadowMap.enabled = lvl !== 'low';
-        renderer.toneMappingExposure = expMap[lvl] || 0.98;
+        renderer.setPixelRatio(Math.min(dpr, c.dpr));
+        renderer.shadowMap.enabled = c.shadows;
+        renderer.shadowMap.needsUpdate = true;
+        renderer.toneMappingExposure = c.exp;
       }
-      if (typeof dirLight !== 'undefined' && dirLight.shadow) {
-        const s = shMap[lvl] || 1536;
-        if (dirLight.shadow.mapSize.x !== s) {
-          dirLight.shadow.mapSize.set(s, s);
+      if (typeof scene !== 'undefined') {
+        scene.environment = c.env ? (window._studioEnvMap || null) : null;
+        if (!c.fog) scene.fog = null;
+      }
+      if (typeof dirLight !== 'undefined') {
+        dirLight.castShadow = c.shadows;
+        dirLight.intensity = 0.95 * c.lightMult;
+        if (dirLight.shadow && dirLight.shadow.mapSize.x !== c.shSize) {
+          dirLight.shadow.mapSize.set(c.shSize, c.shSize);
           if (dirLight.shadow.map) { dirLight.shadow.map.dispose(); dirLight.shadow.map = null; }
         }
       }
-      // Update Settings UI active pills
+      if (typeof showcaseGroup !== 'undefined' && STATE.mode === 'lobby') {
+        showcaseGroup.children.forEach(ch => {
+          if (ch.geometry && ch.geometry.type === 'OctahedronGeometry') {
+            ch.visible = (lvl === 'high' || lvl === 'ultra');
+          }
+        });
+      }
       const fpsVal = (PROFILE && PROFILE.targetFps) || 60;
       document.querySelectorAll('#fps-selector-row [data-fps]').forEach(b => b.classList.toggle('active', Number(b.getAttribute('data-fps')) === fpsVal));
       document.querySelectorAll('#gfx-selector-row [data-gfx]').forEach(b => b.classList.toggle('active', b.getAttribute('data-gfx') === lvl));
     }
-
-
-    function openEventsModal(tab) {
+function openEventsModal(tab) {
       Sound.init(); if (Sound.click) Sound.click();
       document.querySelectorAll('.modal-backdrop').forEach(el => el.classList.add('hidden'));
       switchEventsTab(tab || _activeEventTab || 'wheel');
@@ -16153,7 +16380,10 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       const togEmoteBtn = document.getElementById('btn-toggle-emotes');
       if (togEmoteBtn) togEmoteBtn.addEventListener('click', () => {
         const tray = document.getElementById('lobby-emote-tray');
-        if (tray) tray.classList.toggle('hidden');
+        if (tray) {
+          if (typeof renderLobbyEmoteTray === 'function') renderLobbyEmoteTray();
+          tray.classList.toggle('hidden');
+        }
       });
       document.querySelectorAll('[data-emote]').forEach(eb => eb.addEventListener('click', () => triggerLobbyEmote(eb.getAttribute('data-emote'))));
       const cycThemeBtn = document.getElementById('btn-cycle-lobby-theme');
@@ -16247,6 +16477,16 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       if (typeof showToast === 'function') showToast('تم تثبيت CHAOS SQUAD 2.0 على هاتفك بنجاح!');
     });
 
+    // Global delegated modal close handler (data-close-delegated)
+    document.addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('[data-close]') : null;
+      if (btn) {
+        const tid = btn.getAttribute('data-close');
+        const el = tid ? document.getElementById(tid) : null;
+        if (el) el.classList.add('hidden');
+        Sound.init(); if (Sound.click) Sound.click();
+      }
+    });
     window.addEventListener('load', () => {
       syncMusicButtonIcon();
       CloudServer.init();
