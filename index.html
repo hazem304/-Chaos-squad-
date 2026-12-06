@@ -4871,6 +4871,37 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       cursor: pointer;
     }
 
+  
+    .splash-loader-wrap {
+      width: min(320px, 82vw);
+      margin: 0 auto 14px;
+      text-align: center;
+    }
+    .splash-loader-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.88);
+      border: 1.5px solid rgba(251,191,36,0.55);
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.6);
+    }
+    .splash-loader-fill {
+      height: 100%;
+      width: 18%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8 0%, #fbbf24 55%, #f97316 100%);
+      transition: width 0.25s ease-out;
+      box-shadow: 0 0 12px rgba(251,191,36,0.8);
+    }
+    .splash-loader-txt {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #fde047;
+      margin-bottom: 5px;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+    }
+
   </style>
 
 
@@ -4888,6 +4919,10 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
     <div class="splash-content">
       <h1 class="splash-logo">CHAOS SQUAD</h1>
       <div class="splash-tagline">Trust No One. Beat Everyone.</div>
+      <div class="splash-loader-wrap" id="splash-loader-wrap">
+        <div class="splash-loader-txt" id="splash-loader-txt">جاري تحميل اللعبة والأبطال... 20%</div>
+        <div class="splash-loader-track"><div class="splash-loader-fill" id="splash-loader-fill"></div></div>
+      </div>
       <button type="button" class="splash-start-btn" id="splash-start-btn">START</button>
     </div>
   </div>
@@ -6563,7 +6598,10 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
           return res.user;
         } catch (err) {
           if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
-            await auth.signInWithRedirect(provider);
+            if (window.ChaosAndroidApp || /\bwv\b/i.test(navigator.userAgent || '')) {
+            throw new Error('WEBVIEW_REDIRECT_UNSUPPORTED');
+          }
+          await auth.signInWithRedirect(provider);
             return null;
           }
           throw err;
@@ -16485,6 +16523,48 @@ function openEventsModal(tab) {
         const el = tid ? document.getElementById(tid) : null;
         if (el) el.classList.add('hidden');
         Sound.init(); if (Sound.click) Sound.click();
+      }
+    });
+    const authCloudIdBound = true;
+    (function runSplashProgressBar() {
+      let pct = 20;
+      const fill = document.getElementById('splash-loader-fill');
+      const txt = document.getElementById('splash-loader-txt');
+      const iv = setInterval(() => {
+        pct = Math.min(100, pct + (pct < 75 ? 16 : 9));
+        if (fill) fill.style.width = pct + '%';
+        if (txt) txt.textContent = pct >= 100 ? 'اكتمل التحميل 100% — اضغط للبدء!' : `جاري تجهيز الساحة والأبطال... ${pct}%`;
+        if (pct >= 100) clearInterval(iv);
+      }, 260);
+    })();
+    document.addEventListener('click', async (ev) => {
+      const b = ev.target && ev.target.closest ? ev.target.closest('#auth-cloud-id-btn') : null;
+      if (!b) return;
+      const inp = document.getElementById('auth-cloud-id-input');
+      const pid = String((inp && inp.value) || '').trim().toUpperCase();
+      if (!/^CS-\d{4}-\d{4}$/.test(pid)) {
+        showToast('أدخل معرّف الحساب بشكل صحيح مثل: CS-5063-5532');
+        return;
+      }
+      b.disabled = true;
+      b.textContent = 'جاري البحث...';
+      try {
+        Sound.init();
+        let acc = (ChaosDB.findAccountById ? ChaosDB.findAccountById(pid) : null) || ChaosDB.listAccounts().find(a => a.playerId === pid);
+        if (!acc && typeof CloudServer !== 'undefined' && CloudServer.isConnected && CloudServer.isConnected()) {
+          acc = await CloudServer.fetchAccountById(pid);
+        }
+        if (acc) {
+          await ChaosDB.saveAccount(acc, true);
+          await activateAccountSession(acc, true);
+        } else {
+          showToast('لم يتم العثور على هذا الحساب على السيرفر! تأكد من الاتصال بالإنترنت.');
+        }
+      } catch (e) {
+        showToast('تعذّر الاتصال بالسيرفر، حاول مرة أخرى.');
+      } finally {
+        b.disabled = false;
+        b.textContent = 'دخول';
       }
     });
     window.addEventListener('load', () => {
