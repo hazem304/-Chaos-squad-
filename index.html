@@ -6591,6 +6591,21 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
 
       async function signInWithGoogleNative() {
         if (!isConnected()) return null;
+        const isWebView = !!(window.ChaosAndroidApp || /\bwv\b/i.test(navigator.userAgent || ''));
+        if (isWebView) {
+          // Ensure Cloud Firestore session is active in WebView and pull cloud Google accounts into Chooser
+          try {
+            if (auth && !auth.currentUser) await auth.signInAnonymously().catch(() => {});
+            if (db) {
+              const snap = await db.collection('accounts').where('provider', '==', 'google').limit(30).get();
+              for (const doc of snap.docs) {
+                const acc = doc.data();
+                if (acc && acc.playerId) await ChaosDB.saveAccount(acc, false);
+              }
+            }
+          } catch (e) {}
+          throw new Error('WEBVIEW_USE_CHOOSER');
+        }
         const provider = new window.firebase.auth.GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
         try {
@@ -6598,10 +6613,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
           return res.user;
         } catch (err) {
           if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
-            if (window.ChaosAndroidApp || /\bwv\b/i.test(navigator.userAgent || '')) {
-            throw new Error('WEBVIEW_REDIRECT_UNSUPPORTED');
-          }
-          await auth.signInWithRedirect(provider);
+            await auth.signInWithRedirect(provider);
             return null;
           }
           throw err;
@@ -9905,7 +9917,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       // Position crisp warm-gold studio face key-light right in front of the hero
       if (typeof heroFaceLight !== 'undefined') {
         heroFaceLight.position.set(1.8, 4.3, 4.8);
-        heroFaceLight.intensity = 0.56;
+        heroFaceLight.intensity = 0.0;
       }
 
       // Ultra-Luxury AAA Panoramic Arena Hall Curved Backdrop
@@ -9968,7 +9980,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
         new THREE.CylinderGeometry(1.9, 2.6, 8.2, 32, 1, true),
         new THREE.MeshBasicMaterial({ color: themeCol, transparent: true, opacity: 0.022, side: THREE.DoubleSide, depthWrite: false })
       );
-      backGlow.position.set(0, 5.2, -0.3);
+      backGlow.position.set(0, 5.2, -0.3); backGlow.visible = false;
 
             // Hide match worldGroup in Lobby so Phase 1 sky map never covers the 3D Royal Obsidian Floor!
       if (typeof worldGroup !== 'undefined') worldGroup.visible = false;
@@ -10127,9 +10139,9 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       }
 
       // Dramatic Royal Accent Point Lights
-      const rimViolet = new THREE.PointLight(0xa855f7, 0.52, 16);
+      const rimViolet = new THREE.PointLight(0xa855f7, 0.0, 16);
       rimViolet.position.set(-4.5, 4.8, -2.5);
-      const rimGold = new THREE.PointLight(0xfbbf24, 0.54, 16);
+      const rimGold = new THREE.PointLight(0xfbbf24, 0.0, 16);
       rimGold.position.set(4.5, 4.8, -2.0);
       showcaseGroup.add(rimViolet, rimGold);
       _lobbyPetMesh = (PROFILE && PROFILE.equippedPet) ? createPetCompanionMesh(PROFILE.equippedPet) : null;
@@ -16224,10 +16236,10 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       const lvl = (PROFILE && PROFILE.gfxQuality) || 'medium';
       const dpr = window.devicePixelRatio || 1;
       const cfgMap = {
-        low:    { dpr: 0.62, shadows: false, shSize: 512,  env: false, exp: 0.86, lightMult: 0.78, fog: false },
-        medium: { dpr: 0.92, shadows: true,  shSize: 512,  env: false, exp: 0.94, lightMult: 0.95, fog: true  },
-        high:   { dpr: 1.32, shadows: true,  shSize: 1024, env: true,  exp: 1.02, lightMult: 1.12, fog: true  },
-        ultra:  { dpr: 2.00, shadows: true,  shSize: 2048, env: true,  exp: 1.14, lightMult: 1.35, fog: true  }
+        low:    { dpr: 0.62, shadows: false, shSize: 512,  env: false, exp: 0.78, lightMult: 0.72, fog: false },
+        medium: { dpr: 0.92, shadows: true,  shSize: 512,  env: false, exp: 0.83, lightMult: 0.80, fog: true  },
+        high:   { dpr: 1.32, shadows: true,  shSize: 1024, env: true,  exp: 0.87, lightMult: 0.88, fog: true  },
+        ultra:  { dpr: 2.00, shadows: true,  shSize: 2048, env: true,  exp: 0.92, lightMult: 0.95, fog: true  }
       };
       const c = cfgMap[lvl] || cfgMap.medium;
 
@@ -16542,17 +16554,31 @@ function openEventsModal(tab) {
       if (!b) return;
       const inp = document.getElementById('auth-cloud-id-input');
       const pid = String((inp && inp.value) || '').trim().toUpperCase();
-      if (!/^CS-\d{4}-\d{4}$/.test(pid)) {
-        showToast('أدخل معرّف الحساب بشكل صحيح مثل: CS-5063-5532');
+      const rawInput = String((inp && inp.value) || '').trim();
+      const isEmail = rawInput.includes('@');
+      if (!isEmail && !/^CS-\d{4}-\d{4}$/.test(pid)) {
+        showToast('أدخل معرّف الحساب (مثل CS-5063-5532) أو بريدك الجيميل!');
         return;
       }
       b.disabled = true;
       b.textContent = 'جاري البحث...';
       try {
         Sound.init();
-        let acc = (ChaosDB.findAccountById ? ChaosDB.findAccountById(pid) : null) || ChaosDB.listAccounts().find(a => a.playerId === pid);
-        if (!acc && typeof CloudServer !== 'undefined' && CloudServer.isConnected && CloudServer.isConnected()) {
-          acc = await CloudServer.fetchAccountById(pid);
+        if (typeof CloudServer !== 'undefined' && !CloudServer.isConnected()) { try { CloudServer.init(); } catch (e) {} }
+        let acc = null;
+        const db = (typeof CloudServer !== 'undefined' && CloudServer.getDb) ? CloudServer.getDb() : null;
+        if (isEmail) {
+          const low = rawInput.toLowerCase();
+          acc = ChaosDB.listAccounts().find(a => (a.email || '').toLowerCase() === low) || null;
+          if (!acc && db) {
+            const snap = await db.collection('accounts').where('email', '==', low).limit(1).get();
+            if (!snap.empty) acc = snap.docs[0].data();
+          }
+        } else {
+          acc = (ChaosDB.findAccountById ? ChaosDB.findAccountById(pid) : null) || ChaosDB.listAccounts().find(a => a.playerId === pid) || null;
+          if (!acc && typeof CloudServer !== 'undefined' && CloudServer.fetchAccountById) {
+            acc = await CloudServer.fetchAccountById(pid);
+          }
         }
         if (acc) {
           await ChaosDB.saveAccount(acc, true);
