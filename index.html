@@ -6488,7 +6488,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
           updateCloudStatusUI();
           return false;
         }
-        if (typeof window.firebase === 'undefined') {
+        if (typeof window.firebase === 'undefined' || !window.firebase.auth || !window.firebase.firestore) {
           connected = false;
           updateCloudStatusUI();
           return false;
@@ -6560,25 +6560,52 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
         }
       }
 
+      let _fbLoadingPromise = null;
+      function loadScriptOnce(src) {
+        return new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.async = false;
+          s.onload = () => resolve(true);
+          s.onerror = () => reject(new Error('Failed to load ' + src));
+          document.head.appendChild(s);
+        });
+      }
+
+      async function ensureConnected() {
+        if (isConnected()) return true;
+        if (init()) return true;
+        if (!_fbLoadingPromise) {
+          _fbLoadingPromise = (async () => {
+            const bases = [
+              'https://www.gstatic.com/firebasejs/10.12.2/',
+              'https://cdn.jsdelivr.net/npm/firebase@10.12.2/'
+            ];
+            for (const base of bases) {
+              if (typeof window.firebase !== 'undefined' && window.firebase.auth && window.firebase.firestore) break;
+              try {
+                await loadScriptOnce(base + 'firebase-app-compat.js');
+                await loadScriptOnce(base + 'firebase-auth-compat.js');
+                await loadScriptOnce(base + 'firebase-firestore-compat.js');
+                if (typeof window.firebase !== 'undefined' && window.firebase.auth && window.firebase.firestore) break;
+              } catch (e) {}
+            }
+            return init();
+          })();
+        }
+        try { return await _fbLoadingPromise; } catch (e) { return false; }
+      }
+
       async function signInWithGoogleNative() {
+        await ensureConnected();
         if (!isConnected()) return null;
         const isWebView = !!(window.ChaosAndroidApp || /\bwv\b/i.test(navigator.userAgent || ''));
-        if (isWebView) {
-          // Ensure Cloud Firestore session is active in WebView and pull cloud Google accounts into Chooser
-          try {
-            if (auth && !auth.currentUser) await auth.signInAnonymously().catch(() => {});
-            if (db) {
-              const snap = await db.collection('accounts').where('provider', '==', 'google').limit(30).get();
-              for (const doc of snap.docs) {
-                const acc = doc.data();
-                if (acc && acc.playerId) await ChaosDB.saveAccount(acc, false);
-              }
-            }
-          } catch (e) {}
-          throw new Error('WEBVIEW_USE_CHOOSER');
-        }
         const provider = new window.firebase.auth.GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
+        if (isWebView) {
+          await auth.signInWithRedirect(provider);
+          return null;
+        }
         try {
           const res = await auth.signInWithPopup(provider);
           return res.user;
@@ -6672,7 +6699,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       }
 
       return {
-        init, saveConfigAndConnect, disconnect, isConnected, updateCloudStatusUI, loadSavedConfig,
+        init, ensureConnected, saveConfigAndConnect, disconnect, isConnected, updateCloudStatusUI, loadSavedConfig,
         signInWithGoogleNative, checkGoogleRedirectResult, signInGmailCloud, signInGuestCloud,
         fetchAccountByUid, fetchAccountById, pushAccountDebounced, pushAccountNow,
         pushFriends, pushTransaction, pushMatch,
@@ -6776,7 +6803,19 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
         const accs = await idbGetAll('accounts');
         if (Array.isArray(accs) && accs.length > 0) accs.forEach(a => { if (a && a.playerId) mirror.accounts[a.playerId] = a; });
         const frs = await idbGetAll('friends');
-        if (Array.isArray(frs)) frs.forEach(f => { if (f && f.ownerId) mirror.friends[f.ownerId] = f.list || []; });
+        if (Array.isArray(frs)) {
+          frs.forEach(f => {
+            if (f && f.ownerId) {
+              const existing = Array.isArray(mirror.friends[f.ownerId]) ? mirror.friends[f.ownerId] : [];
+              const incoming = Array.isArray(f.list) ? f.list : [];
+              const mapF = new Map();
+              [...existing, ...incoming].forEach(item => {
+                if (item && item.playerId && !mapF.has(item.playerId)) mapF.set(item.playerId, item);
+              });
+              mirror.friends[f.ownerId] = Array.from(mapF.values());
+            }
+          });
+        }
         const txs = await idbGetAll('transactions');
         if (Array.isArray(txs) && txs.length > mirror.transactions.length) mirror.transactions = txs;
         const mhs = await idbGetAll('match_history');
@@ -6856,6 +6895,18 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       }
 
       function getActiveSessionId() { return readMirror().session.activePlayerId || null; }
+
+      async function syncFriendsCache(ownerId, list) {
+        if (!ownerId || !Array.isArray(list)) return;
+        const m = readMirror();
+        const existing = Array.isArray(m.friends[ownerId]) ? m.friends[ownerId] : [];
+        const mapF = new Map();
+        [...list, ...existing].forEach(f => { if (f && f.playerId && !mapF.has(f.playerId)) mapF.set(f.playerId, f); });
+        const merged = Array.from(mapF.values());
+        m.friends[ownerId] = merged;
+        writeMirror(m);
+        await idbPut('friends', { ownerId, list: merged });
+      }
 
       function getFriends(ownerId) {
         const m = readMirror();
@@ -6985,7 +7036,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
         open, hydrateFromIDB, generatePlayerId, hashPassword,
         listAccounts, getAccountById, resolveAccountById, getAccountByEmail, saveAccount,
         setActiveSession, getActiveSessionId,
-        getFriends, addFriend, removeFriend,
+        getFriends, syncFriendsCache, addFriend, removeFriend,
         recordTransaction, recordMatch, getSummaryStats,
         exportJSON, importJSON, DIRECTORY_PLAYERS
       };
@@ -7273,6 +7324,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       try { ensureGLBLoaded(PROFILE.equipped); } catch (e) { console.warn(e); }
       try { updateLobbyShowcase(); } catch (e) { console.warn(e); }
       try { if (enterLobbyNow && PROFILE.musicOn) Sound.startLobbyMusic(false); } catch (e) {}
+      try { initSquad(); startCloudSquadSync(); } catch (e) {}
 
       // Background cloud friends sync
       (async () => {
@@ -7283,8 +7335,12 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
             if (doc.exists && doc.data() && Array.isArray(doc.data().list)) {
               const mapF = new Map();
               [...(PROFILE.friendsList || []), ...doc.data().list].forEach(f => { if (f && f.playerId) mapF.set(f.playerId, f); });
-              PROFILE.friendsList = Array.from(mapF.values());
+              const mergedList = Array.from(mapF.values());
+              PROFILE.friendsList = mergedList;
               saveProfile();
+              if (typeof ChaosDB !== 'undefined' && ChaosDB.syncFriendsCache) {
+                ChaosDB.syncFriendsCache(acc.playerId, mergedList);
+              }
             }
           }
         } catch (e) {}
@@ -7875,17 +7931,150 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
     STATE.crownMesh = null;
     STATE.crownPos = new THREE.Vector3(0, 2.5, 0);
 
-    // Squad State (max 4 players)
-    let SQUAD_MEMBERS = []; // [{ id, name, heroKey, isHost, isBot }]
+    // Squad State (max 4 players) + Real-time Cloud Sync
+    let SQUAD_MEMBERS = []; // [{ id, name, heroKey, skinId, isHost, isBot }]
+    let ACTIVE_SQUAD_ID = null;
+    let _squadSyncTimer = null;
+    let _lastSquadHash = '';
+
+    function getMySquadSkin() {
+      return (PROFILE && PROFILE.equippedSkins && PROFILE.equippedSkins[PROFILE.equipped]) || null;
+    }
+
+    async function pushCloudSquadState(removedIds = []) {
+      try {
+        const fsDb = (typeof CloudServer !== 'undefined' && CloudServer.getDb) ? CloudServer.getDb() : null;
+        if (!fsDb || !CURRENT_ACCOUNT) return;
+        const myId = CURRENT_ACCOUNT.playerId;
+        const host = SQUAD_MEMBERS[0];
+        if (!host) return;
+        if (!ACTIVE_SQUAD_ID) ACTIVE_SQUAD_ID = 'SQ_' + host.id;
+        const payload = {
+          squadId: ACTIVE_SQUAD_ID,
+          hostId: host.id,
+          hostName: host.name || 'قائد السكواد',
+          members: SQUAD_MEMBERS.map(m => ({
+            id: m.id,
+            name: m.name,
+            heroKey: m.heroKey || 'ninja',
+            skinId: m.skinId || null,
+            isHost: !!m.isHost,
+            isBot: !!m.isBot
+          })),
+          updatedAt: Date.now()
+        };
+        await fsDb.collection('squads').doc(ACTIVE_SQUAD_ID).set(payload);
+        // Update invite/active-squad pointer for every real human member in the squad
+        for (const m of payload.members) {
+          if (!m.isBot && m.id && m.id !== myId) {
+            await fsDb.collection('squad_invites').doc(m.id).set({
+              squadId: ACTIVE_SQUAD_ID,
+              hostId: payload.hostId,
+              hostName: payload.hostName,
+              toId: m.id,
+              members: payload.members,
+              status: 'active',
+              updatedAt: payload.updatedAt
+            });
+          }
+        }
+        // Clear pointer for removed members
+        for (const rid of removedIds) {
+          if (rid && rid !== myId) {
+            await fsDb.collection('squad_invites').doc(rid).set({
+              squadId: null,
+              status: 'removed',
+              updatedAt: Date.now()
+            });
+          }
+        }
+      } catch (e) {}
+    }
+
+    function startCloudSquadSync() {
+      if (_squadSyncTimer) clearInterval(_squadSyncTimer);
+      const poll = async () => {
+        try {
+          const fsDb = (typeof CloudServer !== 'undefined' && CloudServer.getDb) ? CloudServer.getDb() : null;
+          if (!fsDb || !CURRENT_ACCOUNT) return;
+          const myId = CURRENT_ACCOUNT.playerId;
+
+          // 1) Check if a friend added us to their squad
+          const invSnap = await fsDb.collection('squad_invites').doc(myId).get();
+          if (invSnap.exists) {
+            const inv = invSnap.data();
+            if (inv && inv.status === 'active' && inv.squadId && Array.isArray(inv.members)) {
+              const amInSquad = inv.members.some(m => m.id === myId);
+              if (amInSquad && ACTIVE_SQUAD_ID !== inv.squadId) {
+                ACTIVE_SQUAD_ID = inv.squadId;
+                SQUAD_MEMBERS = inv.members;
+                const hash = JSON.stringify(SQUAD_MEMBERS);
+                _lastSquadHash = hash;
+                renderLobbySquad();
+                renderSquadModalLists();
+                if (STATE.mode === 'lobby') updateLobbyShowcase();
+                showToast(`انضممت إلى سكواد ${inv.hostName || 'صديقك'} 👥`);
+                return;
+              }
+            } else if (inv && inv.status === 'removed' && ACTIVE_SQUAD_ID && ACTIVE_SQUAD_ID !== ('SQ_' + myId)) {
+              ACTIVE_SQUAD_ID = 'SQ_' + myId;
+              SQUAD_MEMBERS = [{ id: myId, name: CURRENT_ACCOUNT.displayName || 'أنت', heroKey: PROFILE.equipped, skinId: getMySquadSkin(), isHost: true, isBot: false }];
+              _lastSquadHash = JSON.stringify(SQUAD_MEMBERS);
+              renderLobbySquad();
+              renderSquadModalLists();
+              if (STATE.mode === 'lobby') updateLobbyShowcase();
+              return;
+            }
+          }
+
+          // 2) Sync live state of our active squad
+          if (ACTIVE_SQUAD_ID) {
+            const sqSnap = await fsDb.collection('squads').doc(ACTIVE_SQUAD_ID).get();
+            if (sqSnap.exists) {
+              const sq = sqSnap.data();
+              if (sq && Array.isArray(sq.members)) {
+                const amIn = sq.members.some(m => m.id === myId);
+                if (amIn) {
+                  // Update our own hero/skin in cloud if changed
+                  const me = sq.members.find(m => m.id === myId);
+                  if (me && (me.heroKey !== PROFILE.equipped || (me.skinId || null) !== getMySquadSkin())) {
+                    me.heroKey = PROFILE.equipped;
+                    me.skinId = getMySquadSkin();
+                    me.name = CURRENT_ACCOUNT.displayName || me.name;
+                    SQUAD_MEMBERS = sq.members;
+                    await pushCloudSquadState();
+                  } else {
+                    const hash = JSON.stringify(sq.members);
+                    if (hash !== _lastSquadHash) {
+                      _lastSquadHash = hash;
+                      SQUAD_MEMBERS = sq.members;
+                      renderLobbySquad();
+                      renderSquadModalLists();
+                      if (STATE.mode === 'lobby') updateLobbyShowcase();
+                    }
+                  }
+                }
+              }
+            }
+          }
+        } catch (e) {}
+      };
+      poll();
+      _squadSyncTimer = setInterval(poll, 2800);
+    }
+
     function initSquad() {
       const myName = (CURRENT_ACCOUNT && CURRENT_ACCOUNT.displayName) || 'أنت';
       const myId = (CURRENT_ACCOUNT && CURRENT_ACCOUNT.playerId) || 'ME';
       if (SQUAD_MEMBERS.length === 0) {
-        SQUAD_MEMBERS = [{ id: myId, name: myName, heroKey: PROFILE.equipped, isHost: true, isBot: false }];
+        SQUAD_MEMBERS = [{ id: myId, name: myName, heroKey: PROFILE.equipped, skinId: getMySquadSkin(), isHost: true, isBot: false }];
+        if (!ACTIVE_SQUAD_ID && myId !== 'ME') ACTIVE_SQUAD_ID = 'SQ_' + myId;
       } else {
-        SQUAD_MEMBERS[0].id = myId;
-        SQUAD_MEMBERS[0].name = myName;
-        SQUAD_MEMBERS[0].heroKey = PROFILE.equipped;
+        const me = SQUAD_MEMBERS.find(m => m.id === myId) || SQUAD_MEMBERS[0];
+        me.id = myId;
+        me.name = myName;
+        me.heroKey = PROFILE.equipped;
+        me.skinId = getMySquadSkin();
       }
       renderLobbySquad();
     }
@@ -7895,10 +8084,15 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       const cntEl = document.getElementById('squad-count-lbl');
       if (!slotsEl) return;
       if (SQUAD_MEMBERS.length === 0) initSquad();
-      SQUAD_MEMBERS[0].heroKey = PROFILE.equipped;
-      if (CURRENT_ACCOUNT) {
-        SQUAD_MEMBERS[0].name = CURRENT_ACCOUNT.displayName || 'أنت';
-        SQUAD_MEMBERS[0].id = CURRENT_ACCOUNT.playerId;
+      const _myId = (CURRENT_ACCOUNT && CURRENT_ACCOUNT.playerId) || 'ME';
+      const _meSlot = SQUAD_MEMBERS.find(m => m.id === _myId) || SQUAD_MEMBERS[0];
+      if (_meSlot) {
+        _meSlot.heroKey = PROFILE.equipped;
+        _meSlot.skinId = getMySquadSkin();
+        if (CURRENT_ACCOUNT) {
+          _meSlot.name = CURRENT_ACCOUNT.displayName || 'أنت';
+          _meSlot.id = CURRENT_ACCOUNT.playerId;
+        }
       }
       if (cntEl) cntEl.textContent = SQUAD_MEMBERS.length;
       slotsEl.innerHTML = '';
@@ -7931,7 +8125,9 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
           (idx === 0 ? '<span style="color:#fbbf24;font-size:11px;">القائد</span>' : `<button type="button" class="btn-secondary" style="padding:3px 8px;font-size:11px;color:#fca5a5;" data-kick="${idx}">إزالة</button>`);
         const kickBtn = row.querySelector('[data-kick]');
         if (kickBtn) kickBtn.addEventListener('click', () => {
-          SQUAD_MEMBERS.splice(idx, 1);
+          const removed = SQUAD_MEMBERS.splice(idx, 1);
+          _lastSquadHash = JSON.stringify(SQUAD_MEMBERS);
+          pushCloudSquadState(removed.map(x => x.id));
           renderLobbySquad(); renderSquadModalLists(); if (STATE.mode === 'lobby') updateLobbyShowcase();
         });
         if (idx > 0 && !m.isBot && m.id) {
@@ -7978,19 +8174,15 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
           heroKey = (resolved.profile && resolved.profile.equipped) || heroKey;
         }
       } catch (e) {}
-      SQUAD_MEMBERS.push({ id: cleanId, name, heroKey, isHost: false, isBot: false });
-      // Broadcast squad invite to Cloud Firestore if connected
+      let skinId = null;
       try {
-        const fsDb = CloudServer.getDb && CloudServer.getDb();
-        if (fsDb && CURRENT_ACCOUNT) {
-          fsDb.collection('squad_invites').add({
-            fromId: CURRENT_ACCOUNT.playerId,
-            fromName: CURRENT_ACCOUNT.displayName || 'قائد السكواد',
-            toId: cleanId,
-            createdAt: Date.now()
-          }).catch(() => {});
+        if (resolved && resolved.profile && resolved.profile.equippedSkins) {
+          skinId = resolved.profile.equippedSkins[heroKey] || null;
         }
       } catch (e) {}
+      SQUAD_MEMBERS.push({ id: cleanId, name, heroKey, skinId, isHost: false, isBot: false });
+      _lastSquadHash = JSON.stringify(SQUAD_MEMBERS);
+      pushCloudSquadState();
       showToast(`تمت إضافة ${name} إلى السكواد! 👥`);
       renderLobbySquad(); renderSquadModalLists(); if (STATE.mode === 'lobby') updateLobbyShowcase();
     }
@@ -8916,7 +9108,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
         mapTex.magFilter = THREE.LinearFilter;
         mapTex.generateMipmaps = true;
         if (typeof renderer !== 'undefined' && renderer.capabilities) {
-          mapTex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy() || 4, 8);
+          mapTex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy() || 8, 16);
         }
         img.onload = () => { mapTex.needsUpdate = true; };
         img.src = 'data:image/jpeg;base64,' + btoa(binStr);
@@ -8950,14 +9142,15 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
           players.forEach(pl => {
             if (!pl || !pl.mesh || pl.mesh.userData.isGLB) return;
             const pCfg = HEROES[pl.heroKey] || HEROES.ninja;
-            const pSkinId = pl.isMe && PROFILE.equippedSkins ? PROFILE.equippedSkins[pl.heroKey] : null;
+            const pSkinId = pl.skinId || (pl.isMe && PROFILE.equippedSkins ? PROFILE.equippedSkins[pl.heroKey] : null);
             const pSkin = pSkinId && SKINS[pSkinId] ? SKINS[pSkinId] : null;
             const wantKey = (pSkin && pSkin.glbKey && GLB_B64[pSkin.glbKey]) ? pSkin.glbKey : (pCfg.baseModel || pl.heroKey);
             if (wantKey === key) {
-              const oldPos = pl.mesh.position.clone(), oldRotY = pl.mesh.rotation.y, oldVis = pl.mesh.visible;
+              const oldPos = pl.mesh.position.clone(), oldRotY = pl.mesh.rotation.y, oldVis = pl.mesh.visible, oldScale = pl.mesh.scale.clone();
               scene.remove(pl.mesh);
               pl.mesh = createRiggedCharacter(pl.heroKey, pSkinId);
               pl.mesh.position.copy(oldPos); pl.mesh.rotation.y = oldRotY; pl.mesh.visible = oldVis;
+              pl.mesh.scale.copy(oldScale);
               scene.add(pl.mesh);
             }
           });
@@ -9599,7 +9792,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       }
     }
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.96;
+    renderer.toneMappingExposure = 1.08;
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -9607,9 +9800,10 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
     const _isMobileTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
     function applyGraphicsQuality() {
       const dpr = window.devicePixelRatio || 1;
-      const cap = _isMobileTouch ? (PROFILE.highGfx ? 1.65 : 1.05) : (PROFILE.highGfx ? 2.0 : 1.2);
+      const isUltra = PROFILE.gfxQuality === 'ultra' || PROFILE.highGfx;
+      const cap = _isMobileTouch ? (isUltra ? 2.0 : 1.25) : (isUltra ? 2.25 : 1.35);
       renderer.setPixelRatio(Math.min(dpr, cap));
-      renderer.shadowMap.enabled = PROFILE.highGfx;
+      renderer.shadowMap.enabled = isUltra;
     }
     applyGraphicsQuality();
 
@@ -9897,7 +10091,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       // Position crisp warm-gold studio face key-light right in front of the hero
       if (typeof heroFaceLight !== 'undefined') {
         heroFaceLight.position.set(1.8, 4.3, 4.8);
-        heroFaceLight.intensity = 0.0;
+        heroFaceLight.intensity = 0.65;
       }
 
       // Ultra-Luxury AAA Panoramic Arena Hall Curved Backdrop
@@ -9918,40 +10112,44 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
         showcaseGroup.add(bgArc);
       }
 
+      // Dynamic Expanding Circular Pedestal: scales smoothly when squadmates join!
+      const totalSquadCount = (typeof SQUAD_MEMBERS !== 'undefined' && SQUAD_MEMBERS.length > 0) ? Math.min(4, SQUAD_MEMBERS.length) : 1;
+      const pedScale = totalSquadCount === 1 ? 1.0 : (totalSquadCount === 2 ? 1.38 : (totalSquadCount === 3 ? 1.72 : 2.02));
+
       // Triple-Tier Royal Obsidian & 24K Gold Rune Pedestal
       const baseTier = new THREE.Mesh(
-        new THREE.CylinderGeometry(3.35, 3.95, 0.44, 56),
-        new THREE.MeshStandardMaterial({ color: 0x0b0e1c, metalness: 0.86, roughness: 0.18, envMapIntensity: 1.6 })
+        new THREE.CylinderGeometry(3.35 * pedScale, 3.95 * pedScale, 0.44, 64),
+        new THREE.MeshStandardMaterial({ color: 0x0b0e1c, metalness: 0.88, roughness: 0.16, envMapIntensity: 1.85 })
       );
       baseTier.position.set(0, 0.80, 0); baseTier.receiveShadow = true;
 
       const midTier = new THREE.Mesh(
-        new THREE.CylinderGeometry(2.85, 3.15, 0.24, 56),
-        new THREE.MeshStandardMaterial({ color: 0x16142a, metalness: 0.82, roughness: 0.20, envMapIntensity: 1.6 })
+        new THREE.CylinderGeometry(2.85 * pedScale, 3.15 * pedScale, 0.24, 64),
+        new THREE.MeshStandardMaterial({ color: 0x16142a, metalness: 0.84, roughness: 0.18, envMapIntensity: 1.85 })
       );
       midTier.position.set(0, 1.08, 0); midTier.receiveShadow = true;
 
       const topTier = new THREE.Mesh(
-        new THREE.CylinderGeometry(2.38, 2.60, 0.14, 56),
-        new THREE.MeshStandardMaterial({ color: 0x0f1224, metalness: 0.90, roughness: 0.14, envMapIntensity: 1.8 })
+        new THREE.CylinderGeometry(2.38 * pedScale, 2.60 * pedScale, 0.14, 64),
+        new THREE.MeshStandardMaterial({ color: 0x0f1224, metalness: 0.92, roughness: 0.12, envMapIntensity: 2.0 })
       );
       topTier.position.set(0, 1.21, 0); topTier.receiveShadow = true;
 
       const goldRimOuter = new THREE.Mesh(
-        new THREE.TorusGeometry(3.16, 0.065, 16, 64),
-        new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xd97706, emissiveIntensity: 0.95, metalness: 0.95, roughness: 0.15 })
+        new THREE.TorusGeometry(3.16 * pedScale, 0.065, 16, 72),
+        new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xd97706, emissiveIntensity: 1.05, metalness: 0.95, roughness: 0.14 })
       );
       goldRimOuter.rotation.x = Math.PI / 2; goldRimOuter.position.set(0, 1.01, 0);
 
       const neonOuter = new THREE.Mesh(
-        new THREE.TorusGeometry(2.68, 0.055, 16, 64),
-        new THREE.MeshStandardMaterial({ color: themeCol, emissive: themeCol, emissiveIntensity: 1.45, roughness: 0.14 })
+        new THREE.TorusGeometry(2.68 * pedScale, 0.055, 16, 72),
+        new THREE.MeshStandardMaterial({ color: themeCol, emissive: themeCol, emissiveIntensity: 1.55, roughness: 0.14 })
       );
       neonOuter.rotation.x = Math.PI / 2; neonOuter.position.set(0, 1.20, 0);
 
       const neonInner = new THREE.Mesh(
-        new THREE.TorusGeometry(2.02, 0.036, 12, 56),
-        new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 1.25, roughness: 0.16 })
+        new THREE.TorusGeometry(2.02 * pedScale, 0.036, 12, 64),
+        new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 1.35, roughness: 0.15 })
       );
       neonInner.rotation.x = Math.PI / 2; neonInner.position.set(0, 1.29, 0);
 
@@ -10183,49 +10381,52 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       }
 
 
+      const squadArcLayouts = {
+        1: [{ x: 0, z: 0.15, rotY: 0 }],
+        2: [{ x: -1.35, z: 0.28, rotY: 0.12 }, { x: 1.35, z: 0.28, rotY: -0.12 }],
+        3: [{ x: 0, z: 0.45, rotY: 0 }, { x: -2.15, z: 0.18, rotY: 0.20 }, { x: 2.15, z: 0.18, rotY: -0.20 }],
+        4: [{ x: -0.95, z: 0.48, rotY: 0.08 }, { x: 0.95, z: 0.48, rotY: -0.08 }, { x: -2.85, z: 0.08, rotY: 0.26 }, { x: 2.85, z: 0.08, rotY: -0.26 }]
+      };
+      const arcSlots = squadArcLayouts[totalSquadCount] || squadArcLayouts[1];
+      const hostSlot = arcSlots[0];
+
       showcaseChar = createRiggedCharacter(PROFILE.equipped, eqSkin ? eqSkin.id : null);
-      showcaseChar.position.set(0, 1.27, 0.15);
-      showcaseChar.scale.setScalar(1.58);
+      showcaseChar.position.set(hostSlot.x, 1.27, hostSlot.z);
+      showcaseChar.scale.setScalar(totalSquadCount > 1 ? 1.46 : 1.58);
+      showcaseChar.rotation.y = hostSlot.rotY;
       showcaseGroup.add(showcaseChar);
 
-      // Render Squadmates (up to 3 allies) in 3D right beside you on the Lobby stage!
+      // Render all squadmates clearly side-by-side on the expanded circular pedestal (never behind each other)
       squadShowcaseChars = [];
-      const squadAllies = (typeof SQUAD_MEMBERS !== 'undefined') ? SQUAD_MEMBERS.slice(1, 4) : [];
-      const allySlots = [
-        { x: -1.65, z: -0.25, rotY: 0.24 },
-        { x:  1.65, z: -0.25, rotY: -0.24 },
-        { x: -2.95, z:  0.15, rotY: 0.36 }
-      ];
+      const myIdNow = (typeof CURRENT_ACCOUNT !== 'undefined' && CURRENT_ACCOUNT && CURRENT_ACCOUNT.playerId) || 'ME';
+      const squadAllies = (typeof SQUAD_MEMBERS !== 'undefined')
+        ? SQUAD_MEMBERS.filter(m => m.id !== myIdNow).slice(0, 3)
+        : [];
       squadAllies.forEach((member, idx) => {
-        const slot = allySlots[idx];
+        const slot = arcSlots[idx + 1];
         if (!slot) return;
         const hKey = HEROES[member.heroKey] ? member.heroKey : 'volt';
-        if (typeof ensureGLBLoaded === 'function') ensureGLBLoaded(hKey);
+        const mSkin = (member.skinId && SKINS[member.skinId]) ? member.skinId : null;
+        if (typeof ensureGLBLoaded === 'function') {
+          ensureGLBLoaded(mSkin && SKINS[mSkin].glbKey ? SKINS[mSkin].glbKey : hKey);
+        }
 
-        // Glowing mini pedestal for each squadmate
-        const miniDisc = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.95, 1.12, 0.24, 32),
-          new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.72, roughness: 0.28 })
+        const allyRing = new THREE.Mesh(
+          new THREE.TorusGeometry(0.88, 0.036, 10, 36),
+          new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 })
         );
-        miniDisc.position.set(slot.x, 0.92, slot.z);
-        showcaseGroup.add(miniDisc);
+        allyRing.rotation.x = Math.PI / 2;
+        allyRing.position.set(slot.x, 1.29, slot.z);
+        showcaseGroup.add(allyRing);
 
-        const miniRing = new THREE.Mesh(
-          new THREE.TorusGeometry(0.98, 0.045, 10, 32),
-          new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
-        );
-        miniRing.rotation.x = Math.PI / 2;
-        miniRing.position.set(slot.x, 1.05, slot.z);
-        showcaseGroup.add(miniRing);
-
-        const allyMesh = createRiggedCharacter(hKey, null);
-        allyMesh.position.set(slot.x, 1.06, slot.z);
-        allyMesh.scale.setScalar(1.36);
+        const allyMesh = createRiggedCharacter(hKey, mSkin);
+        allyMesh.position.set(slot.x, 1.27, slot.z);
+        allyMesh.scale.setScalar(1.42);
         allyMesh.rotation.y = slot.rotY;
         showcaseGroup.add(allyMesh);
 
         const tagSprite = makeNameTagSprite(member.name || 'حليف');
-        tagSprite.position.set(slot.x, 3.85, slot.z);
+        tagSprite.position.set(slot.x, 4.10, slot.z);
         showcaseGroup.add(tagSprite);
 
         squadShowcaseChars.push({ mesh: allyMesh, heroKey: hKey, baseRotY: slot.rotY, phaseOffset: (idx + 1) * 1.4 });
@@ -11884,11 +12085,11 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       const nowSec = performance.now() * 0.001;
       if (STATE.mode === 'lobby') {
         const isPortrait = camera.aspect < 0.85;
-        const sqExtraZ = (typeof squadShowcaseChars !== 'undefined' && squadShowcaseChars.length > 0)
-          ? (squadShowcaseChars.length >= 3 ? 2.35 : 1.35) : 0;
-        const zDist = (isPortrait ? 6.2 + Math.min(3.0, (0.85 - camera.aspect) * 4.2) : 6.2) + sqExtraZ;
-        const yLook = isPortrait ? 1.72 : 2.18;
-        const xShift = (typeof squadShowcaseChars !== 'undefined' && squadShowcaseChars.length >= 3) ? -0.45 : 0;
+        const sqLen = (typeof squadShowcaseChars !== 'undefined') ? squadShowcaseChars.length : 0;
+        const sqExtraZ = sqLen === 0 ? 0 : (sqLen === 1 ? 1.55 : (sqLen === 2 ? 2.45 : 3.25));
+        const zDist = (isPortrait ? 6.2 + Math.min(3.2, (0.85 - camera.aspect) * 4.4) : 6.2) + sqExtraZ;
+        const yLook = isPortrait ? 1.72 : 2.12;
+        const xShift = 0;
         camera.position.set(xShift + Math.sin(nowSec * 0.35) * (isPortrait ? 0.9 : 1.2), 3.15 + sqExtraZ * 0.14, zDist);
         camera.lookAt(xShift, yLook, -0.2);
         if (showcaseChar) {
@@ -12142,7 +12343,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
       // Dynamically adjust FOV on narrow portrait phone screens so the 3D view fits naturally
       camera.fov = aspect < 0.85 ? Math.min(72, 54 + (0.85 - aspect) * 40) : 54;
       camera.updateProjectionMatrix();
-      renderer.setPixelRatio(PROFILE.highGfx ? Math.min(window.devicePixelRatio || 1, 1.75) : 1.0);
+      applyGraphicsQuality();
       renderer.setSize(w, h, false);
     }
     window.addEventListener('resize', handleResize);
@@ -13166,7 +13367,7 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
     document.getElementById('splash-start-btn').addEventListener('click', async () => {
       try { if (window.innerWidth <= 900 && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } catch(e) {}
       try { Sound.init(); Sound.pickup(); } catch(e) {}
-      try { CloudServer.init(); } catch(e) {}
+      try { CloudServer.ensureConnected(); } catch(e) {}
       try { await Promise.race([ChaosDB.hydrateFromIDB(), new Promise(r => setTimeout(r, 2500))]); } catch(e) {}
       const sp = document.getElementById('splash-screen');
       sp.style.opacity = '0';
@@ -13668,12 +13869,15 @@ html, body, #game-canvas, #splash-screen, #lobby-screen, #hud {
     document.getElementById('btn-auth-google').addEventListener('click', async () => {
       Sound.init(); Sound.pickup();
       document.getElementById('auth-gmail-panel').classList.add('hidden');
-      if (CloudServer.isConnected()) {
+      const cloudReady = CloudServer.isConnected() || await CloudServer.ensureConnected();
+      if (cloudReady) {
         try {
+          showToast('جاري فتح قائمة حسابات جوجل...');
           const fbUser = await CloudServer.signInWithGoogleNative();
           if (fbUser) await finishFirebaseGoogleUser(fbUser);
         } catch (err) {
-          showToast('تعذر فتح نافذة جوجل: ' + (err.message || 'تحقق من إعدادات Firebase'));
+          console.warn('Google OAuth fallback:', err);
+          showToast('اختر أو أضف حساب جوجل للمتابعة');
           openGoogleChooserModal();
         }
       } else {
@@ -16548,7 +16752,20 @@ function openEventsModal(tab) {
           if (data && data.heroes) Object.assign(GLB_B64, data.heroes);
           if (data && data.maps) Object.assign(MAP_GLB_B64, data.maps);
           if (data && data.pets) Object.assign(PET_GLB_B64, data.pets);
-          try { if (typeof buildLobbyHero === 'function') buildLobbyHero(); } catch (e) {}
+          try {
+            if (typeof CloudServer !== 'undefined') CloudServer.ensureConnected();
+            if (typeof preloadHeroGLB === 'function') {
+              const eq = (typeof PROFILE !== 'undefined' && PROFILE.equipped) ? PROFILE.equipped : 'ninja';
+              const eqSkinId = (typeof PROFILE !== 'undefined' && PROFILE.equippedSkins) ? PROFILE.equippedSkins[eq] : null;
+              const eqSkin = eqSkinId && typeof SKINS !== 'undefined' && SKINS[eqSkinId] ? SKINS[eqSkinId] : null;
+              const toWarm = [eq, 'ninja', 'tank', 'trickster', 'volt', 'boss_dragon'];
+              if (eqSkin && eqSkin.glbKey) toWarm.unshift(eqSkin.glbKey);
+              toWarm.forEach(k => preloadHeroGLB(k));
+            }
+            if (typeof STATE !== 'undefined' && STATE.mode === 'lobby' && typeof updateLobbyShowcase === 'function') {
+              updateLobbyShowcase();
+            }
+          } catch (e) {}
           setProg(100, 'اكتمل التحميل 100% — اضغط START للبدء!');
           return;
         }
@@ -16601,9 +16818,9 @@ function openEventsModal(tab) {
         b.textContent = 'دخول';
       }
     });
-    window.addEventListener('load', () => {
+    window.addEventListener('load', async () => {
       syncMusicButtonIcon();
-      CloudServer.init();
+      await CloudServer.ensureConnected();
       ChaosDB.hydrateFromIDB().then(async () => {
         syncPlayerProfileUI();
         const redirUser = await CloudServer.checkGoogleRedirectResult();
